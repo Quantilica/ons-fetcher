@@ -144,3 +144,53 @@ def test_granularidade_mista_sem_colisao_de_particoes(tmp_path: Path) -> None:
 
     res2 = converter.convert(tmp_path / "raw", lake)
     assert (res2.converted, res2.skipped) == (0, 5)
+
+
+def _carga() -> pl.DataFrame:
+    return pl.DataFrame({"DAT_REFERENCIA": ["2024-01-01"], "VAL_CARGAENERGIA": [1.5]})
+
+
+def test_converter_entrada_inexistente_e_erro(tmp_path: Path) -> None:
+    """Diretório de entrada ausente não pode ser sucesso silencioso."""
+    res = converter.convert(tmp_path / "nao-existe", tmp_path / "lake")
+    assert res.converted == 0
+    assert len(res.errors) == 1
+    assert "inexistente" in res.errors[0]
+
+
+def test_bruto_que_nao_casa_nenhum_dataset_vai_a_warning(
+    tmp_path: Path, caplog
+) -> None:
+    """Contagem e até 5 exemplos; o bruto que casa segue sendo convertido."""
+    raw_dir = tmp_path / "raw"
+    carga_dir = raw_dir / "carga"
+    carga_dir.mkdir(parents=True)
+    lake_dir = tmp_path / "lake"
+    lake_dir.mkdir()
+    pl.DataFrame(
+        {"DAT_REFERENCIA": ["2024-01-01"], "VAL_CARGAENERGIA": [1.5]}
+    ).write_parquet(carga_dir / "carga-energia_2024@20261101.parquet")
+    for i in range(7):
+        pl.DataFrame({"a": [i]}).write_parquet(carga_dir / f"DESCONHECIDO_{i}.parquet")
+
+    with caplog.at_level("WARNING", logger="ons_fetcher.lake"):
+        res = converter.convert(raw_dir, lake_dir)
+    assert res.converted == 1
+    assert not res.errors
+    (aviso,) = [r.getMessage() for r in caplog.records if "não casam" in r.getMessage()]
+    assert "7 arquivo(s)" in aviso
+    assert "carga/DESCONHECIDO_0.parquet" in aviso
+    assert "(+2)" in aviso
+    assert "carga-energia_2024" not in aviso
+
+
+def test_bruto_que_casa_nao_gera_aviso(tmp_path: Path, caplog) -> None:
+    raw_dir = tmp_path / "raw"
+    (raw_dir / "carga").mkdir(parents=True)
+    pl.DataFrame(
+        {"DAT_REFERENCIA": ["2024-01-01"], "VAL_CARGAENERGIA": [1.5]}
+    ).write_parquet(raw_dir / "carga" / "carga-energia_2024@20261101.parquet")
+    with caplog.at_level("WARNING", logger="ons_fetcher.lake"):
+        res = converter.convert(raw_dir, tmp_path / "lake")
+    assert res.converted == 1
+    assert not [r for r in caplog.records if r.levelno >= 30]

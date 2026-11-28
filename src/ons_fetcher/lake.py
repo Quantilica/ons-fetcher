@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 import unicodedata
 from collections.abc import Sequence
@@ -27,6 +28,11 @@ from .tipos import COLUNAS_NUMERICAS
 
 SOURCE_ID = "ons"
 DATASETS = list(R1_DATASETS_META.keys())
+
+logger = logging.getLogger(__name__)
+
+# Quantos nomes de bruto o aviso de arquivos sem dataset cita.
+_MAX_EXEMPLOS = 5
 
 
 def _norm_col(col_name: str) -> str:
@@ -201,6 +207,7 @@ class OnsLakeConverter:
         lake_path = Path(lake_dir)
 
         if not input_path.exists():
+            res.errors.append(f"Diretório de entrada inexistente: {input_path}")
             return res
 
         target_datasets = set(datasets or DATASETS)
@@ -239,9 +246,11 @@ class OnsLakeConverter:
             )
 
         # Process each file
+        sem_dataset: list[Path] = []
         for raw_file in active_files:
             matched = _match_dataset_and_partition(raw_file)
             if not matched:
+                sem_dataset.append(raw_file)
                 continue
 
             dataset_id, partitions, periodicidade = matched
@@ -293,7 +302,32 @@ class OnsLakeConverter:
                     f"Erro ao converter {raw_file.name} em {dataset_id}: {exc}"
                 )
 
+        if sem_dataset:
+            _avisar_sem_dataset(sem_dataset, input_path)
         return res
+
+
+def _avisar_sem_dataset(arquivos: list[Path], input_path: Path) -> None:
+    """WARNING com a contagem e até cinco exemplos de bruto que não casa dataset."""
+    nomes = sorted(_relativo(f, input_path) for f in arquivos)
+    resto = len(nomes) - _MAX_EXEMPLOS
+    exemplos = ", ".join(nomes[:_MAX_EXEMPLOS])
+    if resto > 0:
+        exemplos += f", ... (+{resto})"
+    logger.warning(
+        "ONS: %d arquivo(s) bruto(s) em %s não casam com nenhum dataset do "
+        "catálogo e não foram convertidos: %s",
+        len(arquivos),
+        input_path,
+        exemplos,
+    )
+
+
+def _relativo(path: Path, base: Path) -> str:
+    try:
+        return str(path.relative_to(base))
+    except ValueError:
+        return path.name
 
 
 converter = OnsLakeConverter()
