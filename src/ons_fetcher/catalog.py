@@ -16,6 +16,9 @@ O catálogo é em duas camadas, com um módulo ``catalog_<dominio>.py`` por grup
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from typing import Any
 
 from quantilica.core.logging import get_logger
@@ -44,8 +47,11 @@ __all__ = [
     "OnsDataset",
     "catalog_rows",
     "expand_group",
+    "DiscoveryFailure",
+    "group_failure_records",
     "group_failures",
     "list_datasets",
+    "tolerate_listing_failures",
 ]
 
 _MODULES = [
@@ -68,13 +74,30 @@ GROUP_NAMES: dict[str, str] = {mod.GROUP: mod.NAME for mod in _MODULES}
 
 logger = get_logger(__name__)
 
+
+@dataclass(frozen=True)
+class DiscoveryFailure:
+    """Uma falha de descoberta: o conjunto, a classe do erro, a causa e a URL."""
+
+    item: str
+    error_class: str
+    error: str
+    url: str = ""
+
+    def __str__(self) -> str:
+        return f"{self.item}: {self.error_class}: {self.error}"
+
+
 # cache por processo: s3_dir -> lista de objetos
 _KEYS_CACHE: dict[str, list[dict[str, Any]]] = {}
 # cache por processo: grupo -> entradas montadas (só de descoberta sem falha)
 _GROUP_CACHE: dict[str, list[dict[str, Any]]] = {}
 # grupo -> falhas de descoberta da última listagem (``<conjunto>: <causa>``); vazio
 # quando a descoberta do grupo deu certo. Fica fora do ``_GROUP_CACHE`` de propósito.
-_FAILURES: dict[str, list[str]] = {}
+_FAILURES: dict[str, list[DiscoveryFailure]] = {}
+# Verdadeiro dentro de ``tolerate_listing_failures()``: a listagem do bucket que
+# falha vira falha de descoberta registrada em vez de levantar ``CatalogListingError``.
+_TOLERANT_LISTING = False
 # Quantos nomes de objeto os avisos e as falhas citam.
 _MAX_EXEMPLOS = 5
 
@@ -141,7 +164,9 @@ def _exemplos(objs: list[dict[str, Any]]) -> str:
 
 
 def _entries_for_dataset(
-    slug: str, meta: dict[str, Any], failures: list[str] | None = None
+    slug: str,
+    meta: dict[str, Any],
+    failures: list[DiscoveryFailure] | None = None,
 ) -> list[DatasetEntry]:
     """Monta as entradas de um dataset a partir dos objetos reais do S3.
 
@@ -177,7 +202,7 @@ def _entries_for_dataset(
             for year, objs in sorted(por_ano.items())
         ]
         if granularity == "annual":
-            return _conferir(slug, meta, entries, todos, objects, casados, failures)
+            return _conferir(slug, meta, entries, objects, casados, failures)
 
     if granularity in ("monthly", "mixed"):
         pattern = re.compile(
@@ -195,7 +220,7 @@ def _entries_for_dataset(
             _entry(slug, meta, _best(objs), year=year, month=month)
             for (year, month), objs in sorted(por_mes.items())
         ]
-        return _conferir(slug, meta, entries, todos, objects, casados, failures)
+        return _conferir(slug, meta, entries, objects, casados, failures)
 
     # static: arquivos cujo nome contém o prefixo; senão, o maior objeto
     com_prefixo = [o for o in objects if prefix.upper() in o["name"].upper()]
@@ -216,27 +241,30 @@ def _entries_for_dataset(
     entries = [_entry(slug, meta, _best(candidatos))] if candidatos else []
     casados = {o["name"] for o in com_prefixo}
     # Sem nenhum objeto com o prefixo o aviso acima já cobre todos os objetos.
-    sobra_a_avisar = objects if com_prefixo else []
-    return _conferir(slug, meta, entries, todos, sobra_a_avisar, casados, failures)
+    return _conferir(
+        slug, meta, entries, objects, casados, failures, avisar_sobras=bool(com_prefixo)
+    )
 
 
 def _conferir(
     slug: str,
     meta: dict[str, Any],
     entries: list[DatasetEntry],
-    todos: list[dict[str, Any]],
     objects: list[dict[str, Any]],
     casados: set[str],
-    failures: list[str] | None,
+    failures: list[DiscoveryFailure] | None,
+    *,
+    avisar_sobras: bool = True,
 ) -> list[DatasetEntry]:
     """Avisa os objetos que não casaram e acusa o dataset que ficou sem arquivo.
 
-    ``todos`` são os objetos do prefixo; ``objects`` os que seguem à escolha de
-    arquivos (sem dicionário e metadados, que são ignorados por desenho).
+    ``objects`` são os objetos de dados do prefixo (sem dicionário e metadados,
+    ignorados por desenho): só eles contam para dizer que o prefixo "tem objetos".
+    Uma pasta só com dicionário não é falha.
     """
     s3_dir = meta["s3_dir"]
     sobras = [o for o in objects if o["name"] not in casados]
-    if sobras:
+    if sobras and avisar_sobras:
         logger.warning(
             "ONS %s: %d objeto(s) de dataset/%s/ não casam o padrão do catálogo "
             "(prefixo %r) e não são coletados: %s",
@@ -248,19 +276,40 @@ def _conferir(
         )
     if entries:
         return entries
-    if todos:
-        causa = (
-            f"{slug}: dataset/{s3_dir}/ tem {len(todos)} objeto(s) e nenhum casa o "
-            f"padrão do catálogo (prefixo {meta['prefix']!r}, granularidade "
+    if objects:
+        falha = DiscoveryFailure(
+            slug,
+            "PadraoNaoCasa",
+            f"dataset/{s3_dir}/ tem {len(objects)} objeto(s) de dados e nenhum casa "
+            f"o padrão do catálogo (prefixo {meta['prefix']!r}, granularidade "
             f"{meta['granularity']}); o ONS renomeou os arquivos? "
-            f"exemplos: {_exemplos(todos)}"
+            f"exemplos: {_exemplos(objects)}",
+            f"{S3_BASE_URL}/{s3_dir}/",
         )
-        logger.error("ONS: %s", causa)
+        logger.error("ONS: %s", falha)
         if failures is not None:
-            failures.append(causa)
+            failures.append(falha)
     else:
-        logger.warning("ONS %s: dataset/%s/ não tem nenhum objeto", slug, s3_dir)
+        logger.warning(
+            "ONS %s: dataset/%s/ não tem nenhum objeto de dados", slug, s3_dir
+        )
     return entries
+
+
+@contextmanager
+def tolerate_listing_failures() -> Iterator[None]:
+    """Dentro do bloco, falha ao listar o bucket vira falha de descoberta registrada.
+
+    Fora dele, a listagem que falha levanta :class:`CatalogListingError` ao fim do
+    grupo (``sync`` e ``list`` terminam com erro). O ``check`` usa o bloco para
+    gravar o plano dos demais conjuntos.
+    """
+    global _TOLERANT_LISTING
+    anterior, _TOLERANT_LISTING = _TOLERANT_LISTING, True
+    try:
+        yield
+    finally:
+        _TOLERANT_LISTING = anterior
 
 
 class CatalogListingError(RuntimeError):
@@ -279,7 +328,7 @@ def _group_entries(group: str) -> list[dict[str, Any]]:
         return _GROUP_CACHE[group]
     entries: list[dict[str, Any]] = []
     falhas: list[str] = []
-    descoberta: list[str] = []
+    descoberta: list[DiscoveryFailure] = []
     for slug, meta in R1_DATASETS_META.items():
         if meta["group"] != group:
             continue
@@ -290,7 +339,15 @@ def _group_entries(group: str) -> list[dict[str, Any]]:
         except Exception as exc:  # noqa: BLE001 - registra e segue p/ listar todas as falhas
             logger.warning("Falha ao listar o diretório de %s: %s", slug, exc)
             falhas.append(slug)
-    if falhas:
+            descoberta.append(
+                DiscoveryFailure(
+                    slug,
+                    type(exc).__name__,
+                    str(exc),
+                    f"{S3_BASE_URL}/{meta['s3_dir']}/",
+                )
+            )
+    if falhas and not _TOLERANT_LISTING:
         raise CatalogListingError(
             f"Listagem falhou no grupo {group!r}: {', '.join(falhas)}"
         )
@@ -307,13 +364,18 @@ def _group_entries(group: str) -> list[dict[str, Any]]:
 def group_failures(group: str) -> list[str]:
     """Falhas de descoberta da última listagem do ``group`` (grupo ou apelido).
 
-    Cada item é ``<conjunto>: <causa>``. Vazio quando a descoberta deu certo ou o
-    grupo nunca foi listado.
+    Cada item é ``<conjunto>: <classe>: <causa>``. Vazio quando a descoberta deu
+    certo ou o grupo nunca foi listado.
     """
-    failures: list[str] = []
+    return [str(f) for f in group_failure_records(group)]
+
+
+def group_failure_records(group: str) -> list[DiscoveryFailure]:
+    """Como :func:`group_failures`, com o conjunto, a classe e a causa em campos."""
+    records: list[DiscoveryFailure] = []
     for canon in expand_group(group):
-        failures.extend(_FAILURES.get(canon, []))
-    return failures
+        records.extend(_FAILURES.get(canon, []))
+    return records
 
 
 GROUPS: dict[str, dict[str, Any]] = {

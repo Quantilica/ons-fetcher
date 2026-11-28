@@ -126,8 +126,11 @@ def test_dataset_sem_arquivo_com_prefixo_cheio_e_falha_de_descoberta(
         entradas = catalog._entries_for_dataset("carga-energia", meta, falhas)
     assert entradas == []
     (falha,) = falhas
-    assert falha.startswith("carga-energia: dataset/carga_energia_di/ tem 2 objeto(s)")
-    assert "CARGA_DIARIA_2023.parquet" in falha
+    assert falha.item == "carga-energia"
+    assert falha.error_class == "PadraoNaoCasa"
+    assert "dataset/carga_energia_di/ tem 2 objeto(s) de dados" in falha.error
+    assert "CARGA_DIARIA_2023.parquet" in falha.error
+    assert falha.url.endswith("/carga_energia_di/")
     assert any(r.levelname == "ERROR" for r in caplog.records)
 
 
@@ -218,7 +221,7 @@ def test_grupo_com_falha_de_descoberta_nao_vai_ao_cache(monkeypatch) -> None:
     assert "carga-energia_2024" not in {e["id"] for e in entradas}
     assert "carga" not in catalog._GROUP_CACHE
     (falha,) = catalog.group_failures("carga")
-    assert falha.startswith("carga-energia: ")
+    assert falha.startswith("carga-energia: PadraoNaoCasa: ")
     assert catalog.group_failures("hidrologia") == []
 
     estado["quebrado"] = False  # a fonte volta ao normal: a falha some
@@ -226,3 +229,58 @@ def test_grupo_com_falha_de_descoberta_nao_vai_ao_cache(monkeypatch) -> None:
     assert "carga-energia_2024" in {e["id"] for e in entradas}
     assert catalog.group_failures("carga") == []
     assert "carga" in catalog._GROUP_CACHE
+
+
+def test_pasta_so_com_dicionario_nao_e_falha(
+    monkeypatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Dicionário e metadados são ignorados: sem dado não há o que renomear."""
+    from ons_fetcher import catalog
+
+    dados = _objs("DicionarioDados_CARGA.json", "Metadados_CARGA.json")
+    monkeypatch.setattr(catalog, "_keys", lambda s3_dir: dados)
+    meta = catalog.R1_DATASETS_META["carga-energia"]
+    falhas: list = []
+    with caplog.at_level("WARNING", logger="ons_fetcher.catalog"):
+        assert catalog._entries_for_dataset("carga-energia", meta, falhas) == []
+    assert falhas == []
+    assert any("nenhum objeto de dados" in r.getMessage() for r in caplog.records)
+
+
+def test_listagem_do_bucket_que_falha_levanta_fora_do_check(monkeypatch) -> None:
+    from ons_fetcher import catalog
+
+    def keys(s3_dir: str) -> list[dict]:
+        if s3_dir == "carga_energia_di":
+            raise RuntimeError("HTTP 503 do bucket")
+        import conftest
+
+        return conftest._fake_keys(s3_dir)
+
+    monkeypatch.setattr(catalog, "_keys", keys)
+    with pytest.raises(catalog.CatalogListingError):
+        catalog.list_datasets("carga")
+
+
+def test_listagem_do_bucket_que_falha_vira_falha_registrada_no_check(
+    monkeypatch,
+) -> None:
+    import conftest
+
+    from ons_fetcher import catalog
+
+    def keys(s3_dir: str) -> list[dict]:
+        if s3_dir == "carga_energia_di":
+            raise RuntimeError("HTTP 503 do bucket")
+        return conftest._fake_keys(s3_dir)
+
+    monkeypatch.setattr(catalog, "_keys", keys)
+    with catalog.tolerate_listing_failures():
+        entradas = catalog.list_datasets("carga")
+    assert "carga-energia_2024" not in {e["id"] for e in entradas}
+    assert "curva-carga_2024" in {e["id"] for e in entradas}  # os outros seguem
+    (falha,) = catalog.group_failure_records("carga")
+    assert (falha.item, falha.error_class) == ("carga-energia", "RuntimeError")
+    assert "503" in falha.error
+    assert "carga" not in catalog._GROUP_CACHE
+    assert catalog._TOLERANT_LISTING is False  # restaurada

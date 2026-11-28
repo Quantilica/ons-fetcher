@@ -9,12 +9,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
-- `plugin`: declara `expected_empty_groups` com `programacao` e `indicadores`, grupos só de catálogo (sem conjunto R1 para baixar). Com o `quantilica-cli` 0.30.0, que trata catálogo vazio como erro, eles não geram aviso nem erro. Os grupos que baixam seguem falhando se esvaziarem. Exige `quantilica-cli>=0.30.0` no host.
+- `plugin`: declara `expected_empty_groups` com `programacao` e `indicadores`, grupos só de catálogo (sem conjunto R1 para baixar). Com o `quantilica-cli` 0.30.0, que trata catálogo vazio como erro, eles não geram aviso nem erro. Os grupos que baixam seguem falhando se esvaziarem. Exige `quantilica-cli>=0.30.1` no host.
 - `catalog`: `group_failures(grupo)` devolve as falhas de descoberta da última listagem do grupo (`<conjunto>: <causa>`).
 
 ### Corrigido
 
-- `catalog`/`plugin`: renomeação no bucket deixa de passar em silêncio. O catálogo casa por expressão regular os nomes dos objetos de cada prefixo, e um conjunto cujos objetos deixavam de casar virava lista vazia sem aviso. Agora (1) os objetos do prefixo que não casam o padrão vão a WARNING, por conjunto, com a contagem e até cinco exemplos (o dicionário e os metadados continuam ignorados por desenho); (2) o conjunto estático sem nenhum objeto com o prefixo, que já usava o maior objeto, avisa em WARNING qual usou; (3) o conjunto que fica com zero arquivos enquanto o prefixo tem objetos é falha de descoberta: log em ERROR com os exemplos e, no `sync`, um erro `descoberta:<grupo>` no resultado e no `--summary-json` (sai 3 se algo baixou e 1 se nada baixou). Os demais conjuntos do grupo continuam sendo coletados. A falha não vai para o cache de grupo: a próxima listagem tenta de novo. No modo de plano, o `check` com falha de descoberta num grupo pedido sai 1 e não grava plano (o `sync --from-plan` não lista grupo e não teria como ver a falha). Prefixo sem nenhum objeto segue só como WARNING.
+- `catalog`/`plugin`: renomeação no bucket deixa de passar em silêncio. O catálogo casa por expressão regular os nomes dos objetos de cada prefixo, e um conjunto cujos objetos deixavam de casar virava lista vazia sem aviso. Agora (1) os objetos do prefixo que não casam o padrão vão a WARNING, por conjunto, com a contagem e até cinco exemplos (o dicionário e os metadados continuam ignorados por desenho); (2) o conjunto estático sem nenhum objeto com o prefixo, que já usava o maior objeto, avisa em WARNING qual usou; (3) o conjunto que fica com zero arquivos enquanto o prefixo tem objetos é falha de descoberta: log em ERROR com os exemplos e, no `sync`, um erro `descoberta:<grupo>` no resultado e no `--summary-json` (sai 3 se algo baixou e 1 se nada baixou). Os demais conjuntos do grupo continuam sendo coletados. A falha não vai para o cache de grupo: a próxima listagem tenta de novo. No modo de plano, o `check` não aborta: cada conjunto cuja descoberta falhou (padrão que não casa mais, ou listagem do bucket que falhou) vira um item `skip-unavailable` com motivo `listing-error` (a causa em `entry["error"]` e `entry["error_class"]`), o `check` sai 0 e grava o plano dos demais; o `sync --from-plan` (`quantilica-cli` 0.30.1) conta cada item como erro do sync e sai 3 ou 1. Fora do `check`, a listagem do bucket que falha continua levantando `CatalogListingError`. Só os objetos de dados contam para dizer que o prefixo "tem objetos": uma pasta só com dicionário e metadados não é falha (fica em WARNING), e prefixo sem nenhum objeto também.
 - `lake`: o bruto que não casa com nenhum conjunto deixa de ser pulado em silêncio. Um WARNING traz a contagem e até cinco exemplos (caminho relativo à pasta de entrada). O resultado da conversão não muda para esses arquivos.
 - `lake`: pasta de entrada inexistente passa a ser erro do `ConvertResult` (antes devolvia resultado vazio sem erros).
 - `client`: `OnsClient.download_resource` chamava `download_with_manifest` com `manifest_path=` e sem `source_id`, `dataset_id` e `producer` (`TypeError` em qualquer chamada real; o teste mockava o método do core). Agora recebe `dataset_id` (obrigatório), `source_id="ons"`, `producer="ons-fetcher"`, `force` e `expected_format` (por padrão, o da extensão do destino, de modo que página de erro com HTTP 200 não vira arquivo) e devolve o `Path` baixado, como o core, em vez de um manifesto. Testada com o `download_with_manifest` real sobre transporte simulado. Nada no monorepo a chamava.
@@ -22,7 +22,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
-- Dependência de desenvolvimento: `quantilica-cli>=0.30.0`.
+- Dependência de desenvolvimento: `quantilica-cli>=0.30.1`.
 
 ## [0.4.1] - 2026-11-19
 
