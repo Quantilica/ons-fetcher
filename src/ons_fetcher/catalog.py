@@ -44,6 +44,7 @@ __all__ = [
     "OnsDataset",
     "catalog_rows",
     "expand_group",
+    "group_failures",
     "list_datasets",
 ]
 
@@ -69,8 +70,13 @@ logger = get_logger(__name__)
 
 # cache por processo: s3_dir -> lista de objetos
 _KEYS_CACHE: dict[str, list[dict[str, Any]]] = {}
-# cache por processo: grupo -> entradas montadas
+# cache por processo: grupo -> entradas montadas (só de descoberta sem falha)
 _GROUP_CACHE: dict[str, list[dict[str, Any]]] = {}
+# grupo -> falhas de descoberta da última listagem (``<conjunto>: <causa>``); vazio
+# quando a descoberta do grupo deu certo. Fica fora do ``_GROUP_CACHE`` de propósito.
+_FAILURES: dict[str, list[str]] = {}
+# Quantos nomes de objeto os avisos e as falhas citam.
+_MAX_EXEMPLOS = 5
 
 _SKIP_NAME_HINTS = ("dicionario", "dictionary", "metadados")
 _EXT_RANK = {"parquet": 0, "csv": 1, "zip": 2, "xlsx": 3}
@@ -126,15 +132,31 @@ def _entry(
     )
 
 
-def _entries_for_dataset(slug: str, meta: dict[str, Any]) -> list[DatasetEntry]:
-    """Monta as entradas de um dataset a partir dos objetos reais do S3."""
+def _exemplos(objs: list[dict[str, Any]]) -> str:
+    """Até ``_MAX_EXEMPLOS`` nomes de objeto, para avisos e falhas."""
+    nomes = sorted(str(o["name"]) for o in objs)
+    resto = len(nomes) - _MAX_EXEMPLOS
+    texto = ", ".join(nomes[:_MAX_EXEMPLOS])
+    return f"{texto}, ... (+{resto})" if resto > 0 else texto
+
+
+def _entries_for_dataset(
+    slug: str, meta: dict[str, Any], failures: list[str] | None = None
+) -> list[DatasetEntry]:
+    """Monta as entradas de um dataset a partir dos objetos reais do S3.
+
+    O ONS renomeia objetos sem aviso e os nomes são casados por padrão: objeto do
+    prefixo que não casa vai a WARNING (contagem e até cinco exemplos) e um dataset
+    que fica sem nenhum arquivo, com o prefixo cheio de objetos, é falha de
+    descoberta (``failures``), não "nada a baixar".
+    """
     prefix = str(meta["prefix"])
     granularity = meta["granularity"]
+    todos = _keys(meta["s3_dir"])
     objects = [
-        o
-        for o in _keys(meta["s3_dir"])
-        if not any(h in o["name"].lower() for h in _SKIP_NAME_HINTS)
+        o for o in todos if not any(h in o["name"].lower() for h in _SKIP_NAME_HINTS)
     ]
+    casados: set[str] = set()
 
     entries: list[DatasetEntry] = []
     if granularity in ("annual", "mixed"):
@@ -148,13 +170,14 @@ def _entries_for_dataset(slug: str, meta: dict[str, Any]) -> list[DatasetEntry]:
         for obj in objects:
             match = pattern.match(obj["name"])
             if match:
+                casados.add(obj["name"])
                 por_ano.setdefault(int(match.group(1)), []).append(obj)
         entries += [
             _entry(slug, meta, _best(objs), year=year)
             for year, objs in sorted(por_ano.items())
         ]
         if granularity == "annual":
-            return entries
+            return _conferir(slug, meta, entries, todos, objects, casados, failures)
 
     if granularity in ("monthly", "mixed"):
         pattern = re.compile(
@@ -165,19 +188,79 @@ def _entries_for_dataset(slug: str, meta: dict[str, Any]) -> list[DatasetEntry]:
         for obj in objects:
             match = pattern.match(obj["name"])
             if match:
+                casados.add(obj["name"])
                 key = (int(match.group(1)), int(match.group(2)))
                 por_mes.setdefault(key, []).append(obj)
         entries += [
             _entry(slug, meta, _best(objs), year=year, month=month)
             for (year, month), objs in sorted(por_mes.items())
         ]
-        return entries
+        return _conferir(slug, meta, entries, todos, objects, casados, failures)
 
     # static: arquivos cujo nome contém o prefixo; senão, o maior objeto
-    candidatos = [o for o in objects if prefix.upper() in o["name"].upper()] or sorted(
+    com_prefixo = [o for o in objects if prefix.upper() in o["name"].upper()]
+    candidatos = com_prefixo or sorted(
         objects, key=lambda o: int(o.get("size") or 0), reverse=True
     )
-    return [_entry(slug, meta, _best(candidatos))] if candidatos else []
+    if objects and not com_prefixo:
+        logger.warning(
+            "ONS %s: nenhum objeto de dataset/%s/ contém o prefixo %r; usado o "
+            "maior (%s) entre %d: %s",
+            slug,
+            meta["s3_dir"],
+            prefix,
+            candidatos[0]["name"],
+            len(objects),
+            _exemplos(objects),
+        )
+    entries = [_entry(slug, meta, _best(candidatos))] if candidatos else []
+    casados = {o["name"] for o in com_prefixo}
+    # Sem nenhum objeto com o prefixo o aviso acima já cobre todos os objetos.
+    sobra_a_avisar = objects if com_prefixo else []
+    return _conferir(slug, meta, entries, todos, sobra_a_avisar, casados, failures)
+
+
+def _conferir(
+    slug: str,
+    meta: dict[str, Any],
+    entries: list[DatasetEntry],
+    todos: list[dict[str, Any]],
+    objects: list[dict[str, Any]],
+    casados: set[str],
+    failures: list[str] | None,
+) -> list[DatasetEntry]:
+    """Avisa os objetos que não casaram e acusa o dataset que ficou sem arquivo.
+
+    ``todos`` são os objetos do prefixo; ``objects`` os que seguem à escolha de
+    arquivos (sem dicionário e metadados, que são ignorados por desenho).
+    """
+    s3_dir = meta["s3_dir"]
+    sobras = [o for o in objects if o["name"] not in casados]
+    if sobras:
+        logger.warning(
+            "ONS %s: %d objeto(s) de dataset/%s/ não casam o padrão do catálogo "
+            "(prefixo %r) e não são coletados: %s",
+            slug,
+            len(sobras),
+            s3_dir,
+            meta["prefix"],
+            _exemplos(sobras),
+        )
+    if entries:
+        return entries
+    if todos:
+        causa = (
+            f"{slug}: dataset/{s3_dir}/ tem {len(todos)} objeto(s) e nenhum casa o "
+            f"padrão do catálogo (prefixo {meta['prefix']!r}, granularidade "
+            f"{meta['granularity']}); o ONS renomeou os arquivos? "
+            f"exemplos: {_exemplos(todos)}"
+        )
+        logger.error("ONS: %s", causa)
+        if failures is not None:
+            failures.append(causa)
+    else:
+        logger.warning("ONS %s: dataset/%s/ não tem nenhum objeto", slug, s3_dir)
+    return entries
 
 
 class CatalogListingError(RuntimeError):
@@ -196,11 +279,14 @@ def _group_entries(group: str) -> list[dict[str, Any]]:
         return _GROUP_CACHE[group]
     entries: list[dict[str, Any]] = []
     falhas: list[str] = []
+    descoberta: list[str] = []
     for slug, meta in R1_DATASETS_META.items():
         if meta["group"] != group:
             continue
         try:
-            entries.extend(e.to_dict() for e in _entries_for_dataset(slug, meta))
+            entries.extend(
+                e.to_dict() for e in _entries_for_dataset(slug, meta, descoberta)
+            )
         except Exception as exc:  # noqa: BLE001 - registra e segue p/ listar todas as falhas
             logger.warning("Falha ao listar o diretório de %s: %s", slug, exc)
             falhas.append(slug)
@@ -208,8 +294,26 @@ def _group_entries(group: str) -> list[dict[str, Any]]:
         raise CatalogListingError(
             f"Listagem falhou no grupo {group!r}: {', '.join(falhas)}"
         )
-    _GROUP_CACHE[group] = entries
+    if descoberta:
+        # Falha de descoberta (padrão que não casa mais): o ``sync`` a conta como
+        # erro e a próxima listagem tenta de novo, em vez de repetir o catálogo furado.
+        _FAILURES[group] = descoberta
+    else:
+        _FAILURES.pop(group, None)
+        _GROUP_CACHE[group] = entries
     return entries
+
+
+def group_failures(group: str) -> list[str]:
+    """Falhas de descoberta da última listagem do ``group`` (grupo ou apelido).
+
+    Cada item é ``<conjunto>: <causa>``. Vazio quando a descoberta deu certo ou o
+    grupo nunca foi listado.
+    """
+    failures: list[str] = []
+    for canon in expand_group(group):
+        failures.extend(_FAILURES.get(canon, []))
+    return failures
 
 
 GROUPS: dict[str, dict[str, Any]] = {

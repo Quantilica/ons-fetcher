@@ -85,3 +85,144 @@ def test_granularidade_mista_cobre_as_duas_faixas(monkeypatch) -> None:
     )
     # ids unicos e um formato por periodo
     assert len(por_id) == len(entries)
+
+
+def _objs(*nomes: str) -> list[dict]:
+    return [{"name": n, "size": 10} for n in nomes]
+
+
+def test_objetos_que_nao_casam_o_padrao_vao_a_warning(
+    monkeypatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Contagem e até 5 exemplos dos objetos do prefixo que o padrão não pega."""
+    from ons_fetcher import catalog
+
+    renomeados = [f"CARGA_ENERGIA_DIARIA_{y}.parquet" for y in range(2018, 2026)]
+    dados = _objs("CARGA_ENERGIA_2024.parquet", "DicionarioDados_X.json", *renomeados)
+    monkeypatch.setattr(catalog, "_keys", lambda s3_dir: dados)
+    meta = catalog.R1_DATASETS_META["carga-energia"]
+    falhas: list[str] = []
+    with caplog.at_level("WARNING", logger="ons_fetcher.catalog"):
+        entradas = catalog._entries_for_dataset("carga-energia", meta, falhas)
+    assert [e.id for e in entradas] == ["carga-energia_2024"]
+    assert falhas == []  # um arquivo casou: é aviso, não falha
+    (aviso,) = [r.getMessage() for r in caplog.records if "não casam" in r.getMessage()]
+    assert "8 objeto(s)" in aviso
+    assert "CARGA_ENERGIA_DIARIA_2018.parquet" in aviso
+    assert "(+3)" in aviso  # 8 objetos, 5 exemplos
+    assert "DicionarioDados" not in aviso  # dicionário é ignorado por desenho
+
+
+def test_dataset_sem_arquivo_com_prefixo_cheio_e_falha_de_descoberta(
+    monkeypatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from ons_fetcher import catalog
+
+    dados = _objs("CARGA_DIARIA_2023.parquet", "CARGA_DIARIA_2024.parquet")
+    monkeypatch.setattr(catalog, "_keys", lambda s3_dir: dados)
+    meta = catalog.R1_DATASETS_META["carga-energia"]
+    falhas: list[str] = []
+    with caplog.at_level("WARNING", logger="ons_fetcher.catalog"):
+        entradas = catalog._entries_for_dataset("carga-energia", meta, falhas)
+    assert entradas == []
+    (falha,) = falhas
+    assert falha.startswith("carga-energia: dataset/carga_energia_di/ tem 2 objeto(s)")
+    assert "CARGA_DIARIA_2023.parquet" in falha
+    assert any(r.levelname == "ERROR" for r in caplog.records)
+
+
+def test_dataset_com_prefixo_vazio_nao_e_falha(
+    monkeypatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Sem nenhum objeto no prefixo não há o que ter renomeado: só aviso."""
+    from ons_fetcher import catalog
+
+    monkeypatch.setattr(catalog, "_keys", lambda s3_dir: [])
+    meta = catalog.R1_DATASETS_META["carga-energia"]
+    falhas: list[str] = []
+    with caplog.at_level("WARNING", logger="ons_fetcher.catalog"):
+        assert catalog._entries_for_dataset("carga-energia", meta, falhas) == []
+    assert falhas == []
+    assert any("não tem nenhum objeto" in r.getMessage() for r in caplog.records)
+
+
+def test_estatico_sem_o_prefixo_avisa_o_fallback_para_o_maior(
+    monkeypatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from ons_fetcher import catalog
+
+    dados = [
+        {"name": "NOVO_NOME_MENSAL.csv", "size": 90},
+        {"name": "OUTRO.csv", "size": 5},
+    ]
+    monkeypatch.setattr(catalog, "_keys", lambda s3_dir: dados)
+    meta = catalog.R1_DATASETS_META["carga-mensal"]
+    falhas: list[str] = []
+    with caplog.at_level("WARNING", logger="ons_fetcher.catalog"):
+        entradas = catalog._entries_for_dataset("carga-mensal", meta, falhas)
+    assert [e.url.rsplit("/", 1)[-1] for e in entradas] == ["NOVO_NOME_MENSAL.csv"]
+    assert falhas == []
+    assert any("nenhum objeto" in r.getMessage() for r in caplog.records)
+
+
+def test_estatico_com_o_prefixo_avisa_os_objetos_de_fora(
+    monkeypatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from ons_fetcher import catalog
+
+    dados = _objs("CARGA_MENSAL.parquet", "CARGA_MENSAL.csv", "ESTRANHO.csv")
+    monkeypatch.setattr(catalog, "_keys", lambda s3_dir: dados)
+    meta = catalog.R1_DATASETS_META["carga-mensal"]
+    with caplog.at_level("WARNING", logger="ons_fetcher.catalog"):
+        entradas = catalog._entries_for_dataset("carga-mensal", meta, [])
+    assert [e.ext for e in entradas] == ["parquet"]
+    (aviso,) = [r.getMessage() for r in caplog.records if "não casam" in r.getMessage()]
+    assert "1 objeto(s)" in aviso and "ESTRANHO.csv" in aviso
+
+
+def test_dados_que_casam_nao_geram_aviso_nem_falha(
+    monkeypatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from ons_fetcher import catalog
+
+    dados = _objs(
+        "CARGA_ENERGIA_2023.parquet",
+        "CARGA_ENERGIA_2023.csv",
+        "CARGA_ENERGIA_2024.parquet",
+        "Dicionario_CARGA.json",
+    )
+    monkeypatch.setattr(catalog, "_keys", lambda s3_dir: dados)
+    meta = catalog.R1_DATASETS_META["carga-energia"]
+    falhas: list[str] = []
+    with caplog.at_level("WARNING", logger="ons_fetcher.catalog"):
+        entradas = catalog._entries_for_dataset("carga-energia", meta, falhas)
+    assert len(entradas) == 2
+    assert falhas == []
+    assert not [r for r in caplog.records if r.levelno >= 30]
+
+
+def test_grupo_com_falha_de_descoberta_nao_vai_ao_cache(monkeypatch) -> None:
+    import conftest
+
+    from ons_fetcher import catalog
+
+    estado = {"quebrado": True}
+
+    def keys(s3_dir: str) -> list[dict]:
+        if estado["quebrado"] and s3_dir == "carga_energia_di":
+            return _objs("CARGA_DIARIA_2024.parquet")
+        return conftest._fake_keys(s3_dir)
+
+    monkeypatch.setattr(catalog, "_keys", keys)
+    entradas = catalog.list_datasets("carga")
+    assert "carga-energia_2024" not in {e["id"] for e in entradas}
+    assert "carga" not in catalog._GROUP_CACHE
+    (falha,) = catalog.group_failures("carga")
+    assert falha.startswith("carga-energia: ")
+    assert catalog.group_failures("hidrologia") == []
+
+    estado["quebrado"] = False  # a fonte volta ao normal: a falha some
+    entradas = catalog.list_datasets("carga")
+    assert "carga-energia_2024" in {e["id"] for e in entradas}
+    assert catalog.group_failures("carga") == []
+    assert "carga" in catalog._GROUP_CACHE
