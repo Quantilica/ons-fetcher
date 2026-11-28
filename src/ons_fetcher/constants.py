@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-CKAN_BASE_URL = "https://dados.ons.org.br/api/3"
+# Raiz do site: o ``CkanClient`` do core acrescenta ``/api/3/action/<ação>``.
+CKAN_BASE_URL = "https://dados.ons.org.br"
 S3_BASE_URL = "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset"
 S3_LIST_URL = "https://ons-aws-prod-opendata.s3.amazonaws.com/"
 

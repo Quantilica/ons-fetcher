@@ -70,3 +70,26 @@ def test_detecta_pacote_novo_periodo_novo_e_diretorio_movido() -> None:
         {"ckan_slug": "cmo-semanal", "catalogo": "cmo_se", "atual": "cmo_se_novo"}
     ]
     assert report.has_changes
+
+
+def test_discover_pelo_cliente_chama_o_ckan_no_endereco_certo() -> None:
+    """``discover()`` sem pacotes consulta o CKAN real (transporte simulado)."""
+    import httpx2
+    from quantilica.core.http import HttpClient
+
+    from ons_fetcher.client import OnsClient
+
+    vistos: list[str] = []
+    pacotes = _packages()
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        vistos.append(str(request.url).split("?")[0])
+        corpo = {"success": True, "result": {"count": len(pacotes), "results": pacotes}}
+        return httpx2.Response(200, json=corpo)
+
+    http = HttpClient(
+        attempts=1, retry_base_delay=0.0, transport=httpx2.MockTransport(handler)
+    )
+    report = discover(client=OnsClient(client=http))
+    assert vistos == ["https://dados.ons.org.br/api/3/action/package_search"]
+    assert report.known == 5

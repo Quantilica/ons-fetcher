@@ -5,6 +5,12 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+
+- `client`/`constants`: o `discover` falhava sempre com `HTTP 404 ... /api/3/api/3/action/package_search`. `CKAN_BASE_URL` trazia `/api/3` e o `CkanClient` do core acrescenta `/api/3/action/<ação>`, de modo que o caminho saía duplicado (desde a primeira versão; só o `discover` usa o CKAN, o `check`, o `sync` e o catálogo leem a listagem do bucket). `CKAN_BASE_URL` agora é a raiz do site (`https://dados.ons.org.br`). Os testes antigos simulavam `iter_packages` e `package_show` do cliente do core e por isso nunca viam o endereço; os novos passam por transporte simulado e conferem a URL final e a paginação do `package_search`, e o `discover` sem pacotes é exercitado de ponta a ponta.
+
 ## [0.5.0] - 2026-11-28
 
 ### Adicionado

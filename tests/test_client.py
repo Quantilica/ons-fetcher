@@ -17,7 +17,7 @@ from ons_fetcher.client import OnsClient
 
 def test_client_init() -> None:
     client = OnsClient()
-    assert client.base_url == "https://dados.ons.org.br/api/3"
+    assert client.base_url == "https://dados.ons.org.br"
 
 
 def test_package_show() -> None:
@@ -136,3 +136,41 @@ def test_list_dataset_keys_pelo_cliente_injetado(
     (obj,) = client.list_dataset_keys("x")
     assert obj["name"] == "CARGA_2024.parquet"
     assert obj["size"] == 10
+
+
+def test_search_packages_monta_o_endereco_final_do_ckan_sem_mock() -> None:
+    """O endereço do ``package_search`` tem ``/api/3`` uma vez e pagina até o fim.
+
+    Sem simular ``iter_packages``/``_call``: o transporte falso vê a URL real.
+    """
+    vistos: list[httpx2.URL] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        vistos.append(request.url)
+        start = int(request.url.params["start"])
+        pacotes = [{"name": f"p{n}"} for n in range(start, min(start + 2, 3))]
+        corpo = {"success": True, "result": {"count": 3, "results": pacotes}}
+        return httpx2.Response(200, json=corpo)
+
+    pacotes = _client_with(handler).search_packages(rows=2)
+    assert [p["name"] for p in pacotes] == ["p0", "p1", "p2"]
+    assert [str(u).split("?")[0] for u in vistos] == [
+        "https://dados.ons.org.br/api/3/action/package_search"
+    ] * 2
+    assert [u.params["start"] for u in vistos] == ["0", "2"]
+
+
+def test_package_show_monta_o_endereco_final_do_ckan_sem_mock() -> None:
+    vistos: list[str] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        vistos.append(str(request.url))
+        return httpx2.Response(
+            200, json={"success": True, "result": {"name": "carga-energia"}}
+        )
+
+    pacote = _client_with(handler).package_show("carga-energia")
+    assert pacote["name"] == "carga-energia"
+    assert vistos == [
+        "https://dados.ons.org.br/api/3/action/package_show?id=carga-energia"
+    ]
