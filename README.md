@@ -48,7 +48,7 @@ quantilica ons check
 quantilica ons sync -o /data/ons
 
 # Converter acervo bruto para o Universal Hive Parquet Lake
-quantilica ons convert /data/ons /data/lake
+quantilica ons convert -i /data/ons --lake /data/lake
 ```
 
 ## Cobertura do catálogo
