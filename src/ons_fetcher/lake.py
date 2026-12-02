@@ -7,6 +7,7 @@ import re
 import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 try:
     import polars as pl
@@ -218,7 +219,9 @@ class OnsLakeConverter:
             for f in input_path.rglob("*")
             if f.is_file() and f.suffix.lower() in (".parquet", ".csv")
         ]
-        active_files = select_current(all_raw_files)
+        # ``select_current`` devolve o mesmo tipo que recebe; o TypeVar restrito a
+        # ``PurePath`` faz o pyright ler ``PurePath``.
+        active_files = cast("list[Path]", select_current(all_raw_files))
 
         # Initialize writers for target datasets
         writers: dict[str, LakeWriter] = {}
