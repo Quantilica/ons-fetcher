@@ -1,0 +1,55 @@
+# Contrato de colunas do dataset ons/ena-diario-por-bacia.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "ena-diario-por-bacia"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "nome_bacia"
+nome_na_fonte = ["nom_bacia"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Nome curto da bacia hidro-energética."
+
+[[coluna]]
+nome = "data_medicao"
+nome_na_fonte = ["ena_data"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia observado da medida."
+
+[[coluna]]
+nome = "energia_natural_afluente_bruta_mwmed"
+nome_na_fonte = ["ena_bruta_bacia_mwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Energia natural afluente (ENA) bruta, em MWmed."
+
+[[coluna]]
+nome = "percentual_energia_natural_afluente_bruta_mlt"
+nome_na_fonte = ["ena_bruta_bacia_percentualmlt"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% da MLT"
+descricao = "ENA bruta, em percentual da média de longo termo (MLT)."
+
+[[coluna]]
+nome = "energia_natural_afluente_armazenavel_mwmed"
+nome_na_fonte = ["ena_armazenavel_bacia_mwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "ENA armazenável, em MWmed."
+
+[[coluna]]
+nome = "percentual_energia_natural_afluente_armazenavel_mlt"
+nome_na_fonte = ["ena_armazenavel_bacia_percentualmlt"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% da MLT"
+descricao = "ENA armazenável, em percentual da média de longo termo (MLT)."

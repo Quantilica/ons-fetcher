@@ -1,0 +1,99 @@
+# Contrato de colunas do dataset ons/usina_conjunto.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "usina_conjunto"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["estad_id"]
+tipo = "string"
+descricao = "Sigla da unidade da federação da subestação coletora do conjunto de usinas."
+
+[[coluna]]
+nome = "nome_uf"
+nome_na_fonte = ["nom_estado"]
+tipo = "string"
+descricao = "Nome da unidade da federação, como o ONS publica."
+
+[[coluna]]
+nome = "sigla_tipo_usina"
+nome_na_fonte = ["id_tipousina"]
+tipo = "string"
+descricao = "Sigla do tipo da usina (`UEE`, `UFV`, `UTE`, `UHE`...)."
+
+[[coluna]]
+nome = "nome_tipo_usina"
+nome_na_fonte = ["nom_tipousina"]
+tipo = "string"
+descricao = "Nome do tipo da usina (`Eolielétrica`, `Térmica`...)."
+
+[[coluna]]
+nome = "codigo_conjunto_usina"
+nome_na_fonte = ["id_conjuntousina"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código ONS do conjunto de usinas; texto, não número; nulo quando a usina não pertence a conjunto."
+
+[[coluna]]
+nome = "codigo_ons_conjunto"
+nome_na_fonte = ["id_ons_conjunto"]
+tipo = "string"
+chave_cruzamento = true
+sentinelas = [""]
+descricao = "Identificador do conjunto de usinas no ONS; nulo quando a usina não pertence a conjunto."
+
+[[coluna]]
+nome = "codigo_ons_usina"
+nome_na_fonte = ["id_ons_usina"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador da usina no ONS."
+
+[[coluna]]
+nome = "nome_conjunto"
+nome_na_fonte = ["nom_conjunto"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Nome do conjunto de usinas; nulo quando a usina não pertence a conjunto."
+
+[[coluna]]
+nome = "nome_usina"
+nome_na_fonte = ["nom_usina"]
+tipo = "string"
+descricao = "Nome da usina."
+
+[[coluna]]
+nome = "codigo_ceg"
+nome_na_fonte = ["ceg"]
+tipo = "string"
+descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL."
+
+[[coluna]]
+nome = "data_inicio_relacionamento"
+nome_na_fonte = ["dat_iniciorelacionamento"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data de início do relacionamento da usina com o conjunto; sem conjunto, é a data de entrada em operação da usina."
+
+[[coluna]]
+nome = "data_fim_relacionamento"
+nome_na_fonte = ["dat_fimrelacionamento"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data de fim do relacionamento da usina com o conjunto; nula enquanto o relacionamento vale."

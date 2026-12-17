@@ -1,0 +1,109 @@
+# Contrato de colunas do dataset ons/ena-diario-por-reservatorio.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "ena-diario-por-reservatorio"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "nome_reservatorio"
+nome_na_fonte = ["nom_reservatorio"]
+tipo = "string"
+descricao = "Nome do reservatório."
+
+[[coluna]]
+nome = "codigo_reservatorio_planejamento"
+nome_na_fonte = ["cod_resplanejamento"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do reservatório nos modelos de planejamento; texto, não número."
+
+[[coluna]]
+nome = "tipo_reservatorio"
+nome_na_fonte = ["tip_reservatorio"]
+tipo = "string"
+descricao = "Tipo do reservatório (`Fio dagua` ou `Reservatório com Usina`)."
+
+[[coluna]]
+nome = "nome_bacia"
+nome_na_fonte = ["nom_bacia"]
+tipo = "string"
+descricao = "Nome da bacia."
+
+[[coluna]]
+nome = "nome_ree"
+nome_na_fonte = ["nom_ree"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Nome do reservatório equivalente de energia (REE); nulo quando o reservatório não pertence a um REE."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "data_medicao"
+nome_na_fonte = ["ena_data"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia observado da medida."
+
+[[coluna]]
+nome = "energia_natural_afluente_bruta_mwmed"
+nome_na_fonte = ["ena_bruta_res_mwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Energia natural afluente (ENA) bruta, em MWmed."
+
+[[coluna]]
+nome = "percentual_energia_natural_afluente_bruta_mlt"
+nome_na_fonte = ["ena_bruta_res_percentualmlt"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% da MLT"
+descricao = "ENA bruta, em percentual da média de longo termo (MLT)."
+
+[[coluna]]
+nome = "energia_natural_afluente_armazenavel_mwmed"
+nome_na_fonte = ["ena_armazenavel_res_mwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "ENA armazenável, em MWmed."
+
+[[coluna]]
+nome = "percentual_energia_natural_afluente_armazenavel_mlt"
+nome_na_fonte = ["ena_armazenavel_res_percentualmlt"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% da MLT"
+descricao = "ENA armazenável, em percentual da média de longo termo (MLT)."
+
+[[coluna]]
+nome = "energia_natural_afluente_queda_bruta_mwmed"
+nome_na_fonte = ["ena_queda_bruta"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "ENA por queda bruta, em MWmed."
+
+[[coluna]]
+nome = "energia_natural_afluente_media_longo_termo_mwmed"
+nome_na_fonte = ["mlt_ena"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Média de longo termo (MLT) da ENA do reservatório, em MWmed."

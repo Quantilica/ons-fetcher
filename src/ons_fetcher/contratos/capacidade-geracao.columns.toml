@@ -1,0 +1,123 @@
+# Contrato de colunas do dataset ons/capacidade-geracao.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "capacidade-geracao"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["id_estado"]
+tipo = "string"
+descricao = "Sigla da unidade da federação onde está a usina."
+
+[[coluna]]
+nome = "nome_uf"
+nome_na_fonte = ["nom_estado"]
+tipo = "string"
+descricao = "Nome da unidade da federação, como o ONS publica."
+
+[[coluna]]
+nome = "nome_modalidade_operacao"
+nome_na_fonte = ["nom_modalidadeoperacao"]
+tipo = "string"
+descricao = "Modalidade de operação da usina (`TIPO I`, `TIPO II-A`...)."
+
+[[coluna]]
+nome = "nome_agente_proprietario"
+nome_na_fonte = ["nom_agenteproprietario"]
+tipo = "string"
+descricao = "Agente proprietário da usina."
+
+[[coluna]]
+nome = "nome_agente_operador"
+nome_na_fonte = ["nom_agenteoperador"]
+tipo = "string"
+descricao = "Agente operador da usina."
+
+[[coluna]]
+nome = "nome_tipo_usina"
+nome_na_fonte = ["nom_tipousina"]
+tipo = "string"
+descricao = "Tipo da usina (eolielétrica, fotovoltaica, hidroelétrica, nuclear ou térmica)."
+
+[[coluna]]
+nome = "nome_usina"
+nome_na_fonte = ["nom_usina"]
+tipo = "string"
+descricao = "Nome da usina."
+
+[[coluna]]
+nome = "codigo_ceg"
+nome_na_fonte = ["ceg"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL."
+
+[[coluna]]
+nome = "nome_unidade_geradora"
+nome_na_fonte = ["nom_unidadegeradora"]
+tipo = "string"
+descricao = "Nome da unidade geradora, em texto de largura fixa (41 caracteres) como o ONS publica."
+
+[[coluna]]
+nome = "codigo_equipamento"
+nome_na_fonte = ["cod_equipamento"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do equipamento (unidade geradora), em texto de largura fixa (20 caracteres)."
+
+[[coluna]]
+nome = "codigo_operacional_unidade_geradora"
+nome_na_fonte = ["num_unidadegeradora"]
+tipo = "string"
+descricao = "Código operacional da unidade geradora, alfanumérico (`01`, `R12`, `XXXX`), em texto de largura fixa (6 caracteres)."
+
+[[coluna]]
+nome = "nome_combustivel"
+nome_na_fonte = ["nom_combustivel"]
+tipo = "string"
+descricao = "Combustível da unidade geradora."
+
+[[coluna]]
+nome = "data_liberacao_comissionamento"
+nome_na_fonte = ["dat_entradateste"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data da liberação para entrada em comissionamento; nula quando a fonte não informa."
+
+[[coluna]]
+nome = "data_liberacao_operacao_comercial"
+nome_na_fonte = ["dat_entradaoperacao"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data da liberação para entrada em operação comercial."
+
+[[coluna]]
+nome = "data_desativacao"
+nome_na_fonte = ["dat_desativacao"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data de desativação da unidade geradora; nula enquanto a unidade está ativa."
+
+[[coluna]]
+nome = "potencia_efetiva_mw"
+nome_na_fonte = ["val_potenciaefetiva"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Potência nominal da unidade geradora, conforme documento normativo da ANEEL, em MW."

@@ -21,16 +21,17 @@ def _bruto(tmp_path: Path) -> Path:
     (raw / "carga").mkdir(parents=True)
     df = pl.DataFrame(
         {
-            "DAT_REFERENCIA": ["2024-01-01"],
+            "DIN_INSTANTE": ["2024-01-01"],
             "NOM_SUBSISTEMA": ["SUDESTE"],
-            "VAL_CARGAENERGIA": [50000.5],
+            "VAL_CARGAENERGIAMWMED": [50000.5],
         }
     )
     df.write_parquet(raw / "carga" / "carga-energia_2024@20261101.parquet")
     df.write_parquet(raw / "carga" / "carga-energia_2025@20261101.parquet")
     (raw / "cad").mkdir()
     (raw / "cad" / "intercambio-nacional_2000.csv").write_text(
-        "din_instante;nom_subsistema\n2000-01-01;SUL\n", encoding="utf-8"
+        "din_instante;nom_subsistema_origem\n2000-01-01 00:00:00;SUL\n",
+        encoding="utf-8",
     )
     _sidecars(raw)
     return raw
@@ -137,9 +138,9 @@ def test_bruto_novo_converte_e_o_resto_pula(
     antigo = raw / "carga" / "carga-energia_2024@20261101.parquet"
     pl.DataFrame(
         {
-            "DAT_REFERENCIA": ["2024-01-01", "2024-01-02"],
+            "DIN_INSTANTE": ["2024-01-01", "2024-01-02"],
             "NOM_SUBSISTEMA": ["SUDESTE", "SUL"],
-            "VAL_CARGAENERGIA": [1.0, 2.0],
+            "VAL_CARGAENERGIAMWMED": [1.0, 2.0],
         }
     ).write_parquet(raw / "carga" / "carga-energia_2026@20261118.parquet")
     _sidecars(raw)

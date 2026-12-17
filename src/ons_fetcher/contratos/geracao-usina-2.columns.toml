@@ -1,0 +1,94 @@
+# Contrato de colunas do dataset ons/geracao-usina-2.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "geracao-usina-2"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_hora_referencia"
+nome_na_fonte = ["din_instante"]
+tipo = "timestamp"
+formato = "ymd_opt_hms"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Instante de referência da geração, em base horária. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["id_estado"]
+tipo = "string"
+descricao = "Sigla da unidade da federação onde está a usina; `I` marca as usinas internacionais."
+
+[[coluna]]
+nome = "nome_uf"
+nome_na_fonte = ["nom_estado"]
+tipo = "string"
+descricao = "Nome da unidade da federação, como o ONS publica (maiúsculas sem acento); as usinas internacionais trazem `z - INTERNACIONAL`."
+
+[[coluna]]
+nome = "nome_modalidade_operacao"
+nome_na_fonte = ["cod_modalidadeoperacao"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Modalidade de operação da usina (`TIPO I`, `TIPO II-A`, `Pequenas Usinas (Tipo III)`...), como o ONS publica; nulo quando vazio. O nome na fonte é `cod_modalidadeoperacao`, mas os valores são rótulos."
+
+[[coluna]]
+nome = "nome_tipo_usina"
+nome_na_fonte = ["nom_tipousina"]
+tipo = "string"
+descricao = "Tipo da usina (hidroelétrica, térmica, eolioelétrica, fotovoltaica, nuclear, bombeamento)."
+
+[[coluna]]
+nome = "nome_tipo_combustivel"
+nome_na_fonte = ["nom_tipocombustivel"]
+tipo = "string"
+descricao = "Tipo de combustível da usina."
+
+[[coluna]]
+nome = "nome_usina"
+nome_na_fonte = ["nom_usina"]
+tipo = "string"
+descricao = "Nome da usina; as pequenas usinas aparecem agrupadas (`Pequenas Centrais Hidroelétricas da ...`)."
+
+[[coluna]]
+nome = "codigo_ons_usina"
+nome_na_fonte = ["id_ons"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador da usina no ONS; nulo para registros agrupados."
+
+[[coluna]]
+nome = "codigo_ceg"
+nome_na_fonte = ["ceg"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL; `-` quando o registro não tem CEG (usinas agrupadas)."
+
+[[coluna]]
+nome = "geracao_mwmed"
+nome_na_fonte = ["val_geracao"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração de energia da usina na hora (ou no mês, em `periodicidade` anual), em MWmed."
+
+[[coluna]]
+nome = "periodicidade"
+nome_na_fonte = ["periodicidade"]
+tipo = "string"
+descricao = "Periodicidade do arquivo de origem: `mensal` (um arquivo por mês) ou `anual`. Coluna que o conversor acrescenta; não vem do ONS."

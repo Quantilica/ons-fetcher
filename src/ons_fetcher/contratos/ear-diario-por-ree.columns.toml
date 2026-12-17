@@ -1,0 +1,47 @@
+# Contrato de colunas do dataset ons/ear-diario-por-ree.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "ear-diario-por-ree"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "nome_ree"
+nome_na_fonte = ["nom_ree"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Nome do reservatório equivalente de energia (REE)."
+
+[[coluna]]
+nome = "data_medicao"
+nome_na_fonte = ["ear_data"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia observado da medida."
+
+[[coluna]]
+nome = "energia_armazenada_maxima_mwmes"
+nome_na_fonte = ["ear_max_ree"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "Energia armazenada (EAR) máxima, em MWmês."
+
+[[coluna]]
+nome = "energia_armazenada_verificada_mwmes"
+nome_na_fonte = ["ear_verif_ree_mwmes"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "Energia armazenada (EAR) verificada no dia, em MWmês."
+
+[[coluna]]
+nome = "percentual_energia_armazenada_verificada"
+nome_na_fonte = ["ear_verif_ree_percentual"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% da EAR máxima"
+descricao = "Energia armazenada (EAR) verificada no dia, em percentual da EAR máxima."

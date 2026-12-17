@@ -1,0 +1,39 @@
+# Contrato de colunas do dataset ons/intercambio-internacional.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "intercambio-internacional"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_hora_inicio_periodo"
+nome_na_fonte = ["din_instante"]
+tipo = "timestamp"
+formato = "ymd_opt_hms"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Início do período de agregação (uma hora) do intercâmbio. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão."
+
+[[coluna]]
+nome = "nome_pais_destino"
+nome_na_fonte = ["nom_paisdestino"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Nome do país de destino da energia (Argentina, Paraguai, Uruguai, Venezuela), como o ONS publica; a caixa e o espaço no fim variam entre arquivos."
+
+[[coluna]]
+nome = "intercambio_verificado_mwmed"
+nome_na_fonte = ["val_intercambiomwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Intercâmbio verificado na hora, em MWmed: soma do fluxo de potência ativa nas conversoras de frequência de fronteira entre os dois países."
+
+[[coluna]]
+nome = "intercambio_programado_mwmed"
+nome_na_fonte = ["val_intercambioprogmwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Intercâmbio programado na hora, em MWmed. O ONS passou a publicá-lo em 2026; antes, nulo."

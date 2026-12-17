@@ -1,0 +1,175 @@
+# Contrato de colunas do dataset ons/reservatorio.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "reservatorio"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "nome_reservatorio"
+nome_na_fonte = ["nom_reservatorio"]
+tipo = "string"
+descricao = "Nome do reservatório."
+
+[[coluna]]
+nome = "tipo_reservatorio"
+nome_na_fonte = ["tip_reservatorio"]
+tipo = "string"
+descricao = "Tipo do reservatório (`RESERVATÓRIO COM USINA`, `FIO DAGUA`...), em maiúsculas."
+
+[[coluna]]
+nome = "codigo_reservatorio_planejamento"
+nome_na_fonte = ["cod_resplanejamento"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do reservatório nos modelos de planejamento; texto, não número."
+
+[[coluna]]
+nome = "codigo_posto_vazao"
+nome_na_fonte = ["cod_posto"]
+tipo = "string"
+descricao = "Código do posto de vazão da usina; texto, não número."
+
+[[coluna]]
+nome = "nome_usina"
+nome_na_fonte = ["nom_usina"]
+tipo = "string"
+descricao = "Nome da usina."
+
+[[coluna]]
+nome = "codigo_ceg"
+nome_na_fonte = ["ceg"]
+tipo = "string"
+descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "nome_bacia"
+nome_na_fonte = ["nom_bacia"]
+tipo = "string"
+descricao = "Nome da bacia hidro-energética."
+
+[[coluna]]
+nome = "nome_rio"
+nome_na_fonte = ["nom_rio"]
+tipo = "string"
+descricao = "Nome do rio."
+
+[[coluna]]
+nome = "nome_ree"
+nome_na_fonte = ["nom_ree"]
+tipo = "string"
+descricao = "Nome do reservatório equivalente de energia (REE)."
+
+[[coluna]]
+nome = "data_entrada_operacao"
+nome_na_fonte = ["dat_entrada"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data de entrada em operação."
+
+[[coluna]]
+nome = "cota_maxima_m"
+nome_na_fonte = ["val_cotamaxima"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m"
+descricao = "Cota máxima para operação normal, em metros."
+
+[[coluna]]
+nome = "cota_minima_m"
+nome_na_fonte = ["val_cotaminima"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m"
+descricao = "Cota mínima para operação normal, em metros."
+
+[[coluna]]
+nome = "volume_maximo_hm3"
+nome_na_fonte = ["val_volmax"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "hm³"
+descricao = "Volume máximo (no nível máximo operativo), em hectômetros cúbicos."
+
+[[coluna]]
+nome = "volume_minimo_hm3"
+nome_na_fonte = ["val_volmin"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "hm³"
+descricao = "Volume mínimo (no nível mínimo operativo), em hectômetros cúbicos."
+
+[[coluna]]
+nome = "volume_util_total_hm3"
+nome_na_fonte = ["val_volutiltot"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "hm³"
+descricao = "Volume útil total (entre os níveis máximo e mínimo de operação), em hectômetros cúbicos."
+
+[[coluna]]
+nome = "produtibilidade_especifica"
+nome_na_fonte = ["val_produtibilidadeespecifica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW por altura de queda (unidade não detalhada pela fonte)"
+descricao = "Produtibilidade específica: quantos MW se ganham pela altura da queda."
+
+[[coluna]]
+nome = "produtividade_65_volume_util"
+nome_na_fonte = ["val_produtividade65volutil"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% (descrição oficial)"
+descricao = "Produtividade a 65% do volume útil, em % segundo o dicionário do ONS."
+
+[[coluna]]
+nome = "unidade_perda_carga"
+nome_na_fonte = ["val_tipoperda"]
+tipo = "string"
+descricao = "Unidade da perda de carga de `perda_carga`: `%` (percentual) ou `m` (metros)."
+
+[[coluna]]
+nome = "perda_carga"
+nome_na_fonte = ["val_perda"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% ou m, conforme unidade_perda_carga"
+descricao = "Valor da perda de carga, o mesmo usado pelo programa Newave."
+
+[[coluna]]
+nome = "latitude"
+nome_na_fonte = ["val_latitude"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "graus"
+descricao = "Latitude do reservatório, em graus decimais."
+
+[[coluna]]
+nome = "longitude"
+nome_na_fonte = ["val_longitude"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "graus"
+descricao = "Longitude do reservatório, em graus decimais."
+
+[[coluna]]
+nome = "codigo_reservatorio"
+nome_na_fonte = ["res_id"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do reservatório no ONS, o mesmo de `codigo_reservatorio` em `dados-hidrologicos-res`; coluna sem descrição no dicionário do ONS, reconhecida pelos valores."

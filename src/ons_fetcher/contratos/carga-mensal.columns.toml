@@ -1,0 +1,37 @@
+# Contrato de colunas do dataset ons/carga-mensal.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "carga-mensal"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "data_fim_mes"
+nome_na_fonte = ["din_instante"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Último dia do mês de referência da carga (a fonte publica o fim do mês)."
+
+[[coluna]]
+nome = "carga_energia_mwmed"
+nome_na_fonte = ["val_cargaenergiamwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Carga de energia do subsistema no mês, em MWmed (megawatt médio)."

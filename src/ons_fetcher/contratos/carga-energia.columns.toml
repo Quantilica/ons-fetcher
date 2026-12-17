@@ -1,0 +1,37 @@
+# Contrato de colunas do dataset ons/carga-energia.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "carga-energia"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "data_hora_referencia"
+nome_na_fonte = ["din_instante"]
+tipo = "timestamp"
+formato = "ymd_opt_hms"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia de referência da carga, à meia-noite (00:00:00). Um registro de 2013 traz 00:00:01, que o contrato preserva em vez de truncar. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão."
+
+[[coluna]]
+nome = "carga_energia_mwmed"
+nome_na_fonte = ["val_cargaenergiamwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Carga de energia do subsistema no dia, em MWmed (megawatt médio). A definição de carga mudou em 2021-03 e em 2023-04-29 (ver a página do dataset)."

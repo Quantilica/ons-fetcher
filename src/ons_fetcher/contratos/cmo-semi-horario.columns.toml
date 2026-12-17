@@ -1,0 +1,37 @@
+# Contrato de colunas do dataset ons/cmo-semi-horario.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "cmo-semi-horario"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "data_hora_referencia"
+nome_na_fonte = ["din_instante"]
+tipo = "timestamp"
+formato = "ymd_opt_hms"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Instante de referência da medida, em base semi-horária (início de cada meia hora). O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão."
+
+[[coluna]]
+nome = "valor_custo_marginal_operacao"
+nome_na_fonte = ["val_cmo"]
+tipo = "decimal(18,2)"
+separador_decimal = "."
+unidade = "R$/MWh"
+descricao = "Custo marginal de operação (CMO), em R$/MWh, na meia hora; pode ser negativo."

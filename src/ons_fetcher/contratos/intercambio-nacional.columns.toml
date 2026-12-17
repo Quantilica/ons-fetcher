@@ -1,0 +1,58 @@
+# Contrato de colunas do dataset ons/intercambio-nacional.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "intercambio-nacional"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_hora_inicio_periodo"
+nome_na_fonte = ["din_instante"]
+tipo = "timestamp"
+formato = "ymd_opt_hms"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Início do período de agregação (uma hora) do intercâmbio. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão."
+
+[[coluna]]
+nome = "sigla_subsistema_origem"
+nome_na_fonte = ["id_subsistema_origem"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema_origem"
+nome_na_fonte = ["nom_subsistema_origem"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica (origem). A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "sigla_subsistema_destino"
+nome_na_fonte = ["id_subsistema_destino"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema_destino"
+nome_na_fonte = ["nom_subsistema_destino"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica (destino). A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "intercambio_verificado_mwmed"
+nome_na_fonte = ["val_intercambiomwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Intercâmbio verificado na hora, em MWmed: soma do fluxo de potência ativa nas linhas de transmissão de fronteira entre os dois subsistemas."
+
+[[coluna]]
+nome = "intercambio_programado_mwmed"
+nome_na_fonte = ["val_intercambioprogmwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Intercâmbio programado na hora, em MWmed. O ONS passou a publicá-lo em 2026; antes, nulo."

@@ -47,9 +47,10 @@ def test_convert_datasets_end_to_end(tmp_path: Path) -> None:
     # 1. Annual dataset: carga-energia (Parquet)
     df_carga = pl.DataFrame(
         {
-            "DAT_REFERENCIA": ["2024-01-01", "2024-01-02"],
+            "ID_SUBSISTEMA": ["SE", "S"],
             "NOM_SUBSISTEMA": ["SUDESTE", "SUL"],
-            "VAL_CARGAENERGIA": [50000.5, 15000.2],
+            "DIN_INSTANTE": ["2024-01-01", "2024-01-02"],
+            "VAL_CARGAENERGIAMWMED": [50000.5, 15000.2],
         }
     )
     carga_file = carga_dir / "carga-energia_2024@20261101.parquet"
@@ -62,7 +63,7 @@ def test_convert_datasets_end_to_end(tmp_path: Path) -> None:
         {
             "DIN_INSTANTE": ["2024-05-01 00:00:00", "2024-05-01 01:00:00"],
             "NOM_SUBSISTEMA": ["SUDESTE", "SUDESTE"],
-            "VAL_CARGAENERGIA": [42000.0, 41500.0],
+            "VAL_GERACAOVERIFICADA": [42000.0, 41500.0],
         }
     )
     curva_file = geracao_dir / "fator-capacidade-2_2024-05@20261101.parquet"
@@ -70,9 +71,9 @@ def test_convert_datasets_end_to_end(tmp_path: Path) -> None:
 
     # 3. Static dataset: capacidade-geracao (CSV)
     csv_content = (
-        "NOM_USINA;NOM_TIPO_USINA;VAL_POTENCIAEFETIVA\n"
-        "Itaipu;Hidreletrica;14000,00\n"
-        "Belo Monte;Hidreletrica;11233,10\n"
+        "NOM_USINA;NOM_TIPOUSINA;VAL_POTENCIAEFETIVA\n"
+        "Itaipu;Hidreletrica;14000.00\n"
+        "Belo Monte;Hidreletrica;11233.10\n"
     )
     cap_file = cadastros_dir / "capacidade_geracao@20261101.csv"
     cap_file.write_text(csv_content, encoding="utf-8")
@@ -122,9 +123,10 @@ def test_granularidade_mista_sem_colisao_de_particoes(tmp_path: Path) -> None:
         "fator-capacidade-2_2021",
         "fator-capacidade-2_2022-01",
     ):
-        pl.DataFrame({"VAL": [1.0, 2.0]}).write_parquet(
-            raw / f"{nome}@20261101.parquet"
-        )
+        valor = "VAL_GERACAO" if nome.startswith("geracao") else "VAL_FATORCAPACIDADE"
+        pl.DataFrame(
+            {"DIN_INSTANTE": ["2022-01-01", "2022-01-02"], valor: [1.0, 2.0]}
+        ).write_parquet(raw / f"{nome}@20261101.parquet")
 
     res = converter.convert(tmp_path / "raw", lake)
     assert not res.errors
@@ -147,7 +149,9 @@ def test_granularidade_mista_sem_colisao_de_particoes(tmp_path: Path) -> None:
 
 
 def _carga() -> pl.DataFrame:
-    return pl.DataFrame({"DAT_REFERENCIA": ["2024-01-01"], "VAL_CARGAENERGIA": [1.5]})
+    return pl.DataFrame(
+        {"DIN_INSTANTE": ["2024-01-01"], "VAL_CARGAENERGIAMWMED": [1.5]}
+    )
 
 
 def test_converter_entrada_inexistente_e_erro(tmp_path: Path) -> None:
@@ -167,9 +171,7 @@ def test_bruto_que_nao_casa_nenhum_dataset_vai_a_warning(
     carga_dir.mkdir(parents=True)
     lake_dir = tmp_path / "lake"
     lake_dir.mkdir()
-    pl.DataFrame(
-        {"DAT_REFERENCIA": ["2024-01-01"], "VAL_CARGAENERGIA": [1.5]}
-    ).write_parquet(carga_dir / "carga-energia_2024@20261101.parquet")
+    _carga().write_parquet(carga_dir / "carga-energia_2024@20261101.parquet")
     for i in range(7):
         pl.DataFrame({"a": [i]}).write_parquet(carga_dir / f"DESCONHECIDO_{i}.parquet")
 
@@ -187,9 +189,7 @@ def test_bruto_que_nao_casa_nenhum_dataset_vai_a_warning(
 def test_bruto_que_casa_nao_gera_aviso(tmp_path: Path, caplog) -> None:
     raw_dir = tmp_path / "raw"
     (raw_dir / "carga").mkdir(parents=True)
-    pl.DataFrame(
-        {"DAT_REFERENCIA": ["2024-01-01"], "VAL_CARGAENERGIA": [1.5]}
-    ).write_parquet(raw_dir / "carga" / "carga-energia_2024@20261101.parquet")
+    _carga().write_parquet(raw_dir / "carga" / "carga-energia_2024@20261101.parquet")
     with caplog.at_level("WARNING", logger="ons_fetcher.lake"):
         res = converter.convert(raw_dir, tmp_path / "lake")
     assert res.converted == 1

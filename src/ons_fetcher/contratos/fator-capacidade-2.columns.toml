@@ -1,0 +1,162 @@
+# Contrato de colunas do dataset ons/fator-capacidade-2.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "fator-capacidade-2"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["id_estado"]
+tipo = "string"
+descricao = "Sigla da unidade da federação da usina ou conjunto."
+
+[[coluna]]
+nome = "nome_uf"
+nome_na_fonte = ["nom_estado"]
+tipo = "string"
+descricao = "Nome da unidade da federação, como o ONS publica (a caixa varia entre arquivos)."
+
+[[coluna]]
+nome = "codigo_ponto_conexao"
+nome_na_fonte = ["cod_pontoconexao"]
+tipo = "string"
+descricao = "Código do ponto de conexão da usina ou conjunto."
+
+[[coluna]]
+nome = "nome_ponto_conexao"
+nome_na_fonte = ["nom_pontoconexao"]
+tipo = "string"
+descricao = "Nome do ponto de conexão da usina ou conjunto."
+
+[[coluna]]
+nome = "nome_localizacao"
+nome_na_fonte = ["nom_localizacao"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Localização da usina ou conjunto (`Litoral` ou `Interior`); só existe para usinas do Nordeste e é nulo nas demais."
+
+[[coluna]]
+nome = "latitude_subestacao_coletora"
+nome_na_fonte = ["val_latitudesecoletora"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "graus"
+descricao = "Latitude da subestação coletora da usina ou conjunto, em graus decimais."
+
+[[coluna]]
+nome = "longitude_subestacao_coletora"
+nome_na_fonte = ["val_longitudesecoletora"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "graus"
+descricao = "Longitude da subestação coletora da usina ou conjunto, em graus decimais."
+
+[[coluna]]
+nome = "latitude_ponto_conexao"
+nome_na_fonte = ["val_latitudepontoconexao"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "graus"
+descricao = "Latitude do ponto de conexão, em graus decimais."
+
+[[coluna]]
+nome = "longitude_ponto_conexao"
+nome_na_fonte = ["val_longitudepontoconexao"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "graus"
+descricao = "Longitude do ponto de conexão, em graus decimais."
+
+[[coluna]]
+nome = "nome_modalidade_operacao"
+nome_na_fonte = ["nom_modalidadeoperacao"]
+tipo = "string"
+descricao = "Modalidade de operação (`Tipo I`, `Tipo II-B`, `Conjunto de Usinas`...), como o ONS publica."
+
+[[coluna]]
+nome = "nome_tipo_usina"
+nome_na_fonte = ["nom_tipousina"]
+tipo = "string"
+descricao = "Tipo da usina (`Eólica` ou `Solar`)."
+
+[[coluna]]
+nome = "nome_usina_conjunto"
+nome_na_fonte = ["nom_usina_conjunto"]
+tipo = "string"
+descricao = "Nome da usina ou do conjunto de usinas."
+
+[[coluna]]
+nome = "codigo_ons_usina_conjunto"
+nome_na_fonte = ["id_ons"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Identificador da usina ou do conjunto no ONS."
+
+[[coluna]]
+nome = "codigo_ceg"
+nome_na_fonte = ["ceg"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL; `-` quando o registro não tem CEG (conjuntos)."
+
+[[coluna]]
+nome = "data_hora_referencia"
+nome_na_fonte = ["din_instante"]
+tipo = "timestamp"
+formato = "ymd_opt_hms"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Instante de referência da medida, em base horária. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão."
+
+[[coluna]]
+nome = "geracao_programada_mwmed"
+nome_na_fonte = ["val_geracaoprogramada"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração programada na hora, em MWmed."
+
+[[coluna]]
+nome = "geracao_verificada_mwmed"
+nome_na_fonte = ["val_geracaoverificada"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração verificada na hora, em MWmed."
+
+[[coluna]]
+nome = "capacidade_instalada_mw"
+nome_na_fonte = ["val_capacidadeinstalada"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Capacidade instalada da usina ou conjunto, em MW."
+
+[[coluna]]
+nome = "fator_capacidade"
+nome_na_fonte = ["val_fatorcapacidade"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "razão geração/capacidade"
+descricao = "Fator de capacidade: relação entre a geração verificada e a capacidade instalada (1 = capacidade plena). A fonte publica valores acima de 1 e levemente negativos, preservados."
+
+[[coluna]]
+nome = "periodicidade"
+nome_na_fonte = ["periodicidade"]
+tipo = "string"
+descricao = "Periodicidade do arquivo de origem: `mensal` (um arquivo por mês) ou `anual`. Coluna que o conversor acrescenta; não vem do ONS."

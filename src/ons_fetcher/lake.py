@@ -1,18 +1,32 @@
-"""Universal Hive Parquet Lake converter for ons-fetcher."""
+"""Universal Hive Parquet Lake converter for ons-fetcher.
+
+Each raw file (Parquet or CSV) lands in ``<lake>/ons/<dataset_id>/`` partitioned by
+``ano`` (and ``mes`` for the monthly datasets), one Parquet per raw file.
+
+The Parquet is typed (``quantilica.schema_version`` 2). Each dataset has a column
+contract, packaged as ``contratos/<dataset_id>.columns.toml`` and read by
+:func:`contrato`: it names the lake columns, matches them to the headers of the raw
+file (``nome_na_fonte``; the match ignores case and accents) and says how each one
+is parsed. A column of the raw file that the contract does not declare is an error,
+and so is a value that does not parse, beyond the contract's tolerance.
+"""
 
 from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 from collections.abc import Sequence
+from functools import cache
+from importlib import resources
 from pathlib import Path
 from typing import cast
 
 try:
     import polars as pl
     from quantilica.analytics.lake import ConvertResult, LakeWriter
+    from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
+        SCHEMA_VERSION,
         DatasetDescriptor,
         partition_types_for,
         select_current,
@@ -24,11 +38,15 @@ except ImportError as exc:
         "--index https://index.quantilica.com/simple/"
     ) from exc
 
+from . import __version__
 from .constants import R1_DATASETS_META
-from .tipos import COLUNAS_NUMERICAS
 
 SOURCE_ID = "ons"
 DATASETS = list(R1_DATASETS_META.keys())
+
+CONTRACTS_PACKAGE = "ons_fetcher"
+CONTRACTS_DIR = "contratos"
+CONTRACT_SUFFIX = ".columns.toml"
 
 logger = logging.getLogger(__name__)
 
@@ -36,86 +54,59 @@ logger = logging.getLogger(__name__)
 _MAX_EXEMPLOS = 5
 
 
-def _norm_col(col_name: str) -> str:
-    s = unicodedata.normalize("NFKD", col_name)
-    s = s.encode("ascii", "ignore").decode("ascii")
-    return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+@cache
+def contrato(dataset_id: str) -> DataContract:
+    """Return the packaged column contract of ``dataset_id`` (cached).
+
+    The contract is ``contratos/<dataset_id>.columns.toml`` inside the package,
+    read through :mod:`importlib.resources` so it also works from a wheel.
+
+    Raises:
+        FileNotFoundError: The dataset has no packaged contract.
+        ContratoInvalido: The contract breaks the rules of a typed contract.
+    """
+    resource = (
+        resources.files(CONTRACTS_PACKAGE)
+        / CONTRACTS_DIR
+        / f"{dataset_id}{CONTRACT_SUFFIX}"
+    )
+    if not resource.is_file():
+        raise FileNotFoundError(
+            f"sem contrato de colunas empacotado para {dataset_id!r}"
+        )
+    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
+
+
+def _one_line(exc: BaseException, limit: int = 1500) -> str:
+    """The error message on one line, so a cast failure keeps its column and examples.
+
+    The writer's message for a failed cast lists the columns on the lines after the
+    first; keeping only the first would hide which column broke.
+    """
+    parts = [line.strip() for line in str(exc).splitlines() if line.strip()]
+    text = " ".join(parts) if parts else repr(exc)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 _CSV_ENCODINGS = ("utf-8", "iso-8859-1")
 
 
-def _ler_csv(path: Path, numericas: frozenset[str]) -> pl.DataFrame:
-    """Le um CSV do ONS (``;``, UTF-8 ou ISO-8859-1).
+def _ler_csv(path: Path) -> pl.DataFrame:
+    """Le um CSV do ONS (``;``, UTF-8 ou ISO-8859-1) com todas as colunas como texto.
 
-    Nao assume o separador decimal: as colunas numericas do dataset entram como
-    texto e ``converter_numericas`` decide ponto ou virgula por coluna. As
-    demais seguem a inferencia do polars (codigos e textos nao viram numero).
+    Nada e inferido: codigos nao perdem zeros a esquerda, o esquema nao depende de
+    quantas linhas a inferencia viu e os tipos finais vem do contrato do dataset.
     """
     erro: Exception | None = None
     for encoding in _CSV_ENCODINGS:
         try:
-            cabecalho = pl.read_csv(path, separator=";", encoding=encoding, n_rows=0)
-            como_texto = {
-                c: pl.String for c in cabecalho.columns if _norm_col(c) in numericas
-            }
             return pl.read_csv(
-                path,
-                separator=";",
-                encoding=encoding,
-                infer_schema_length=10000,
-                schema_overrides=como_texto,
+                path, separator=";", encoding=encoding, infer_schema=False
             )
         except Exception as exc:
             erro = exc
     assert erro is not None
     raise erro
-
-
-def _serie_numerica(serie: pl.Series, dataset: str) -> pl.Series:
-    """Converte uma coluna para ``Float64`` sem perder valor.
-
-    Texto: apara espacos, trata vazio como nulo e detecta o separador decimal
-    pelos proprios valores da coluna (virgula ou ponto; os dois juntos sao
-    ambiguos e dao erro). ``0E-8`` vira zero. Valor nao nulo que nao vira
-    numero e erro, nunca nulo.
-    """
-    if serie.dtype != pl.String:
-        return serie.cast(pl.Float64)
-
-    texto = serie.str.strip_chars()
-    texto = texto.set((texto == "").fill_null(False), None)
-    tem_virgula = bool(texto.str.contains(",").any())
-    tem_ponto = bool(texto.str.contains(r"\.").any())
-    if tem_virgula and tem_ponto:
-        raise ValueError(
-            f"{dataset}.{serie.name}: virgula e ponto na mesma coluna, "
-            "separador decimal ambiguo"
-        )
-    if tem_virgula:
-        texto = texto.str.replace_all(",", ".", literal=True)
-
-    numero = texto.cast(pl.Float64, strict=False)
-    perdidos = texto.is_not_null() & numero.is_null()
-    if perdidos.any():
-        exemplos = texto.filter(perdidos).unique().head(3).to_list()
-        raise ValueError(
-            f"{dataset}.{serie.name}: {perdidos.sum()} valores nao numericos, "
-            f"p.ex. {exemplos}"
-        )
-    return numero
-
-
-def converter_numericas(df: pl.DataFrame, dataset: str) -> pl.DataFrame:
-    """Grava como ``Float64`` as colunas numericas do dataset (``tipos.py``).
-
-    O numero de linhas nao muda e nenhum valor nao nulo vira nulo; o texto
-    vazio (so ocorre no Parquet antigo) passa a nulo, como no CSV de origem.
-    """
-    colunas = [c for c in COLUNAS_NUMERICAS.get(dataset, ()) if c in df.columns]
-    if not colunas:
-        return df
-    return df.with_columns(_serie_numerica(df[c], dataset).alias(c) for c in colunas)
 
 
 def _match_dataset_and_partition(
@@ -243,6 +234,7 @@ class OnsLakeConverter:
                 alias=ds,
                 partition_keys=p_keys,
                 partition_types=partition_types_for(p_keys),
+                schema_version=SCHEMA_VERSION,
             )
             writers[ds] = LakeWriter(
                 lake_path / self.source_id / ds, descriptor, force=force
@@ -261,40 +253,33 @@ class OnsLakeConverter:
                 continue
 
             writer = writers[dataset_id]
+            contract = contrato(dataset_id)
 
             try:
                 # Em dia no lake: pula antes de ler o bruto (pode estar numa
                 # montagem de rede lenta); a decisao usa so o sidecar e o rodape.
-                if writer.is_current(raw_file, partitions=partitions or None):
+                if writer.is_current(
+                    raw_file, partitions=partitions or None, contract=contract
+                ):
                     res.skipped += 1
                     continue
 
-                # Read data
+                # Read data: the types come from the contract, not from the file.
                 if raw_file.suffix.lower() == ".parquet":
                     df = pl.read_parquet(raw_file)
                 else:
-                    df = _ler_csv(
-                        raw_file, frozenset(COLUNAS_NUMERICAS.get(dataset_id, ()))
-                    )
+                    df = _ler_csv(raw_file)
 
-                # Normalize columns
-                col_renames = {_norm_col(c): c for c in df.columns}
-                df = df.rename({orig: norm for norm, orig in col_renames.items()})
-
-                df = converter_numericas(df, dataset_id)
-
-                # Ensure partition columns exist in df
-                for p_col, p_val in partitions.items():
-                    if p_col not in df.columns:
-                        df = df.with_columns(pl.lit(p_val).cast(pl.Int32).alias(p_col))
-                    else:
-                        df = df.with_columns(pl.col(p_col).cast(pl.Int32))
-
+                # A coluna do ano e do mes e a particao do caminho: nao entra no frame.
                 if periodicidade is not None:
                     df = df.with_columns(pl.lit(periodicidade).alias("periodicidade"))
 
                 written = writer.write_polars(
-                    df, src=raw_file, partitions=partitions or None
+                    df,
+                    src=raw_file,
+                    partitions=partitions or None,
+                    contract=contract,
+                    converter=f"ons-fetcher {__version__}",
                 )
                 if written.status == "skipped":
                     res.skipped += 1
@@ -302,7 +287,8 @@ class OnsLakeConverter:
                     res.converted += 1
             except Exception as exc:
                 res.errors.append(
-                    f"Erro ao converter {raw_file.name} em {dataset_id}: {exc}"
+                    f"Erro ao converter {raw_file.name} em {dataset_id}: "
+                    f"{_one_line(exc)}"
                 )
 
         if sem_dataset:

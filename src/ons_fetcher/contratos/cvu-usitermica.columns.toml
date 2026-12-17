@@ -1,0 +1,84 @@
+# Contrato de colunas do dataset ons/cvu-usitermica.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "cvu-usitermica"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_inicio_semana_operativa"
+nome_na_fonte = ["dat_iniciosemana"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Data de início da semana operativa."
+
+[[coluna]]
+nome = "data_fim_semana_operativa"
+nome_na_fonte = ["dat_fimsemana"]
+tipo = "date"
+formato = "ymd"
+descricao = "Data de fim da semana operativa."
+
+[[coluna]]
+nome = "ano_referencia_pmo"
+nome_na_fonte = ["ano_referencia"]
+tipo = "int32"
+unidade = "ano"
+descricao = "Ano de referência do Programa Mensal de Operação (PMO)."
+
+[[coluna]]
+nome = "mes_referencia_pmo"
+nome_na_fonte = ["mes_referencia"]
+tipo = "int32"
+unidade = "mês (1 a 12)"
+descricao = "Mês de referência do PMO."
+
+[[coluna]]
+nome = "numero_revisao_pmo"
+nome_na_fonte = ["num_revisao"]
+tipo = "int32"
+unidade = "número da revisão"
+descricao = "Número da revisão do PMO (0 é a versão inicial)."
+
+[[coluna]]
+nome = "nome_semana_operativa"
+nome_na_fonte = ["nom_semanaoperativa"]
+tipo = "string"
+descricao = "Nome do estudo da semana operativa (por exemplo, `PMO Abril 2005`)."
+
+[[coluna]]
+nome = "codigo_usina_planejamento"
+nome_na_fonte = ["cod_usinaplanejamento"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código da usina nos modelos de planejamento e programação da operação; texto, não número."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "nome_usina"
+nome_na_fonte = ["nom_usina"]
+tipo = "string"
+descricao = "Nome da usina termelétrica, como o ONS publica (abreviado)."
+
+[[coluna]]
+nome = "valor_custo_variavel_unitario"
+nome_na_fonte = ["val_cvu"]
+tipo = "decimal(18,2)"
+separador_decimal = "."
+unidade = "R$/MWh"
+descricao = "Custo variável unitário (CVU) da usina na semana, em R$/MWh."

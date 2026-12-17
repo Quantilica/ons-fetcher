@@ -1,0 +1,77 @@
+# Contrato de colunas do dataset ons/balanco-energia-subsistema.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "balanco-energia-subsistema"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste); o arquivo traz também SIN (total do sistema) e subsistemas de fronteira. Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "data_hora_referencia"
+nome_na_fonte = ["din_instante"]
+tipo = "timestamp"
+formato = "ymd_opt_hms"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Instante de referência da medida, em base horária. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão."
+
+[[coluna]]
+nome = "geracao_hidraulica_mwmed"
+nome_na_fonte = ["val_gerhidraulica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração hidráulica verificada na hora, em MWmed."
+
+[[coluna]]
+nome = "geracao_termica_mwmed"
+nome_na_fonte = ["val_gertermica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração térmica verificada na hora, em MWmed."
+
+[[coluna]]
+nome = "geracao_eolica_mwmed"
+nome_na_fonte = ["val_gereolica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração eólica verificada na hora, em MWmed."
+
+[[coluna]]
+nome = "geracao_solar_mwmed"
+nome_na_fonte = ["val_gersolar"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração fotovoltaica verificada na hora, em MWmed."
+
+[[coluna]]
+nome = "carga_mwmed"
+nome_na_fonte = ["val_carga"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Carga verificada na hora, em MWmed."
+
+[[coluna]]
+nome = "intercambio_liquido_mwmed"
+nome_na_fonte = ["val_intercambio"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Intercâmbio líquido verificado na hora, em MWmed; valor negativo indica saldo exportador."

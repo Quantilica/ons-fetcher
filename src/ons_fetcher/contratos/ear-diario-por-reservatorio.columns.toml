@@ -1,0 +1,195 @@
+# Contrato de colunas do dataset ons/ear-diario-por-reservatorio.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "ear-diario-por-reservatorio"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "nome_reservatorio"
+nome_na_fonte = ["nom_reservatorio"]
+tipo = "string"
+descricao = "Nome do reservatório."
+
+[[coluna]]
+nome = "codigo_reservatorio_planejamento"
+nome_na_fonte = ["cod_resplanejamento"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do reservatório nos modelos de planejamento; texto, não número."
+
+[[coluna]]
+nome = "tipo_reservatorio"
+nome_na_fonte = ["tip_reservatorio"]
+tipo = "string"
+descricao = "Tipo do reservatório (`Reservatório com Usina` ou `Reservatório sem usina`)."
+
+[[coluna]]
+nome = "nome_bacia"
+nome_na_fonte = ["nom_bacia"]
+tipo = "string"
+descricao = "Nome da bacia."
+
+[[coluna]]
+nome = "nome_ree"
+nome_na_fonte = ["nom_ree"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Nome do reservatório equivalente de energia (REE); nulo quando o reservatório não pertence a um REE."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "sigla_subsistema_jusante"
+nome_na_fonte = ["id_subsistema_jusante"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Sigla do subsistema a jusante; nulo quando o reservatório não tem subsistema a jusante."
+
+[[coluna]]
+nome = "nome_subsistema_jusante"
+nome_na_fonte = ["nom_subsistema_jusante"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Nome do subsistema a jusante; nulo quando não há."
+
+[[coluna]]
+nome = "data_medicao"
+nome_na_fonte = ["ear_data"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia observado da medida."
+
+[[coluna]]
+nome = "energia_armazenada_subsistema_proprio_mwmes"
+nome_na_fonte = ["ear_reservatorio_subsistema_proprio_mwmes"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "Energia armazenada (EAR) do reservatório no próprio subsistema, em MWmês."
+
+[[coluna]]
+nome = "energia_armazenada_subsistema_jusante_mwmes"
+nome_na_fonte = ["ear_reservatorio_subsistema_jusante_mwmes"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "Energia armazenada (EAR) do reservatório no subsistema a jusante, em MWmês."
+
+[[coluna]]
+nome = "energia_armazenada_maxima_subsistema_proprio_mwmes"
+nome_na_fonte = ["earmax_reservatorio_subsistema_proprio_mwmes"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "EAR máxima do reservatório no próprio subsistema, em MWmês."
+
+[[coluna]]
+nome = "energia_armazenada_maxima_subsistema_jusante_mwmes"
+nome_na_fonte = ["earmax_reservatorio_subsistema_jusante_mwmes"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "EAR máxima do reservatório no subsistema a jusante, em MWmês."
+
+[[coluna]]
+nome = "percentual_energia_armazenada"
+nome_na_fonte = ["ear_reservatorio_percentual"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% da EAR máxima"
+descricao = "Energia armazenada (EAR) do reservatório, em percentual da EAR máxima."
+
+[[coluna]]
+nome = "energia_armazenada_total_mwmes"
+nome_na_fonte = ["ear_total_mwmes"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "EAR total do reservatório (próprio subsistema mais subsistema a jusante), em MWmês."
+
+[[coluna]]
+nome = "energia_armazenada_maxima_total_mwmes"
+nome_na_fonte = ["ear_maxima_total_mwmes"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmês"
+descricao = "EAR máxima total do reservatório (próprio subsistema mais subsistema a jusante), em MWmês."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_bacia"
+nome_na_fonte = ["val_contribearbacia"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR da bacia, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN e 1 por bacia)."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_maxima_bacia"
+nome_na_fonte = ["val_contribearmaxbacia"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR máxima da bacia, como fração de 0 a 1 (o dicionário do ONS diz percentual)."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_subsistema"
+nome_na_fonte = ["val_contribearsubsistema"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR do próprio subsistema, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN)."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_maxima_subsistema"
+nome_na_fonte = ["val_contribearmaxsubsistema"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR máxima do próprio subsistema, como fração de 0 a 1 (o dicionário do ONS diz percentual)."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_subsistema_jusante"
+nome_na_fonte = ["val_contribearsubsistemajusante"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR do subsistema a jusante, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN)."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_maxima_subsistema_jusante"
+nome_na_fonte = ["val_contribearmaxsubsistemajusante"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR máxima do subsistema a jusante, como fração de 0 a 1 (o dicionário do ONS diz percentual)."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_sin"
+nome_na_fonte = ["val_contribearsin"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR do SIN, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN)."
+
+[[coluna]]
+nome = "contribuicao_energia_armazenada_maxima_sin"
+nome_na_fonte = ["val_contribearmaxsin"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "fração (0 a 1)"
+descricao = "Contribuição do reservatório para a EAR máxima do SIN, como fração de 0 a 1 (o dicionário do ONS diz percentual)."

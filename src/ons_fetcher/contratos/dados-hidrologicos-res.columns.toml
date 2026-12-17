@@ -1,0 +1,194 @@
+# Contrato de colunas do dataset ons/dados-hidrologicos-res.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "dados-hidrologicos-res"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "tipo_reservatorio"
+nome_na_fonte = ["tip_reservatorio"]
+tipo = "string"
+descricao = "Tipo do reservatório, em código de três letras do ONS (por exemplo, `RES` e `FIO`)."
+
+[[coluna]]
+nome = "nome_bacia"
+nome_na_fonte = ["nom_bacia"]
+tipo = "string"
+descricao = "Nome da bacia em que o reservatório está localizado; preenchido com espaços à direita."
+
+[[coluna]]
+nome = "nome_ree"
+nome_na_fonte = ["nom_ree"]
+tipo = "string"
+sentinelas = [""]
+descricao = "Nome do reservatório equivalente de energia (REE) do reservatório; nulo quando o reservatório não pertence a um REE."
+
+[[coluna]]
+nome = "codigo_reservatorio"
+nome_na_fonte = ["id_reservatorio"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Código do reservatório no ONS (por exemplo, `TOUHSA`)."
+
+[[coluna]]
+nome = "nome_reservatorio"
+nome_na_fonte = ["nom_reservatorio"]
+tipo = "string"
+descricao = "Nome do reservatório."
+
+[[coluna]]
+nome = "numero_ordem_cascata"
+nome_na_fonte = ["num_ordemcs"]
+tipo = "int32"
+unidade = "posição na cascata"
+descricao = "Ordem do reservatório na cascata."
+
+[[coluna]]
+nome = "codigo_usina_otimizacao"
+nome_na_fonte = ["cod_usina"]
+tipo = "string"
+descricao = "Código da usina nos modelos de otimização; texto, não número."
+
+[[coluna]]
+nome = "data_medicao"
+nome_na_fonte = ["din_instante"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia da medida."
+
+[[coluna]]
+nome = "nivel_montante_m"
+nome_na_fonte = ["val_nivelmontante"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m"
+descricao = "Nível a montante do reservatório, em metros."
+
+[[coluna]]
+nome = "nivel_jusante_m"
+nome_na_fonte = ["val_niveljusante"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m"
+descricao = "Nível a jusante do reservatório, em metros."
+
+[[coluna]]
+nome = "percentual_volume_util_consistido"
+nome_na_fonte = ["val_volumeutilcon"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "% do volume útil"
+descricao = "Volume útil consistido do reservatório, em percentual do volume útil; a fonte publica valores fora de 0 a 100 (de -6088 a 11100 na série inteira)."
+
+[[coluna]]
+nome = "vazao_afluente_m3s"
+nome_na_fonte = ["val_vazaoafluente"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão afluente, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_turbinada_m3s"
+nome_na_fonte = ["val_vazaoturbinada"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão turbinada, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_vertida_m3s"
+nome_na_fonte = ["val_vazaovertida"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão vertida, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_outras_estruturas_m3s"
+nome_na_fonte = ["val_vazaooutrasestruturas"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão por outras estruturas, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_defluente_m3s"
+nome_na_fonte = ["val_vazaodefluente"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão defluente, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_transferida_m3s"
+nome_na_fonte = ["val_vazaotransferida"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão transferida, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_natural_m3s"
+nome_na_fonte = ["val_vazaonatural"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão natural, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_artificial_m3s"
+nome_na_fonte = ["val_vazaoartificial"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão artificial, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_incremental_m3s"
+nome_na_fonte = ["val_vazaoincremental"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão incremental, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_evaporacao_liquida_m3s"
+nome_na_fonte = ["val_vazaoevaporacaoliquida"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão de evaporação líquida, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_uso_consuntivo_m3s"
+nome_na_fonte = ["val_vazaousoconsuntivo"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão de uso consuntivo, em metros cúbicos por segundo (m³/s)."
+
+[[coluna]]
+nome = "vazao_incremental_bruta_m3s"
+nome_na_fonte = ["val_vazaoincrementalbruta"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "m³/s"
+descricao = "Vazão incremental bruta, em metros cúbicos por segundo (m³/s)."

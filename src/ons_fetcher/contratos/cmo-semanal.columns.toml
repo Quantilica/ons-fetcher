@@ -1,0 +1,61 @@
+# Contrato de colunas do dataset ons/cmo-semanal.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "cmo-semanal"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+
+[[coluna]]
+nome = "data_referencia_semana_operativa"
+nome_na_fonte = ["din_instante"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Data de referência da semana operativa do PMO; os valores caem sempre numa sexta-feira."
+
+[[coluna]]
+nome = "valor_custo_marginal_operacao_medio_semanal"
+nome_na_fonte = ["val_cmomediasemanal"]
+tipo = "decimal(18,2)"
+separador_decimal = "."
+unidade = "R$/MWh"
+descricao = "Custo marginal de operação (CMO), em R$/MWh, médio da semana."
+
+[[coluna]]
+nome = "valor_custo_marginal_operacao_patamar_leve"
+nome_na_fonte = ["val_cmoleve"]
+tipo = "decimal(18,2)"
+separador_decimal = "."
+unidade = "R$/MWh"
+descricao = "Custo marginal de operação (CMO), em R$/MWh, no patamar de carga leve."
+
+[[coluna]]
+nome = "valor_custo_marginal_operacao_patamar_medio"
+nome_na_fonte = ["val_cmomedia"]
+tipo = "decimal(18,2)"
+separador_decimal = "."
+unidade = "R$/MWh"
+descricao = "Custo marginal de operação (CMO), em R$/MWh, no patamar de carga média."
+
+[[coluna]]
+nome = "valor_custo_marginal_operacao_patamar_pesado"
+nome_na_fonte = ["val_cmopesada"]
+tipo = "decimal(18,2)"
+separador_decimal = "."
+unidade = "R$/MWh"
+descricao = "Custo marginal de operação (CMO), em R$/MWh, no patamar de carga pesada."
