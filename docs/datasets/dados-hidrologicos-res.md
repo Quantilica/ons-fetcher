@@ -12,25 +12,24 @@ dataset:
   unidade: "um reservatório em um dia"
   granularidade: {espacial: "reservatório", temporal: "diária"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, id_reservatorio, din_instante], colunas: 25}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, codigo_reservatorio, data_medicao], colunas: 25}
   unidades_de_medida:
-    val_nivelmontante: "m"
-    val_niveljusante: "m"
-    val_volumeutilcon: "% (volume útil)"
-    val_vazaoafluente: "m3/s"
-    val_vazaoturbinada: "m3/s"
-    val_vazaovertida: "m3/s"
-    val_vazaooutrasestruturas: "m3/s"
-    val_vazaodefluente: "m3/s"
-    val_vazaotransferida: "m3/s"
-    val_vazaonatural: "m3/s"
-    val_vazaoartificial: "m3/s"
-    val_vazaoincremental: "m3/s"
-    val_vazaoevaporacaoliquida: "m3/s"
-    val_vazaousoconsuntivo: "m3/s"
-    val_vazaoincrementalbruta: "m3/s"
-    num_ordemcs: "código (sem unidade)"
-    cod_usina: "código (sem unidade)"
+    nivel_montante_m: "m"
+    nivel_jusante_m: "m"
+    percentual_volume_util_consistido: "% (volume útil)"
+    vazao_afluente_m3s: "m3/s"
+    vazao_turbinada_m3s: "m3/s"
+    vazao_vertida_m3s: "m3/s"
+    vazao_outras_estruturas_m3s: "m3/s"
+    vazao_defluente_m3s: "m3/s"
+    vazao_transferida_m3s: "m3/s"
+    vazao_natural_m3s: "m3/s"
+    vazao_artificial_m3s: "m3/s"
+    vazao_incremental_m3s: "m3/s"
+    vazao_evaporacao_liquida_m3s: "m3/s"
+    vazao_uso_consuntivo_m3s: "m3/s"
+    vazao_incremental_bruta_m3s: "m3/s"
+    numero_ordem_cascata: "código (sem unidade)"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -60,9 +59,9 @@ Dados hidráulicos verificados dos reservatórios, em base diária: níveis a mo
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `id_reservatorio`, `din_instante` |
+| Chave | `ano`, `codigo_reservatorio`, `data_medicao` |
 | Colunas | 25 |
-| Unidades de medida | `val_nivelmontante`: m; `val_niveljusante`: m; `val_volumeutilcon`: % (volume útil); `val_vazaoafluente`: m3/s; `val_vazaoturbinada`: m3/s; `val_vazaovertida`: m3/s; `val_vazaooutrasestruturas`: m3/s; `val_vazaodefluente`: m3/s; `val_vazaotransferida`: m3/s; `val_vazaonatural`: m3/s; `val_vazaoartificial`: m3/s; `val_vazaoincremental`: m3/s; `val_vazaoevaporacaoliquida`: m3/s; `val_vazaousoconsuntivo`: m3/s; `val_vazaoincrementalbruta`: m3/s; `num_ordemcs`: código (sem unidade); `cod_usina`: código (sem unidade) |
+| Unidades de medida | `nivel_montante_m`: m; `nivel_jusante_m`: m; `percentual_volume_util_consistido`: % (volume útil); `vazao_afluente_m3s`: m3/s; `vazao_turbinada_m3s`: m3/s; `vazao_vertida_m3s`: m3/s; `vazao_outras_estruturas_m3s`: m3/s; `vazao_defluente_m3s`: m3/s; `vazao_transferida_m3s`: m3/s; `vazao_natural_m3s`: m3/s; `vazao_artificial_m3s`: m3/s; `vazao_incremental_m3s`: m3/s; `vazao_evaporacao_liquida_m3s`: m3/s; `vazao_uso_consuntivo_m3s`: m3/s; `vazao_incremental_bruta_m3s`: m3/s; `numero_ordem_cascata`: código (sem unidade); `codigo_usina_otimizacao`: código (sem unidade) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -82,49 +81,49 @@ Dados hidráulicos verificados dos reservatórios, em base diária: níveis a mo
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_subsistema` | `id_subsistema` | texto | Identificador do subsistema | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do subsistema | — | todo |
-| `tip_reservatorio` | `tip_reservatorio` | texto | Tipo do reservatório | — | todo |
-| `nom_bacia` | `nom_bacia` | texto | Nome da bacia em que o reservatório está localizado | — | todo |
-| `nom_ree` | `nom_ree` | texto | Nome do reservatório equivalente de energia do reservatório | — | todo |
-| `id_reservatorio` | `id_reservatorio` | texto | Identificador do reservatório | — | todo |
-| `nom_reservatorio` | `nom_reservatorio` | texto | Nome do reservatório | — | todo |
-| `num_ordemcs` | `num_ordemcs` | inteiro | Ordem do reservatório na cascata | código (sem unidade) | todo |
-| `cod_usina` | `cod_usina` | inteiro | Código da usina nos modelos de otimização | código (sem unidade) | todo |
-| `din_instante` | `din_instante` | data e hora | Data | — | todo |
-| `val_nivelmontante` | `val_nivelmontante` | decimal | Valor do nível montante, em metros | m | todo |
-| `val_niveljusante` | `val_niveljusante` | decimal | Valor do nível jusante, em metros | m | todo |
-| `val_volumeutilcon` | `val_volumeutilcon` | decimal | Valor do volume útil consistido (%) | % (volume útil) | todo |
-| `val_vazaoafluente` | `val_vazaoafluente` | decimal | Vazão afluente em m3/s | m3/s | todo |
-| `val_vazaoturbinada` | `val_vazaoturbinada` | decimal | Vazão turbinada, em m3/s | m3/s | todo |
-| `val_vazaovertida` | `val_vazaovertida` | decimal | Vazão vertida, em m3/s | m3/s | todo |
-| `val_vazaooutrasestruturas` | `val_vazaooutrasestruturas` | decimal | Vazão de outras estruturadas, em m3/s | m3/s | todo |
-| `val_vazaodefluente` | `val_vazaodefluente` | decimal | Vazão defluente, em m3/s | m3/s | todo |
-| `val_vazaotransferida` | `val_vazaotransferida` | decimal | Vazão transferida, em m3/s | m3/s | todo |
-| `val_vazaonatural` | `val_vazaonatural` | decimal | Vazão natural, em m3/s | m3/s | todo |
-| `val_vazaoartificial` | `val_vazaoartificial` | decimal | Vazão artificial, em m3/s | m3/s | todo |
-| `val_vazaoincremental` | `val_vazaoincremental` | decimal | Vazão incremental, em m3/s | m3/s | todo |
-| `val_vazaoevaporacaoliquida` | `val_vazaoevaporacaoliquida` | decimal | Vazão de evaporação líquida, em m3/s | m3/s | todo |
-| `val_vazaousoconsuntivo` | `val_vazaousoconsuntivo` | decimal | Vazão de uso consuntivo, em m3/s | m3/s | todo |
-| `val_vazaoincrementalbruta` | `val_vazaoincrementalbruta` | decimal | Vazão incremental bruta, em m3/s | m3/s | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 1960 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 1960 a 2026 |
+| `tipo_reservatorio` | `tip_reservatorio` | texto | Tipo do reservatório, em código de três letras do ONS (por exemplo, `RES` e `FIO`). | — | 1960 a 2026 |
+| `nome_bacia` | `nom_bacia` | texto | Nome da bacia em que o reservatório está localizado; preenchido com espaços à direita. | — | 1960 a 2026 |
+| `nome_ree` | `nom_ree` | texto | Nome do reservatório equivalente de energia (REE) do reservatório; nulo quando o reservatório não pertence a um REE. | — | 1960 a 2026 |
+| `codigo_reservatorio` | `id_reservatorio` | texto | Código do reservatório no ONS (por exemplo, `TOUHSA`). | — | 1960 a 2026 |
+| `nome_reservatorio` | `nom_reservatorio` | texto | Nome do reservatório. | — | 1960 a 2026 |
+| `numero_ordem_cascata` | `num_ordemcs` | inteiro | Ordem do reservatório na cascata. | posição na cascata | 1960 a 2026 |
+| `codigo_usina_otimizacao` | `cod_usina` | texto | Código da usina nos modelos de otimização; texto, não número. | — | 1960 a 2026 |
+| `data_medicao` | `din_instante` | data | Dia da medida. | — | 1960 a 2026 |
+| `nivel_montante_m` | `val_nivelmontante` | número | Nível a montante do reservatório, em metros. | m | 1960 a 2026 |
+| `nivel_jusante_m` | `val_niveljusante` | número | Nível a jusante do reservatório, em metros. | m | 1960 a 2026 |
+| `percentual_volume_util_consistido` | `val_volumeutilcon` | número | Volume útil consistido do reservatório, em percentual do volume útil; a fonte publica valores fora de 0 a 100 (de -6088 a 11100 na série inteira). | % do volume útil | 1960 a 2026 |
+| `vazao_afluente_m3s` | `val_vazaoafluente` | número | Vazão afluente, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_turbinada_m3s` | `val_vazaoturbinada` | número | Vazão turbinada, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_vertida_m3s` | `val_vazaovertida` | número | Vazão vertida, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_outras_estruturas_m3s` | `val_vazaooutrasestruturas` | número | Vazão por outras estruturas, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_defluente_m3s` | `val_vazaodefluente` | número | Vazão defluente, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_transferida_m3s` | `val_vazaotransferida` | número | Vazão transferida, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_natural_m3s` | `val_vazaonatural` | número | Vazão natural, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_artificial_m3s` | `val_vazaoartificial` | número | Vazão artificial, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_incremental_m3s` | `val_vazaoincremental` | número | Vazão incremental, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_evaporacao_liquida_m3s` | `val_vazaoevaporacaoliquida` | número | Vazão de evaporação líquida, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_uso_consuntivo_m3s` | `val_vazaousoconsuntivo` | número | Vazão de uso consuntivo, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
+| `vazao_incremental_bruta_m3s` | `val_vazaoincrementalbruta` | número | Vazão incremental bruta, em metros cúbicos por segundo (m³/s). | m³/s | 1960 a 2026 |
 
 ## No lake
 
 - Dataset `ons/dados-hidrologicos-res`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`DADOS_HIDROLOGICOS_RES_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/dados-hidrologicos-res.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `tip_reservatorio` → `tipo_reservatorio`; `nom_bacia` → `nome_bacia`; `nom_ree` → `nome_ree`; `id_reservatorio` → `codigo_reservatorio`; `nom_reservatorio` → `nome_reservatorio`; `num_ordemcs` → `numero_ordem_cascata`; `cod_usina` → `codigo_usina_otimizacao`; `din_instante` → `data_medicao`; `val_nivelmontante` → `nivel_montante_m`; `val_niveljusante` → `nivel_jusante_m`; `val_volumeutilcon` → `percentual_volume_util_consistido`; `val_vazaoafluente` → `vazao_afluente_m3s`; `val_vazaoturbinada` → `vazao_turbinada_m3s`; `val_vazaovertida` → `vazao_vertida_m3s`; `val_vazaooutrasestruturas` → `vazao_outras_estruturas_m3s`; `val_vazaodefluente` → `vazao_defluente_m3s`; `val_vazaotransferida` → `vazao_transferida_m3s`; `val_vazaonatural` → `vazao_natural_m3s`; `val_vazaoartificial` → `vazao_artificial_m3s`; `val_vazaoincremental` → `vazao_incremental_m3s`; `val_vazaoevaporacaoliquida` → `vazao_evaporacao_liquida_m3s`; `val_vazaousoconsuntivo` → `vazao_uso_consuntivo_m3s`; `val_vazaoincrementalbruta` → `vazao_incremental_bruta_m3s`.
+- A partição vem do nome do arquivo (`DADOS_HIDROLOGICOS_RES_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - O ONS atualiza este conjunto três vezes ao dia (9h15, 14h15 e 17h) e avisa que os dados passam por consistência recorrente.
-- Em 2025 há duas repetições de `id_reservatorio` e `din_instante` (reservatórios `PPPRNP` e `AMSAPI`, 2025-01-01) com `cod_usina` diferentes.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `id_subsistema` (914.873 linhas); `nom_bacia` (3.507.984 linhas); `nom_ree` (665.664 linhas). Aplique `trim` antes de juntar ou agrupar.
+- Em 2025 há duas repetições de `codigo_reservatorio` e `data_medicao` (reservatórios `PPPRNP` e `AMSAPI`, 2025-01-01) com `codigo_usina_otimizacao` diferentes.
+- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `sigla_subsistema` (914.873 linhas); `nome_bacia` (3.507.984 linhas); `nome_ree` (665.664 linhas). Aplique `trim` antes de juntar ou agrupar.
 
 ## Exemplos
 
@@ -134,7 +133,7 @@ Vazão turbinada média por reservatório em 2026, em m3/s, dos dez maiores.
 import duckdb
 
 duckdb.sql("""
-    SELECT nom_reservatorio, round(avg(val_vazaoturbinada), 1) AS turbinada_media_m3s
+    SELECT nome_reservatorio, round(avg(vazao_turbinada_m3s), 1) AS turbinada_media_m3s
     FROM read_parquet('lake/ons/dados-hidrologicos-res/**/*.parquet', hive_partitioning = true, union_by_name = true)
     WHERE ano = 2026
     GROUP BY 1

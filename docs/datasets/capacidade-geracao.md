@@ -12,9 +12,9 @@ dataset:
   unidade: "uma unidade geradora de uma usina despachada"
   granularidade: {espacial: "unidade geradora (com usina, subsistema e estado)", temporal: "retrato do dia (sem histórico)"}
   formato_bruto: "um arquivo Parquet (ou CSV) único no bucket público S3 do ONS, substituído a cada atualização"
-  lake: {estado: convertido, particoes: [], chave: [cod_equipamento], colunas: 18}
+  lake: {estado: convertido, particoes: [], chave: [codigo_equipamento], colunas: 18}
   unidades_de_medida:
-    val_potenciaefetiva: "MW"
+    potencia_efetiva_mw: "MW"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -44,9 +44,9 @@ Cadastro da potência nominal das unidades geradoras das usinas despachadas pelo
 | Formato bruto | um arquivo Parquet (ou CSV) único no bucket público S3 do ONS, substituído a cada atualização |
 | Estado no lake | convertido |
 | Partições | — |
-| Chave | `cod_equipamento` |
+| Chave | `codigo_equipamento` |
 | Colunas | 18 |
-| Unidades de medida | `val_potenciaefetiva`: MW |
+| Unidades de medida | `potencia_efetiva_mw`: MW |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -66,42 +66,43 @@ Cadastro da potência nominal das unidades geradoras das usinas despachadas pelo
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema da Usina | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `id_estado` | `id_estado` | texto | Sigla do Estado Onde Está Localizada a Usina | — | todo |
-| `nom_estado` | `nom_estado` | texto | Nome do Estado | — | todo |
-| `nom_modalidadeoperacao` | `nom_modalidadeoperacao` | texto | Modalidade de Operação da Usina | — | todo |
-| `nom_agenteproprietario` | `nom_agenteproprietario` | texto | Agente Proprietário da Usina | — | todo |
-| `nom_agenteoperador` | `nom_agenteoperador` | texto | Agente Operador da Usina | — | todo |
-| `nom_tipousina` | `nom_tipousina` | texto | Tipo da Usina. Temos os tipos de Usinas:EOLIELÉTRICA, FOTOVOLTAICA, HIDROELÉTRICA, NUCLEAR, TÉRMICA | — | todo |
-| `nom_usina` | `nom_usina` | texto | Nome da Usina | — | todo |
-| `ceg` | `ceg` | texto | Código Único do Empreendimento de Geração (CEG), estabelecido pela ANEEL | — | todo |
-| `nom_unidadegeradora` | `nom_unidadegeradora` | texto | Nome da Unidade Geradora | — | todo |
-| `cod_equipamento` | `cod_equipamento` | texto | Código do Equipamento – Unidade Geradora | — | todo |
-| `num_unidadegeradora` | `num_unidadegeradora` | texto | Código Operacional da Unidade Geradora | — | todo |
-| `nom_combustivel` | `nom_combustivel` | texto | Combustível da Unidade Geradora | — | todo |
-| `dat_entradateste` | `dat_entradateste` | texto | Data da Liberação para Entrada em Comissionamento | — | todo |
-| `dat_entradaoperacao` | `dat_entradaoperacao` | texto | Data da Liberação para Entrada em Operação Comercial | — | todo |
-| `dat_desativacao` | `dat_desativacao` | texto | Data de Desativação da Unidade GeradoraO conteúdo NULL (ou vazio) representa que a unidade geradora está ativa. | — | todo |
-| `val_potenciaefetiva` | `val_potenciaefetiva` | decimal | Potência Nominal da Unidade Geradora, Conforme Documento Normativo da ANEEL, em MW | MW | todo |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | — |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | — |
+| `sigla_uf` | `id_estado` | texto | Sigla da unidade da federação onde está a usina. | — | — |
+| `nome_uf` | `nom_estado` | texto | Nome da unidade da federação, como o ONS publica. | — | — |
+| `nome_modalidade_operacao` | `nom_modalidadeoperacao` | texto | Modalidade de operação da usina (`TIPO I`, `TIPO II-A`...). | — | — |
+| `nome_agente_proprietario` | `nom_agenteproprietario` | texto | Agente proprietário da usina. | — | — |
+| `nome_agente_operador` | `nom_agenteoperador` | texto | Agente operador da usina. | — | — |
+| `nome_tipo_usina` | `nom_tipousina` | texto | Tipo da usina (eolielétrica, fotovoltaica, hidroelétrica, nuclear ou térmica). | — | — |
+| `nome_usina` | `nom_usina` | texto | Nome da usina. | — | — |
+| `codigo_ceg` | `ceg` | texto | Código Único do Empreendimento de Geração (CEG), da ANEEL. | — | — |
+| `nome_unidade_geradora` | `nom_unidadegeradora` | texto | Nome da unidade geradora, em texto de largura fixa (41 caracteres) como o ONS publica. | — | — |
+| `codigo_equipamento` | `cod_equipamento` | texto | Código do equipamento (unidade geradora), em texto de largura fixa (20 caracteres). | — | — |
+| `codigo_operacional_unidade_geradora` | `num_unidadegeradora` | texto | Código operacional da unidade geradora, alfanumérico (`01`, `R12`, `XXXX`), em texto de largura fixa (6 caracteres). | — | — |
+| `nome_combustivel` | `nom_combustivel` | texto | Combustível da unidade geradora. | — | — |
+| `data_liberacao_comissionamento` | `dat_entradateste` | data | Data da liberação para entrada em comissionamento; nula quando a fonte não informa. | — | — |
+| `data_liberacao_operacao_comercial` | `dat_entradaoperacao` | data | Data da liberação para entrada em operação comercial. | — | — |
+| `data_desativacao` | `dat_desativacao` | data | Data de desativação da unidade geradora; nula enquanto a unidade está ativa. | — | — |
+| `potencia_efetiva_mw` | `val_potenciaefetiva` | número | Potência nominal da unidade geradora, conforme documento normativo da ANEEL, em MW. | MW | — |
 
 Colunas do dicionário oficial que o arquivo não traz: `id_ons`.
 
 ## No lake
 
 - Dataset `ons/capacidade-geracao`, sem partição (arquivo único); um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/capacidade-geracao.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `id_estado` → `sigla_uf`; `nom_estado` → `nome_uf`; `nom_modalidadeoperacao` → `nome_modalidade_operacao`; `nom_agenteproprietario` → `nome_agente_proprietario`; `nom_agenteoperador` → `nome_agente_operador`; `nom_tipousina` → `nome_tipo_usina`; `nom_usina` → `nome_usina`; `ceg` → `codigo_ceg`; `nom_unidadegeradora` → `nome_unidade_geradora`; `cod_equipamento` → `codigo_equipamento`; `num_unidadegeradora` → `codigo_operacional_unidade_geradora`; `nom_combustivel` → `nome_combustivel`; `dat_entradateste` → `data_liberacao_comissionamento`; `dat_entradaoperacao` → `data_liberacao_operacao_comercial`; `dat_desativacao` → `data_desativacao`; `val_potenciaefetiva` → `potencia_efetiva_mw`.
 
 ## Cuidados de uso
 
 - **Sem histórico.** O ONS lê os dados das origens e atualiza o arquivo todo dia; o lake guarda só o retrato mais recente. Para uma série, guarde as versões do bruto.
-- `dat_desativacao` nula significa unidade ativa (4.736 das 5.837 unidades em 2026-11).
+- `data_desativacao` nula significa unidade ativa (4.736 das 5.837 unidades em 2026-11).
 - O dicionário oficial lista `id_ons` (identificador da usina), mas o arquivo do ONS não traz essa coluna.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `nom_subsistema` (5.837 linhas); `cod_equipamento` (5.837 linhas); `num_unidadegeradora` (5.837 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `nome_subsistema` (5.837 linhas); `codigo_equipamento` (5.837 linhas); `codigo_operacional_unidade_geradora` (5.837 linhas). Aplique `trim` antes de juntar ou agrupar.
 
 ## Exemplos
 
@@ -111,9 +112,9 @@ Potência efetiva ativa por tipo de usina e subsistema, em MW.
 import duckdb
 
 duckdb.sql("""
-    SELECT nom_tipousina, id_subsistema, round(sum(val_potenciaefetiva), 0) AS mw
+    SELECT nome_tipo_usina, sigla_subsistema, round(sum(potencia_efetiva_mw), 0) AS mw
     FROM read_parquet('lake/ons/capacidade-geracao/**/*.parquet', hive_partitioning = true, union_by_name = true)
-    WHERE dat_desativacao IS NULL
+    WHERE data_desativacao IS NULL
     GROUP BY 1, 2
     ORDER BY 3 DESC
     LIMIT 10

@@ -64,13 +64,13 @@ O fetcher declara **23 datasets**, os conjuntos que baixa hoje (o catálogo do f
 - Os arquivos do ano corrente são reenviados a cada atualização; os cadastros (capacidade, reservatórios, usinas e conjuntos) são retratos do dia, sem histórico.
 - O fetcher lista o bucket, escolhe o melhor formato de cada período (Parquet, depois CSV, ZIP, XLSX) e baixa só os arquivos novos ou alterados.
 - A licença do portal é Creative Commons Atribuição (CC BY).
-- Os conjuntos mais antigos trazem valores numéricos gravados como texto na origem (oito casas decimais, zero como `0E-8`) em parte dos anos, e os CSV usam ponto decimal. O conversor grava as colunas numéricas como `double` em todos os anos (texto vazio vira nulo); códigos, nomes e datas mantêm o tipo do arquivo de origem. Cada página lista as colunas numéricas.
+- Os conjuntos mais antigos trazem valores numéricos gravados como texto na origem (oito casas decimais, zero como `0E-8`) em parte dos anos, e os CSV usam ponto decimal. O lake grava o Parquet **tipado**, igual em todos os anos e com nomes descritivos em português: medidas como `double` (preços do CMO e do CVU como `decimal(18,2)`), datas como `date`, instantes como `timestamp` sem fuso (o ONS opera no horário de Brasília) e códigos como texto. O dicionário de cada coluna (nome no arquivo do ONS, tipo, descrição e unidade) está na tabela Variáveis de cada página e deriva do contrato de colunas do fetcher.
 
 ## Como os conjuntos se relacionam
 
-- Os subsistemas (`N`, `NE`, `S`, `SE`) e o total `SIN` ligam carga, balanço, EAR, ENA, CMO e intercâmbios por `id_subsistema` (o código vem com espaços à direita em parte dos arquivos).
-- Os reservatórios ligam o cadastro (`reservatorio`), os dados hidrológicos, a EAR e a ENA por reservatório pelo nome e pelo código de planejamento (`cod_resplanejamento`), que se repete em alguns casos; confira a página de cada conjunto.
-- Usinas aparecem em `geracao-usina-2`, `fator-capacidade-2` e `capacidade-geracao`, ligáveis pelo `ceg` (código da ANEEL) e pelo identificador do ONS (`id_ons`).
+- Os subsistemas (`N`, `NE`, `S`, `SE`) e o total `SIN` ligam carga, balanço, EAR, ENA, CMO e intercâmbios por `sigla_subsistema` (o código vem com espaços à direita em parte dos arquivos).
+- Os reservatórios ligam o cadastro (`reservatorio`), os dados hidrológicos, a EAR e a ENA por reservatório pelo nome e pelo código de planejamento (`codigo_reservatorio_planejamento`, texto), que se repete em alguns casos; confira a página de cada conjunto.
+- Usinas aparecem em `geracao-usina-2`, `fator-capacidade-2` e `capacidade-geracao`, ligáveis pelo `codigo_ceg` (código da ANEEL) e pelo identificador do ONS (`codigo_ons_usina`; `codigo_ons_usina_conjunto` no fator de capacidade).
 
 ## Quebras que valem para mais de um dataset
 

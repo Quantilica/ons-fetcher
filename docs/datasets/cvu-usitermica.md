@@ -12,13 +12,12 @@ dataset:
   unidade: "o CVU de uma usina térmica em uma semana operativa (revisão do PMO)"
   granularidade: {espacial: "usina térmica (com subsistema)", temporal: "semanal (por revisão do PMO)"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, dat_iniciosemana, cod_usinaplanejamento, num_revisao], colunas: 11}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, data_inicio_semana_operativa, codigo_usina_planejamento, numero_revisao_pmo], colunas: 11}
   unidades_de_medida:
-    val_cvu: "R$/MWh"
-    ano_referencia: "ano"
-    mes_referencia: "mês (1 a 12)"
-    num_revisao: "número da revisão do PMO"
-    cod_usinaplanejamento: "código (sem unidade)"
+    valor_custo_variavel_unitario: "R$/MWh"
+    ano_referencia_pmo: "ano"
+    mes_referencia_pmo: "mês (1 a 12)"
+    numero_revisao_pmo: "número da revisão do PMO"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -48,9 +47,9 @@ Custo Variável Unitário (CVU) das usinas térmicas considerado no Programa Men
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `dat_iniciosemana`, `cod_usinaplanejamento`, `num_revisao` |
+| Chave | `ano`, `data_inicio_semana_operativa`, `codigo_usina_planejamento`, `numero_revisao_pmo` |
 | Colunas | 11 |
-| Unidades de medida | `val_cvu`: R$/MWh; `ano_referencia`: ano; `mes_referencia`: mês (1 a 12); `num_revisao`: número da revisão do PMO; `cod_usinaplanejamento`: código (sem unidade) |
+| Unidades de medida | `valor_custo_variavel_unitario`: R$/MWh; `ano_referencia_pmo`: ano; `mes_referencia_pmo`: mês (1 a 12); `numero_revisao_pmo`: número da revisão do PMO; `codigo_usina_planejamento`: código (sem unidade) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -70,34 +69,34 @@ Custo Variável Unitário (CVU) das usinas térmicas considerado no Programa Men
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `dat_iniciosemana` | `dat_iniciosemana` | data e hora | Data de Início da Semana Operativa | — | todo |
-| `dat_fimsemana` | `dat_fimsemana` | data e hora | Data de Fim da Semana Operativa | — | todo |
-| `ano_referencia` | `ano_referencia` | inteiro | Ano de Referência do PMO | ano | todo |
-| `mes_referencia` | `mes_referencia` | inteiro | Mês de Referência do PMO | mês (1 a 12) | todo |
-| `num_revisao` | `num_revisao` | inteiro | Número da Revisão PMO | número da revisão do PMO | todo |
-| `nom_semanaoperativa` | `nom_semanaoperativa` | texto | Nome do Estudo da Semana Operativa | — | todo |
-| `cod_usinaplanejamento` | `cod_usinaplanejamento` | inteiro | Código da usina nos modelos de planejamento e programação da operação | código (sem unidade) | todo |
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `nom_usina` | `nom_usina` | texto | Nome da Usina | — | todo |
-| `val_cvu` | `val_cvu` | decimal | Valor do Custo Variável Unitário – CVU, em R$/MWh | R$/MWh | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `data_inicio_semana_operativa` | `dat_iniciosemana` | data | Data de início da semana operativa. | — | 2005 a 2026 |
+| `data_fim_semana_operativa` | `dat_fimsemana` | data | Data de fim da semana operativa. | — | 2005 a 2026 |
+| `ano_referencia_pmo` | `ano_referencia` | inteiro | Ano de referência do Programa Mensal de Operação (PMO). | ano | 2005 a 2026 |
+| `mes_referencia_pmo` | `mes_referencia` | inteiro | Mês de referência do PMO. | mês (1 a 12) | 2005 a 2026 |
+| `numero_revisao_pmo` | `num_revisao` | inteiro | Número da revisão do PMO (0 é a versão inicial). | número da revisão | 2005 a 2026 |
+| `nome_semana_operativa` | `nom_semanaoperativa` | texto | Nome do estudo da semana operativa (por exemplo, `PMO Abril 2005`). | — | 2005 a 2026 |
+| `codigo_usina_planejamento` | `cod_usinaplanejamento` | texto | Código da usina nos modelos de planejamento e programação da operação; texto, não número. | — | 2005 a 2026 |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2005 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2005 a 2026 |
+| `nome_usina` | `nom_usina` | texto | Nome da usina termelétrica, como o ONS publica (abreviado). | — | 2005 a 2026 |
+| `valor_custo_variavel_unitario` | `val_cvu` | decimal | Custo variável unitário (CVU) da usina na semana, em R$/MWh. | R$/MWh | 2005 a 2026 |
 
 ## No lake
 
 - Dataset `ons/cvu-usitermica`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`CVU_USINA_TERMICA_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/cvu-usitermica.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `dat_iniciosemana` → `data_inicio_semana_operativa`; `dat_fimsemana` → `data_fim_semana_operativa`; `ano_referencia` → `ano_referencia_pmo`; `mes_referencia` → `mes_referencia_pmo`; `num_revisao` → `numero_revisao_pmo`; `nom_semanaoperativa` → `nome_semana_operativa`; `cod_usinaplanejamento` → `codigo_usina_planejamento`; `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `nom_usina` → `nome_usina`; `val_cvu` → `valor_custo_variavel_unitario`.
+- A partição vem do nome do arquivo (`CVU_USINA_TERMICA_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - Em 2026 há 45 linhas repetidas mesmo com a revisão na chave; o ONS avisa que os dados passam por consistência recorrente e podem ser atualizados depois de publicados.
-- Cada revisão do PMO republica o CVU da semana; para o valor vigente, use a maior `num_revisao` da semana.
+- Cada revisão do PMO republica o CVU da semana; para o valor vigente, use a maior `numero_revisao_pmo` da semana.
 
 ## Exemplos
 
@@ -107,11 +106,11 @@ CVU mais alto por usina na última semana publicada, em R$/MWh.
 import duckdb
 
 duckdb.sql("""
-    SELECT nom_usina, id_subsistema, val_cvu
+    SELECT nome_usina, sigla_subsistema, valor_custo_variavel_unitario
     FROM read_parquet('lake/ons/cvu-usitermica/**/*.parquet', hive_partitioning = true, union_by_name = true)
-    WHERE ano = 2026 AND dat_iniciosemana = (SELECT max(dat_iniciosemana) FROM read_parquet('lake/ons/cvu-usitermica/**/*.parquet', hive_partitioning = true, union_by_name = true) WHERE ano = 2026)
-    QUALIFY num_revisao = max(num_revisao) OVER (PARTITION BY dat_iniciosemana)
-    ORDER BY val_cvu DESC
+    WHERE ano = 2026 AND data_inicio_semana_operativa = (SELECT max(data_inicio_semana_operativa) FROM read_parquet('lake/ons/cvu-usitermica/**/*.parquet', hive_partitioning = true, union_by_name = true) WHERE ano = 2026)
+    QUALIFY numero_revisao_pmo = max(numero_revisao_pmo) OVER (PARTITION BY data_inicio_semana_operativa)
+    ORDER BY valor_custo_variavel_unitario DESC
     LIMIT 10
 """).show()
 ```

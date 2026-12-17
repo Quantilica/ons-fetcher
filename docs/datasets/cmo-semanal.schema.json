@@ -1,64 +1,63 @@
 {
   "fonte": "ons",
   "dataset": "cmo-semanal",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "din_instante",
+      "nome": "data_referencia_semana_operativa",
       "tipos": [
-        "timestamp[ns]",
-        "timestamp[us]"
+        "date32[day]"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_cmomediasemanal",
+      "nome": "valor_custo_marginal_operacao_medio_semanal",
       "tipos": [
-        "double"
+        "decimal128(18, 2)"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_cmoleve",
+      "nome": "valor_custo_marginal_operacao_patamar_leve",
       "tipos": [
-        "double"
+        "decimal128(18, 2)"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_cmomedia",
+      "nome": "valor_custo_marginal_operacao_patamar_medio",
       "tipos": [
-        "double"
+        "decimal128(18, 2)"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_cmopesada",
+      "nome": "valor_custo_marginal_operacao_patamar_pesado",
       "tipos": [
-        "double"
+        "decimal128(18, 2)"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"

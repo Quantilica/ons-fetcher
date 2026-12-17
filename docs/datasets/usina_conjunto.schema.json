@@ -1,91 +1,91 @@
 {
   "fonte": "ons",
   "dataset": "usina_conjunto",
-  "gerado_em": "2026-11-16T00:32:45+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [],
   "colunas": [
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "estad_id",
+      "nome": "sigla_uf",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_estado",
+      "nome": "nome_uf",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_tipousina",
+      "nome": "sigla_tipo_usina",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_tipousina",
+      "nome": "nome_tipo_usina",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_conjuntousina",
+      "nome": "codigo_conjunto_usina",
       "tipos": [
-        "int32"
+        "string"
       ]
     },
     {
-      "nome": "id_ons_conjunto",
+      "nome": "codigo_ons_conjunto",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_ons_usina",
+      "nome": "codigo_ons_usina",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_conjunto",
+      "nome": "nome_conjunto",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_usina",
+      "nome": "nome_usina",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "ceg",
+      "nome": "codigo_ceg",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "dat_iniciorelacionamento",
+      "nome": "data_inicio_relacionamento",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
-      "nome": "dat_fimrelacionamento",
+      "nome": "data_fim_relacionamento",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     }
   ],

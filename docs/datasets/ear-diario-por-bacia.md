@@ -12,11 +12,11 @@ dataset:
   unidade: "a EAR de uma bacia em um dia"
   granularidade: {espacial: "bacia hidro-energética", temporal: "diária"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, nomecurto, ear_data], colunas: 5}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, nome_bacia, data_medicao], colunas: 5}
   unidades_de_medida:
-    ear_max_bacia: "MWmês"
-    ear_verif_bacia_mwmes: "MWmês"
-    ear_verif_bacia_percentual: "%"
+    energia_armazenada_maxima_mwmes: "MWmês"
+    energia_armazenada_verificada_mwmes: "MWmês"
+    percentual_energia_armazenada_verificada: "%"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -46,9 +46,9 @@ Energia armazenada (EAR) diária por bacia hidro-energética, em MWmês e em per
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `nomecurto`, `ear_data` |
+| Chave | `ano`, `nome_bacia`, `data_medicao` |
 | Colunas | 5 |
-| Unidades de medida | `ear_max_bacia`: MWmês; `ear_verif_bacia_mwmes`: MWmês; `ear_verif_bacia_percentual`: % |
+| Unidades de medida | `energia_armazenada_maxima_mwmes`: MWmês; `energia_armazenada_verificada_mwmes`: MWmês; `percentual_energia_armazenada_verificada`: % |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -68,28 +68,28 @@ Energia armazenada (EAR) diária por bacia hidro-energética, em MWmês e em per
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `nomecurto` | `nom_curto` | texto | Nome Curto da Bacia Hidro Energética | — | todo |
-| `ear_data` | `ear_data` | texto | Dia observado da medida | — | todo |
-| `ear_max_bacia` | `ear_max_bacia` | decimal | Valor de EAR Máxima por Bacia, em MWmês | MWmês | todo |
-| `ear_verif_bacia_mwmes` | `ear_verif_bacia_mwmes` | decimal | Valor de EAR Verificada no Dia por Bacia, em MWmês | MWmês | todo |
-| `ear_verif_bacia_percentual` | `ear_verif_bacia_percentual` | decimal | Valor de EAR Verificada no Dia por Bacia, em % | % | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `nome_bacia` | `nomecurto` | texto | Nome curto da bacia hidro-energética. | — | 2000 a 2026 |
+| `data_medicao` | `ear_data` | data | Dia observado da medida. | — | 2000 a 2026 |
+| `energia_armazenada_maxima_mwmes` | `ear_max_bacia` | número | Energia armazenada (EAR) máxima, em MWmês. | MWmês | 2000 a 2026 |
+| `energia_armazenada_verificada_mwmes` | `ear_verif_bacia_mwmes` | número | Energia armazenada (EAR) verificada no dia, em MWmês. | MWmês | 2000 a 2026 |
+| `percentual_energia_armazenada_verificada` | `ear_verif_bacia_percentual` | número | Energia armazenada (EAR) verificada no dia, em percentual da EAR máxima. | % da EAR máxima | 2000 a 2026 |
 
 ## No lake
 
 - Dataset `ons/ear-diario-por-bacia`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`EAR_DIARIO_BACIAS_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/ear-diario-por-bacia.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `nomecurto` → `nome_bacia`; `ear_data` → `data_medicao`; `ear_max_bacia` → `energia_armazenada_maxima_mwmes`; `ear_verif_bacia_mwmes` → `energia_armazenada_verificada_mwmes`; `ear_verif_bacia_percentual` → `percentual_energia_armazenada_verificada`.
+- A partição vem do nome do arquivo (`EAR_DIARIO_BACIAS_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
-- O nome da coluna da bacia no lake é `nomecurto` (o dicionário oficial escreve `nom_curto`).
-- `ear_data` é texto (`AAAA-MM-DD`), não data.
+- O arquivo do ONS chama a coluna da bacia de `nomecurto` (o dicionário oficial escreve `nom_curto`); no lake ela é `nome_bacia`.
+- `data_medicao` é `date`: o ONS publica o dia como texto `AAAA-MM-DD` e o contrato o converte.
 
 ## Exemplos
 
@@ -99,9 +99,9 @@ EAR verificada (percentual) por bacia no último dia publicado.
 import duckdb
 
 duckdb.sql("""
-    SELECT nomecurto, ear_data, ear_verif_bacia_percentual
+    SELECT nome_bacia, data_medicao, percentual_energia_armazenada_verificada
     FROM read_parquet('lake/ons/ear-diario-por-bacia/**/*.parquet', hive_partitioning = true, union_by_name = true)
-    WHERE ano = 2026 AND ear_data = (SELECT max(ear_data) FROM read_parquet('lake/ons/ear-diario-por-bacia/**/*.parquet', hive_partitioning = true, union_by_name = true) WHERE ano = 2026)
+    WHERE ano = 2026 AND data_medicao = (SELECT max(data_medicao) FROM read_parquet('lake/ons/ear-diario-por-bacia/**/*.parquet', hive_partitioning = true, union_by_name = true) WHERE ano = 2026)
     ORDER BY 3 DESC
 """).show()
 ```

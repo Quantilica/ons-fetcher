@@ -12,9 +12,9 @@ dataset:
   unidade: "a carga de um subsistema em um mês"
   granularidade: {espacial: "subsistema (Norte, Nordeste, Sul e Sudeste/Centro-Oeste)", temporal: "mensal"}
   formato_bruto: "um arquivo Parquet (ou CSV) único no bucket público S3 do ONS, substituído a cada atualização"
-  lake: {estado: convertido, particoes: [], chave: [id_subsistema, din_instante], colunas: 4}
+  lake: {estado: convertido, particoes: [], chave: [sigla_subsistema, data_fim_mes], colunas: 4}
   unidades_de_medida:
-    val_cargaenergiamwmed: "MWmed"
+    carga_energia_mwmed: "MWmed"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -44,9 +44,9 @@ Carga de energia por subsistema em base mensal, em MWmed, apurada com os dados d
 | Formato bruto | um arquivo Parquet (ou CSV) único no bucket público S3 do ONS, substituído a cada atualização |
 | Estado no lake | convertido |
 | Partições | — |
-| Chave | `id_subsistema`, `din_instante` |
+| Chave | `sigla_subsistema`, `data_fim_mes` |
 | Colunas | 4 |
-| Unidades de medida | `val_cargaenergiamwmed`: MWmed |
+| Unidades de medida | `carga_energia_mwmed`: MWmed |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -66,19 +66,20 @@ Carga de energia por subsistema em base mensal, em MWmed, apurada com os dados d
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `din_instante` | `din_instante` | data e hora | Data de referência | — | todo |
-| `val_cargaenergiamwmed` | `val_cargaenergiamwmed` | decimal | Valor da Carga de Energia, em MWmed | MWmed | todo |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | — |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | — |
+| `data_fim_mes` | `din_instante` | data | Último dia do mês de referência da carga (a fonte publica o fim do mês). | — | — |
+| `carga_energia_mwmed` | `val_cargaenergiamwmed` | número | Carga de energia do subsistema no mês, em MWmed (megawatt médio). | MWmed | — |
 
 ## No lake
 
 - Dataset `ons/carga-mensal`, sem partição (arquivo único); um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/carga-mensal.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `din_instante` → `data_fim_mes`; `val_cargaenergiamwmed` → `carga_energia_mwmed`.
 
 ## Cuidados de uso
 
@@ -86,7 +87,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O c
 - O código do subsistema vem com espaço à direita em parte das linhas (`'N '`, `'S '`); aplique `trim` antes de juntar com outras tabelas.
 - **Os dois últimos meses vêm zerados.** Em 2026-11-15, as linhas de 2026-10-31 e de 2026-11-30 trazem carga zero (o ONS grava `0E-8`) para os quatro subsistemas: o mês ainda não foi apurado. Descarte meses com carga zero antes de analisar.
 - O arquivo traz um único Parquet sem histórico por ano: o ONS republica a série inteira a cada atualização, e o lake guarda só a última versão.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `id_subsistema` (646 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `sigla_subsistema` (646 linhas). Aplique `trim` antes de juntar ou agrupar.
 
 ## Exemplos
 
@@ -96,10 +97,10 @@ Carga mensal do SIN (soma dos subsistemas) dos últimos 12 meses publicados, em 
 import duckdb
 
 duckdb.sql("""
-    SELECT din_instante, round(sum(val_cargaenergiamwmed), 0) AS carga_mwmed
+    SELECT data_fim_mes, round(sum(carga_energia_mwmed), 0) AS carga_mwmed
     FROM read_parquet('lake/ons/carga-mensal/**/*.parquet', hive_partitioning = true, union_by_name = true)
     GROUP BY 1
-    HAVING sum(val_cargaenergiamwmed) > 0
+    HAVING sum(carga_energia_mwmed) > 0
     ORDER BY 1 DESC
     LIMIT 12
 """).show()

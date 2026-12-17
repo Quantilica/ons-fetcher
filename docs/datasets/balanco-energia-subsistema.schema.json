@@ -1,38 +1,37 @@
 {
   "fonte": "ons",
   "dataset": "balanco-energia-subsistema",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "din_instante",
+      "nome": "data_hora_referencia",
       "tipos": [
-        "timestamp[ns]",
         "timestamp[us]"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_gerhidraulica",
+      "nome": "geracao_hidraulica_mwmed",
       "tipos": [
         "double"
       ],
@@ -40,7 +39,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_gertermica",
+      "nome": "geracao_termica_mwmed",
       "tipos": [
         "double"
       ],
@@ -48,7 +47,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_gereolica",
+      "nome": "geracao_eolica_mwmed",
       "tipos": [
         "double"
       ],
@@ -56,7 +55,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_gersolar",
+      "nome": "geracao_solar_mwmed",
       "tipos": [
         "double"
       ],
@@ -64,7 +63,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_carga",
+      "nome": "carga_mwmed",
       "tipos": [
         "double"
       ],
@@ -72,7 +71,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_intercambio",
+      "nome": "intercambio_liquido_mwmed",
       "tipos": [
         "double"
       ],

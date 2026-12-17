@@ -12,9 +12,9 @@ dataset:
   unidade: "a carga de um subsistema em uma hora"
   granularidade: {espacial: "subsistema (Norte, Nordeste, Sul e Sudeste/Centro-Oeste)", temporal: "horária"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, id_subsistema, din_instante], colunas: 4}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, sigla_subsistema, data_hora_referencia], colunas: 4}
   unidades_de_medida:
-    val_cargaenergiahomwmed: "MWmed"
+    carga_energia_horaria_mwmed: "MWmed"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -44,9 +44,9 @@ Curva de carga horária: o perfil de consumo de energia elétrica por subsistema
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `id_subsistema`, `din_instante` |
+| Chave | `ano`, `sigla_subsistema`, `data_hora_referencia` |
 | Colunas | 4 |
-| Unidades de medida | `val_cargaenergiahomwmed`: MWmed |
+| Unidades de medida | `carga_energia_horaria_mwmed`: MWmed |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -66,21 +66,21 @@ Curva de carga horária: o perfil de consumo de energia elétrica por subsistema
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `din_instante` | `din_instante` | data e hora | Data de referência | — | todo |
-| `val_cargaenergiahomwmed` | `val_cargaenergiahomwmed` | decimal | Valor da Carga de Energia, em MWmed | MWmed | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2000 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2000 a 2026 |
+| `data_hora_referencia` | `din_instante` | data e hora | Instante de referência da medida, em base horária. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão. | — | 2000 a 2026 |
+| `carga_energia_horaria_mwmed` | `val_cargaenergiahomwmed` | número | Carga de energia do subsistema na hora, em MWmed (megawatt médio). | MWmed | 2000 a 2026 |
 
 ## No lake
 
 - Dataset `ons/curva-carga`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`CURVA_CARGA_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/curva-carga.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `din_instante` → `data_hora_referencia`; `val_cargaenergiahomwmed` → `carga_energia_horaria_mwmed`.
+- A partição vem do nome do arquivo (`CURVA_CARGA_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
@@ -95,9 +95,9 @@ Carga horária média do SIN por hora do dia em 2026, em MWmed.
 import duckdb
 
 duckdb.sql("""
-    SELECT hour(din_instante) AS hora, round(avg(soma), 0) AS carga_mwmed
+    SELECT hour(data_hora_referencia) AS hora, round(avg(soma), 0) AS carga_mwmed
     FROM (
-      SELECT din_instante, sum(val_cargaenergiahomwmed) AS soma
+      SELECT data_hora_referencia, sum(carga_energia_horaria_mwmed) AS soma
       FROM read_parquet('lake/ons/curva-carga/**/*.parquet', hive_partitioning = true, union_by_name = true)
       WHERE ano = 2026
       GROUP BY 1

@@ -1,151 +1,151 @@
 {
   "fonte": "ons",
   "dataset": "reservatorio",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [],
   "colunas": [
     {
-      "nome": "nom_reservatorio",
+      "nome": "nome_reservatorio",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "tip_reservatorio",
+      "nome": "tipo_reservatorio",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "cod_resplanejamento",
+      "nome": "codigo_reservatorio_planejamento",
       "tipos": [
-        "int32"
+        "string"
       ]
     },
     {
-      "nome": "cod_posto",
+      "nome": "codigo_posto_vazao",
       "tipos": [
-        "int32"
+        "string"
       ]
     },
     {
-      "nome": "nom_usina",
+      "nome": "nome_usina",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "ceg",
+      "nome": "codigo_ceg",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_bacia",
+      "nome": "nome_bacia",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_rio",
+      "nome": "nome_rio",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_ree",
+      "nome": "nome_ree",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "dat_entrada",
+      "nome": "data_entrada_operacao",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
-      "nome": "val_cotamaxima",
+      "nome": "cota_maxima_m",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_cotaminima",
+      "nome": "cota_minima_m",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_volmax",
+      "nome": "volume_maximo_hm3",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_volmin",
+      "nome": "volume_minimo_hm3",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_volutiltot",
+      "nome": "volume_util_total_hm3",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_produtibilidadeespecifica",
+      "nome": "produtibilidade_especifica",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_produtividade65volutil",
+      "nome": "produtividade_65_volume_util",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_tipoperda",
+      "nome": "unidade_perda_carga",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "val_perda",
+      "nome": "perda_carga",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_latitude",
+      "nome": "latitude",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "val_longitude",
+      "nome": "longitude",
       "tipos": [
         "double"
       ]
     },
     {
-      "nome": "res_id",
+      "nome": "codigo_reservatorio",
       "tipos": [
-        "large_string"
+        "string"
       ]
     }
   ],

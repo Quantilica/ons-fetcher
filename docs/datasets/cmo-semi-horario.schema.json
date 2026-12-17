@@ -1,40 +1,39 @@
 {
   "fonte": "ons",
   "dataset": "cmo-semi-horario",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2020",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2020",
       "periodo_fim": "2026"
     },
     {
-      "nome": "din_instante",
+      "nome": "data_hora_referencia",
       "tipos": [
-        "timestamp[ns]",
         "timestamp[us]"
       ],
       "periodo_inicio": "2020",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_cmo",
+      "nome": "valor_custo_marginal_operacao",
       "tipos": [
-        "double"
+        "decimal128(18, 2)"
       ],
       "periodo_inicio": "2020",
       "periodo_fim": "2026"

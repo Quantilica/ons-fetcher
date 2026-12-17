@@ -1,37 +1,29 @@
 {
   "fonte": "ons",
   "dataset": "ena-diario-por-bacia",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "nom_bacia",
+      "nome": "nome_bacia",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "ena_data",
+      "nome": "data_medicao",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "ena_bruta_bacia_mwmed",
-      "tipos": [
-        "double"
-      ],
-      "periodo_inicio": "2000",
-      "periodo_fim": "2026"
-    },
-    {
-      "nome": "ena_bruta_bacia_percentualmlt",
+      "nome": "energia_natural_afluente_bruta_mwmed",
       "tipos": [
         "double"
       ],
@@ -39,7 +31,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "ena_armazenavel_bacia_mwmed",
+      "nome": "percentual_energia_natural_afluente_bruta_mlt",
       "tipos": [
         "double"
       ],
@@ -47,7 +39,15 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "ena_armazenavel_bacia_percentualmlt",
+      "nome": "energia_natural_afluente_armazenavel_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2000",
+      "periodo_fim": "2026"
+    },
+    {
+      "nome": "percentual_energia_natural_afluente_armazenavel_mlt",
       "tipos": [
         "double"
       ],

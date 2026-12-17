@@ -1,37 +1,29 @@
 {
   "fonte": "ons",
   "dataset": "ear-diario-por-bacia",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "nomecurto",
+      "nome": "nome_bacia",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_data",
+      "nome": "data_medicao",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_max_bacia",
-      "tipos": [
-        "double"
-      ],
-      "periodo_inicio": "2000",
-      "periodo_fim": "2026"
-    },
-    {
-      "nome": "ear_verif_bacia_mwmes",
+      "nome": "energia_armazenada_maxima_mwmes",
       "tipos": [
         "double"
       ],
@@ -39,7 +31,15 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_verif_bacia_percentual",
+      "nome": "energia_armazenada_verificada_mwmes",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2000",
+      "periodo_fim": "2026"
+    },
+    {
+      "nome": "percentual_energia_armazenada_verificada",
       "tipos": [
         "double"
       ],

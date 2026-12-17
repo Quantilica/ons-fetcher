@@ -12,14 +12,14 @@ dataset:
   unidade: "o balanço de energia de um subsistema em uma hora"
   granularidade: {espacial: "subsistema (Norte, Nordeste, Sul e Sudeste/Centro-Oeste) e SIN", temporal: "horária"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, id_subsistema, din_instante], colunas: 9}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, sigla_subsistema, data_hora_referencia], colunas: 9}
   unidades_de_medida:
-    val_gerhidraulica: "MWmed"
-    val_gertermica: "MWmed"
-    val_gereolica: "MWmed"
-    val_gersolar: "MWmed"
-    val_carga: "MWmed"
-    val_intercambio: "MWmed"
+    geracao_hidraulica_mwmed: "MWmed"
+    geracao_termica_mwmed: "MWmed"
+    geracao_eolica_mwmed: "MWmed"
+    geracao_solar_mwmed: "MWmed"
+    carga_mwmed: "MWmed"
+    intercambio_liquido_mwmed: "MWmed"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -49,9 +49,9 @@ Balanço de energia por subsistema em base horária: a carga e a oferta verifica
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `id_subsistema`, `din_instante` |
+| Chave | `ano`, `sigla_subsistema`, `data_hora_referencia` |
 | Colunas | 9 |
-| Unidades de medida | `val_gerhidraulica`: MWmed; `val_gertermica`: MWmed; `val_gereolica`: MWmed; `val_gersolar`: MWmed; `val_carga`: MWmed; `val_intercambio`: MWmed |
+| Unidades de medida | `geracao_hidraulica_mwmed`: MWmed; `geracao_termica_mwmed`: MWmed; `geracao_eolica_mwmed`: MWmed; `geracao_solar_mwmed`: MWmed; `carga_mwmed`: MWmed; `intercambio_liquido_mwmed`: MWmed |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -71,33 +71,33 @@ Balanço de energia por subsistema em base horária: a carga e a oferta verifica
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema da Usina | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `din_instante` | `din_instante` | data e hora | Data de Referência | — | todo |
-| `val_gerhidraulica` | `val_gerhidraulica` | decimal | Valor verificado de geração hidráulica, em MWmed | MWmed | todo |
-| `val_gertermica` | `val_gertermica` | decimal | Valor verificado de geração térmica, em MWmed | MWmed | todo |
-| `val_gereolica` | `val_gereolica` | decimal | Valor verificado de geração eólica, em MWmed | MWmed | todo |
-| `val_gersolar` | `val_gersolar` | decimal | Valor verificado de geração fotovoltaica, em MWmed | MWmed | todo |
-| `val_carga` | `val_carga` | decimal | Valor verificado da carga, em MWmed | MWmed | todo |
-| `val_intercambio` | `val_intercambio` | decimal | Valor verificado do intercâmbio líquido, em MWmed | MWmed | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste); o arquivo traz também SIN (total do sistema) e subsistemas de fronteira. Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2000 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2000 a 2026 |
+| `data_hora_referencia` | `din_instante` | data e hora | Instante de referência da medida, em base horária. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão. | — | 2000 a 2026 |
+| `geracao_hidraulica_mwmed` | `val_gerhidraulica` | número | Geração hidráulica verificada na hora, em MWmed. | MWmed | 2000 a 2026 |
+| `geracao_termica_mwmed` | `val_gertermica` | número | Geração térmica verificada na hora, em MWmed. | MWmed | 2000 a 2026 |
+| `geracao_eolica_mwmed` | `val_gereolica` | número | Geração eólica verificada na hora, em MWmed. | MWmed | 2000 a 2026 |
+| `geracao_solar_mwmed` | `val_gersolar` | número | Geração fotovoltaica verificada na hora, em MWmed. | MWmed | 2000 a 2026 |
+| `carga_mwmed` | `val_carga` | número | Carga verificada na hora, em MWmed. | MWmed | 2000 a 2026 |
+| `intercambio_liquido_mwmed` | `val_intercambio` | número | Intercâmbio líquido verificado na hora, em MWmed; valor negativo indica saldo exportador. | MWmed | 2000 a 2026 |
 
 ## No lake
 
 - Dataset `ons/balanco-energia-subsistema`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`BALANCO_ENERGIA_SUBSISTEMA_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/balanco-energia-subsistema.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `din_instante` → `data_hora_referencia`; `val_gerhidraulica` → `geracao_hidraulica_mwmed`; `val_gertermica` → `geracao_termica_mwmed`; `val_gereolica` → `geracao_eolica_mwmed`; `val_gersolar` → `geracao_solar_mwmed`; `val_carga` → `carga_mwmed`; `val_intercambio` → `intercambio_liquido_mwmed`.
+- A partição vem do nome do arquivo (`BALANCO_ENERGIA_SUBSISTEMA_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - O arquivo traz as linhas dos quatro subsistemas e a do total (`SIN`).
 - O código do subsistema vem com espaços à direita em 2026 (`'N  '`, `'SE '`); aplique `trim` antes de agrupar ou juntar.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `id_subsistema` (30.432 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `sigla_subsistema` (30.432 linhas). Aplique `trim` antes de juntar ou agrupar.
 
 ## Exemplos
 
@@ -107,10 +107,10 @@ Geração por fonte do SIN em 2026, em MWmed médios.
 import duckdb
 
 duckdb.sql("""
-    SELECT round(avg(val_gerhidraulica), 0) AS hidraulica, round(avg(val_gertermica), 0) AS termica,
-           round(avg(val_gereolica), 0) AS eolica, round(avg(val_gersolar), 0) AS solar
+    SELECT round(avg(geracao_hidraulica_mwmed), 0) AS hidraulica, round(avg(geracao_termica_mwmed), 0) AS termica,
+           round(avg(geracao_eolica_mwmed), 0) AS eolica, round(avg(geracao_solar_mwmed), 0) AS solar
     FROM read_parquet('lake/ons/balanco-energia-subsistema/**/*.parquet', hive_partitioning = true, union_by_name = true)
-    WHERE ano = 2026 AND id_subsistema = 'SIN'
+    WHERE ano = 2026 AND sigla_subsistema = 'SIN'
 """).show()
 ```
 

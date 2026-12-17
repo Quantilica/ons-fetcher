@@ -12,9 +12,9 @@ dataset:
   unidade: "o CMO de um subsistema em meia hora"
   granularidade: {espacial: "subsistema (Norte, Nordeste, Sul e Sudeste/Centro-Oeste)", temporal: "semi-horária (30 minutos)"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, id_subsistema, din_instante], colunas: 4}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, sigla_subsistema, data_hora_referencia], colunas: 4}
   unidades_de_medida:
-    val_cmo: "R$/MWh"
+    valor_custo_marginal_operacao: "R$/MWh"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -44,9 +44,9 @@ Custo Marginal de Operação (CMO) semi-horário por subsistema, estimado pelo m
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `id_subsistema`, `din_instante` |
+| Chave | `ano`, `sigla_subsistema`, `data_hora_referencia` |
 | Colunas | 4 |
-| Unidades de medida | `val_cmo`: R$/MWh |
+| Unidades de medida | `valor_custo_marginal_operacao`: R$/MWh |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -66,21 +66,21 @@ Custo Marginal de Operação (CMO) semi-horário por subsistema, estimado pelo m
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `din_instante` | `din_instante` | data e hora | Data de referência | — | todo |
-| `val_cmo` | `val_cmo` | decimal | Valor do CMO em R$/MWh | R$/MWh | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2020 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2020 a 2026 |
+| `data_hora_referencia` | `din_instante` | data e hora | Instante de referência da medida, em base semi-horária (início de cada meia hora). O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão. | — | 2020 a 2026 |
+| `valor_custo_marginal_operacao` | `val_cmo` | decimal | Custo marginal de operação (CMO), em R$/MWh, na meia hora; pode ser negativo. | R$/MWh | 2020 a 2026 |
 
 ## No lake
 
 - Dataset `ons/cmo-semi-horario`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`CMO_SEMIHORARIO_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/cmo-semi-horario.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `din_instante` → `data_hora_referencia`; `val_cmo` → `valor_custo_marginal_operacao`.
+- A partição vem do nome do arquivo (`CMO_SEMIHORARIO_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
@@ -96,8 +96,8 @@ CMO médio por subsistema e mês em 2026, em R$/MWh.
 import duckdb
 
 duckdb.sql("""
-    SELECT id_subsistema, date_trunc('month', din_instante) AS mes,
-           round(avg(val_cmo), 2) AS cmo_medio
+    SELECT sigla_subsistema, date_trunc('month', data_hora_referencia) AS mes,
+           round(avg(valor_custo_marginal_operacao), 2) AS cmo_medio
     FROM read_parquet('lake/ons/cmo-semi-horario/**/*.parquet', hive_partitioning = true, union_by_name = true)
     WHERE ano = 2026
     GROUP BY 1, 2

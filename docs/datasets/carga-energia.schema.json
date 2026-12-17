@@ -1,38 +1,37 @@
 {
   "fonte": "ons",
   "dataset": "carga-energia",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "din_instante",
+      "nome": "data_hora_referencia",
       "tipos": [
-        "timestamp[ns]",
         "timestamp[us]"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_cargaenergiamwmed",
+      "nome": "carga_energia_mwmed",
       "tipos": [
         "double"
       ],

@@ -12,9 +12,9 @@ dataset:
   unidade: "a carga de um subsistema em um dia"
   granularidade: {espacial: "subsistema (Norte, Nordeste, Sul e Sudeste/Centro-Oeste)", temporal: "diária"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, id_subsistema, din_instante], colunas: 4}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, sigla_subsistema, data_hora_referencia], colunas: 4}
   unidades_de_medida:
-    val_cargaenergiamwmed: "MWmed"
+    carga_energia_mwmed: "MWmed"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -44,9 +44,9 @@ Carga de energia por subsistema em base diária, em MWmed: quanto o Sistema Inte
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `id_subsistema`, `din_instante` |
+| Chave | `ano`, `sigla_subsistema`, `data_hora_referencia` |
 | Colunas | 4 |
-| Unidades de medida | `val_cargaenergiamwmed`: MWmed |
+| Unidades de medida | `carga_energia_mwmed`: MWmed |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -66,26 +66,27 @@ Carga de energia por subsistema em base diária, em MWmed: quanto o Sistema Inte
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `din_instante` | `din_instante` | data e hora | Data de referência | — | todo |
-| `val_cargaenergiamwmed` | `val_cargaenergiamwmed` | decimal | Valor da Carga de Energia, em MWmed | MWmed | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2000 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2000 a 2026 |
+| `data_hora_referencia` | `din_instante` | data e hora | Dia de referência da carga, à meia-noite (00:00:00). Um registro de 2013 traz 00:00:01, que o contrato preserva em vez de truncar. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão. | — | 2000 a 2026 |
+| `carga_energia_mwmed` | `val_cargaenergiamwmed` | número | Carga de energia do subsistema no dia, em MWmed (megawatt médio). A definição de carga mudou em 2021-03 e em 2023-04-29 (ver a página do dataset). | MWmed | 2000 a 2026 |
 
 ## No lake
 
 - Dataset `ons/carga-energia`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`CARGA_ENERGIA_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/carga-energia.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `din_instante` → `data_hora_referencia`; `val_cargaenergiamwmed` → `carga_energia_mwmed`.
+- A partição vem do nome do arquivo (`CARGA_ENERGIA_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - **A definição de carga mudou três vezes.** Até 2021-02, a carga é a atendida por usinas despachadas ou programadas pelo ONS; de 2021-03 a 2023-04, soma a previsão de geração das usinas não despachadas; desde 2023-04-29, soma também a micro e minigeração distribuída (MMGD) estimada. Séries que atravessam essas datas não são comparáveis sem ajuste (descrição oficial do conjunto).
+- **Um instante com 1 segundo.** Um registro do Sul em 2013-02-02 traz `00:00:01` (e carga nula); o contrato mantém o instante em vez de truncá-lo, por isso a coluna é `data_hora_referencia` (`timestamp`) e não uma data. Os demais valores são dias à meia-noite.
 
 ## Exemplos
 
@@ -95,9 +96,9 @@ Carga média diária do SIN (soma dos subsistemas) em 2026, por mês, em MWmed.
 import duckdb
 
 duckdb.sql("""
-    SELECT date_trunc('month', din_instante) AS mes, round(avg(dia), 0) AS carga_media_mwmed
+    SELECT date_trunc('month', data_hora_referencia) AS mes, round(avg(dia), 0) AS carga_media_mwmed
     FROM (
-      SELECT din_instante, sum(val_cargaenergiamwmed) AS dia
+      SELECT data_hora_referencia, sum(carga_energia_mwmed) AS dia
       FROM read_parquet('lake/ons/carga-energia/**/*.parquet', hive_partitioning = true, union_by_name = true)
       WHERE ano = 2026
       GROUP BY 1

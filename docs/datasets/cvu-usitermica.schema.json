@@ -1,97 +1,95 @@
 {
   "fonte": "ons",
   "dataset": "cvu-usitermica",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "dat_iniciosemana",
+      "nome": "data_inicio_semana_operativa",
       "tipos": [
-        "timestamp[ns]",
-        "timestamp[us]"
+        "date32[day]"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "dat_fimsemana",
+      "nome": "data_fim_semana_operativa",
       "tipos": [
-        "timestamp[ns]",
-        "timestamp[us]"
+        "date32[day]"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "ano_referencia",
+      "nome": "ano_referencia_pmo",
       "tipos": [
-        "int64"
+        "int32"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "mes_referencia",
+      "nome": "mes_referencia_pmo",
       "tipos": [
-        "int64"
+        "int32"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "num_revisao",
+      "nome": "numero_revisao_pmo",
       "tipos": [
-        "int64"
+        "int32"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_semanaoperativa",
+      "nome": "nome_semana_operativa",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "cod_usinaplanejamento",
+      "nome": "codigo_usina_planejamento",
       "tipos": [
-        "int64"
+        "string"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_usina",
+      "nome": "nome_usina",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_cvu",
+      "nome": "valor_custo_variavel_unitario",
       "tipos": [
-        "double"
+        "decimal128(18, 2)"
       ],
       "periodo_inicio": "2005",
       "periodo_fim": "2026"

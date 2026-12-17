@@ -1,113 +1,113 @@
 {
   "fonte": "ons",
   "dataset": "capacidade-geracao",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [],
   "colunas": [
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "id_estado",
+      "nome": "sigla_uf",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_estado",
+      "nome": "nome_uf",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_modalidadeoperacao",
+      "nome": "nome_modalidade_operacao",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_agenteproprietario",
+      "nome": "nome_agente_proprietario",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_agenteoperador",
+      "nome": "nome_agente_operador",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_tipousina",
+      "nome": "nome_tipo_usina",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_usina",
+      "nome": "nome_usina",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "ceg",
+      "nome": "codigo_ceg",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_unidadegeradora",
+      "nome": "nome_unidade_geradora",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "cod_equipamento",
+      "nome": "codigo_equipamento",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "num_unidadegeradora",
+      "nome": "codigo_operacional_unidade_geradora",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "nom_combustivel",
+      "nome": "nome_combustivel",
       "tipos": [
-        "large_string"
+        "string"
       ]
     },
     {
-      "nome": "dat_entradateste",
+      "nome": "data_liberacao_comissionamento",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
-      "nome": "dat_entradaoperacao",
+      "nome": "data_liberacao_operacao_comercial",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
-      "nome": "dat_desativacao",
+      "nome": "data_desativacao",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ]
     },
     {
-      "nome": "val_potenciaefetiva",
+      "nome": "potencia_efetiva_mw",
       "tipos": [
         "double"
       ]

@@ -1,78 +1,70 @@
 {
   "fonte": "ons",
   "dataset": "fator-capacidade-2",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano",
     "mes"
   ],
   "colunas": [
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "id_estado",
+      "nome": "sigla_uf",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_estado",
+      "nome": "nome_uf",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "cod_pontoconexao",
+      "nome": "codigo_ponto_conexao",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_pontoconexao",
+      "nome": "nome_ponto_conexao",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_localizacao",
+      "nome": "nome_localizacao",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "val_latitudesecoletora",
-      "tipos": [
-        "double"
-      ],
-      "periodo_inicio": "2022-01",
-      "periodo_fim": "2026-10"
-    },
-    {
-      "nome": "val_longitudesecoletora",
+      "nome": "latitude_subestacao_coletora",
       "tipos": [
         "double"
       ],
@@ -80,7 +72,7 @@
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "val_latitudepontoconexao",
+      "nome": "longitude_subestacao_coletora",
       "tipos": [
         "double"
       ],
@@ -88,7 +80,7 @@
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "val_longitudepontoconexao",
+      "nome": "latitude_ponto_conexao",
       "tipos": [
         "double"
       ],
@@ -96,55 +88,7 @@
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_modalidadeoperacao",
-      "tipos": [
-        "large_string"
-      ],
-      "periodo_inicio": "2022-01",
-      "periodo_fim": "2026-10"
-    },
-    {
-      "nome": "nom_tipousina",
-      "tipos": [
-        "large_string"
-      ],
-      "periodo_inicio": "2022-01",
-      "periodo_fim": "2026-10"
-    },
-    {
-      "nome": "nom_usina_conjunto",
-      "tipos": [
-        "large_string"
-      ],
-      "periodo_inicio": "2022-01",
-      "periodo_fim": "2026-10"
-    },
-    {
-      "nome": "id_ons",
-      "tipos": [
-        "large_string"
-      ],
-      "periodo_inicio": "2022-01",
-      "periodo_fim": "2026-10"
-    },
-    {
-      "nome": "ceg",
-      "tipos": [
-        "large_string"
-      ],
-      "periodo_inicio": "2022-01",
-      "periodo_fim": "2026-10"
-    },
-    {
-      "nome": "din_instante",
-      "tipos": [
-        "timestamp[ns]"
-      ],
-      "periodo_inicio": "2022-01",
-      "periodo_fim": "2026-10"
-    },
-    {
-      "nome": "val_geracaoprogramada",
+      "nome": "longitude_ponto_conexao",
       "tipos": [
         "double"
       ],
@@ -152,7 +96,55 @@
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "val_geracaoverificada",
+      "nome": "nome_modalidade_operacao",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2022-01",
+      "periodo_fim": "2026-10"
+    },
+    {
+      "nome": "nome_tipo_usina",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2022-01",
+      "periodo_fim": "2026-10"
+    },
+    {
+      "nome": "nome_usina_conjunto",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2022-01",
+      "periodo_fim": "2026-10"
+    },
+    {
+      "nome": "codigo_ons_usina_conjunto",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2022-01",
+      "periodo_fim": "2026-10"
+    },
+    {
+      "nome": "codigo_ceg",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2022-01",
+      "periodo_fim": "2026-10"
+    },
+    {
+      "nome": "data_hora_referencia",
+      "tipos": [
+        "timestamp[us]"
+      ],
+      "periodo_inicio": "2022-01",
+      "periodo_fim": "2026-10"
+    },
+    {
+      "nome": "geracao_programada_mwmed",
       "tipos": [
         "double"
       ],
@@ -160,7 +152,7 @@
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "val_capacidadeinstalada",
+      "nome": "geracao_verificada_mwmed",
       "tipos": [
         "double"
       ],
@@ -168,7 +160,15 @@
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "val_fatorcapacidade",
+      "nome": "capacidade_instalada_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2022-01",
+      "periodo_fim": "2026-10"
+    },
+    {
+      "nome": "fator_capacidade",
       "tipos": [
         "double"
       ],
@@ -178,7 +178,7 @@
     {
       "nome": "periodicidade",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"

@@ -1,55 +1,53 @@
 {
   "fonte": "ons",
   "dataset": "intercambio-nacional",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "din_instante",
+      "nome": "data_hora_inicio_periodo",
       "tipos": [
-        "large_string",
-        "timestamp[ns]",
         "timestamp[us]"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "id_subsistema_origem",
+      "nome": "sigla_subsistema_origem",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema_origem",
+      "nome": "nome_subsistema_origem",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "id_subsistema_destino",
+      "nome": "sigla_subsistema_destino",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema_destino",
+      "nome": "nome_subsistema_destino",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_intercambiomwmed",
+      "nome": "intercambio_verificado_mwmed",
       "tipos": [
         "double"
       ],
@@ -57,7 +55,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_intercambioprogmwmed",
+      "nome": "intercambio_programado_mwmed",
       "tipos": [
         "double"
       ],

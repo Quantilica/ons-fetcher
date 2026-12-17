@@ -12,24 +12,23 @@ dataset:
   unidade: "a EAR de um reservatório em um dia"
   granularidade: {espacial: "reservatório", temporal: "diária"}
   formato_bruto: "arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano"
-  lake: {estado: convertido, particoes: [ano], chave: [ano, cod_resplanejamento, nom_reservatorio, ear_data], colunas: 25}
+  lake: {estado: convertido, particoes: [ano], chave: [ano, codigo_reservatorio_planejamento, nome_reservatorio, data_medicao], colunas: 25}
   unidades_de_medida:
-    ear_reservatorio_subsistema_proprio_mwmes: "MWmês"
-    ear_reservatorio_subsistema_jusante_mwmes: "MWmês"
-    earmax_reservatorio_subsistema_proprio_mwmes: "MWmês"
-    earmax_reservatorio_subsistema_jusante_mwmes: "MWmês"
-    ear_reservatorio_percentual: "% da EAR máxima"
-    ear_total_mwmes: "MWmês"
-    ear_maxima_total_mwmes: "MWmês"
-    cod_resplanejamento: "código (sem unidade)"
-    val_contribearbacia: "% (contribuição)"
-    val_contribearmaxbacia: "% (contribuição)"
-    val_contribearsubsistema: "% (contribuição)"
-    val_contribearmaxsubsistema: "% (contribuição)"
-    val_contribearsubsistemajusante: "% (contribuição)"
-    val_contribearmaxsubsistemajusante: "% (contribuição)"
-    val_contribearsin: "% (contribuição)"
-    val_contribearmaxsin: "% (contribuição)"
+    energia_armazenada_subsistema_proprio_mwmes: "MWmês"
+    energia_armazenada_subsistema_jusante_mwmes: "MWmês"
+    energia_armazenada_maxima_subsistema_proprio_mwmes: "MWmês"
+    energia_armazenada_maxima_subsistema_jusante_mwmes: "MWmês"
+    percentual_energia_armazenada: "% da EAR máxima"
+    energia_armazenada_total_mwmes: "MWmês"
+    energia_armazenada_maxima_total_mwmes: "MWmês"
+    contribuicao_energia_armazenada_bacia: "% (contribuição)"
+    contribuicao_energia_armazenada_maxima_bacia: "% (contribuição)"
+    contribuicao_energia_armazenada_subsistema: "% (contribuição)"
+    contribuicao_energia_armazenada_maxima_subsistema: "% (contribuição)"
+    contribuicao_energia_armazenada_subsistema_jusante: "% (contribuição)"
+    contribuicao_energia_armazenada_maxima_subsistema_jusante: "% (contribuição)"
+    contribuicao_energia_armazenada_sin: "% (contribuição)"
+    contribuicao_energia_armazenada_maxima_sin: "% (contribuição)"
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-11-15
@@ -59,9 +58,9 @@ Energia armazenada (EAR) diária por reservatório, separada entre o próprio su
 | Formato bruto | arquivos Parquet (ou CSV com ponto e vírgula, quando não há Parquet) no bucket público S3 do ONS, um por ano |
 | Estado no lake | convertido |
 | Partições | `ano` |
-| Chave | `ano`, `cod_resplanejamento`, `nom_reservatorio`, `ear_data` |
+| Chave | `ano`, `codigo_reservatorio_planejamento`, `nome_reservatorio`, `data_medicao` |
 | Colunas | 25 |
-| Unidades de medida | `ear_reservatorio_subsistema_proprio_mwmes`: MWmês; `ear_reservatorio_subsistema_jusante_mwmes`: MWmês; `earmax_reservatorio_subsistema_proprio_mwmes`: MWmês; `earmax_reservatorio_subsistema_jusante_mwmes`: MWmês; `ear_reservatorio_percentual`: % da EAR máxima; `ear_total_mwmes`: MWmês; `ear_maxima_total_mwmes`: MWmês; `cod_resplanejamento`: código (sem unidade); `val_contribearbacia`: % (contribuição); `val_contribearmaxbacia`: % (contribuição); `val_contribearsubsistema`: % (contribuição); `val_contribearmaxsubsistema`: % (contribuição); `val_contribearsubsistemajusante`: % (contribuição); `val_contribearmaxsubsistemajusante`: % (contribuição); `val_contribearsin`: % (contribuição); `val_contribearmaxsin`: % (contribuição) |
+| Unidades de medida | `energia_armazenada_subsistema_proprio_mwmes`: MWmês; `energia_armazenada_subsistema_jusante_mwmes`: MWmês; `energia_armazenada_maxima_subsistema_proprio_mwmes`: MWmês; `energia_armazenada_maxima_subsistema_jusante_mwmes`: MWmês; `percentual_energia_armazenada`: % da EAR máxima; `energia_armazenada_total_mwmes`: MWmês; `energia_armazenada_maxima_total_mwmes`: MWmês; `codigo_reservatorio_planejamento`: código (sem unidade); `contribuicao_energia_armazenada_bacia`: % (contribuição); `contribuicao_energia_armazenada_maxima_bacia`: % (contribuição); `contribuicao_energia_armazenada_subsistema`: % (contribuição); `contribuicao_energia_armazenada_maxima_subsistema`: % (contribuição); `contribuicao_energia_armazenada_subsistema_jusante`: % (contribuição); `contribuicao_energia_armazenada_maxima_subsistema_jusante`: % (contribuição); `contribuicao_energia_armazenada_sin`: % (contribuição); `contribuicao_energia_armazenada_maxima_sin`: % (contribuição) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-11-15 |
@@ -81,48 +80,48 @@ Energia armazenada (EAR) diária por reservatório, separada entre o próprio su
 
 ## Variáveis
 
-Descrições do dicionário de dados do ONS (JSON publicado com o conjunto). O conversor normaliza os nomes de coluna (minúsculas, sem acento e sem separadores soltos); quando o nome do lake difere do dicionário, a coluna 'Na fonte' mostra o nome do dicionário.
+Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), adaptadas ao contrato de colunas. Os nomes do lake seguem o glossário do lake e vêm do contrato (`contratos/<dataset>.columns.toml`); a coluna 'Na fonte' mostra o nome da coluna no arquivo do ONS.
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `nom_reservatorio` | `nom_reservatorio` | texto | Nome do Reservatório | — | todo |
-| `cod_resplanejamento` | `cod_resplanejamento` | inteiro | Código do Reservatório nos modelos de planejamento | código (sem unidade) | todo |
-| `tip_reservatorio` | `tip_reservatorio` | texto | Tipo de Reservatório | — | todo |
-| `nom_bacia` | `nom_bacia` | texto | Nome da Bacia | — | todo |
-| `nom_ree` | `nom_ree` | texto | Nome do Reservatório Equivalente de Energia (REE) | — | todo |
-| `id_subsistema` | `id_subsistema` | texto | Código do Subsistema | — | todo |
-| `nom_subsistema` | `nom_subsistema` | texto | Nome do Subsistema | — | todo |
-| `id_subsistema_jusante` | `id_subsistema_jusante` | texto | Código do Subsistema Jusante | — | todo |
-| `nom_subsistema_jusante` | `nom_subsistema_jusante` | texto | Nome do Subsistema Jusante | — | todo |
-| `ear_data` | `ear_data` | texto | Dia Observado da Medida | — | todo |
-| `ear_reservatorio_subsistema_proprio_mwmes` | `ear_reservatorio_subsistema_proprio_mwmes` | decimal | Valor de EAR para o próprio subsistema, em MWmês | MWmês | todo |
-| `ear_reservatorio_subsistema_jusante_mwmes` | `ear_reservatorio_subsistema_jusante_mwmes` | decimal | Valor de EAR para o subsistema à jusante, em MWmês | MWmês | todo |
-| `earmax_reservatorio_subsistema_proprio_mwmes` | `earmax_reservatorio_subsistema_proprio_mwmes` | decimal | Valor de EAR máxima para o próprio subsistema, em MWmês | MWmês | todo |
-| `earmax_reservatorio_subsistema_jusante_mwmes` | `earmax_reservatorio_subsistema_jusante_mwmes` | decimal | Valor de EAR máxima para o subsistema à jusante, em MWmês | MWmês | todo |
-| `ear_reservatorio_percentual` | `ear_reservatorio_percentual` | decimal | Valor de EAR, em % da EAR máxima | % da EAR máxima | todo |
-| `ear_total_mwmes` | `ear_total_mwmes` | decimal | EAR total no reservatório (no próprio subsistema + no subsistema jusante) em MWmês | MWmês | todo |
-| `ear_maxima_total_mwmes` | `ear_maxima_total_mwmes` | decimal | EAR máxima total no reservatório (no próprio subsistema + no subsistema jusante) em MWmês | MWmês | todo |
-| `val_contribearbacia` | `val_contribearbacia` | decimal | Contribuição do reservatório para a EAR da Bacia, em % | % (contribuição) | todo |
-| `val_contribearmaxbacia` | `val_contribearmaxbacia` | decimal | Contribuição do reservatório para a EAR máxima da Bacia, em % | % (contribuição) | todo |
-| `val_contribearsubsistema` | `val_contribearsubsistema` | decimal | Contribuição do reservatório para a EAR do próprio subsistema, em % | % (contribuição) | todo |
-| `val_contribearmaxsubsistema` | `val_contribearmaxsubsistema` | decimal | Contribuição do reservatório para a EAR máxima do próprio subsistema, em % | % (contribuição) | todo |
-| `val_contribearsubsistemajusante` | `val_contribearsubsistemajusante` | decimal | Contribuição do reservatório para a EAR do subsistema jusante, em % | % (contribuição) | todo |
-| `val_contribearmaxsubsistemajusante` | `val_contribearmaxsubsistemajusante` | decimal | Contribuição do reservatório para a EAR máxima do subsistema jusante, em % | % (contribuição) | todo |
-| `val_contribearsin` | `val_contribearsin` | decimal | Contribuição do reservatório para a EAR do SIN, em % | % (contribuição) | todo |
-| `val_contribearmaxsin` | `val_contribearmaxsin` | decimal | Contribuição do reservatório para a EAR máxima do SIN, em % | % (contribuição) | todo |
-| `ano` | — (partição) | inteiro | Ano do arquivo de origem | — | todo |
+| `nome_reservatorio` | `nom_reservatorio` | texto | Nome do reservatório. | — | 2000 a 2026 |
+| `codigo_reservatorio_planejamento` | `cod_resplanejamento` | texto | Código do reservatório nos modelos de planejamento; texto, não número. | — | 2000 a 2026 |
+| `tipo_reservatorio` | `tip_reservatorio` | texto | Tipo do reservatório (`Reservatório com Usina` ou `Reservatório sem usina`). | — | 2000 a 2026 |
+| `nome_bacia` | `nom_bacia` | texto | Nome da bacia. | — | 2000 a 2026 |
+| `nome_ree` | `nom_ree` | texto | Nome do reservatório equivalente de energia (REE); nulo quando o reservatório não pertence a um REE. | — | 2000 a 2026 |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2000 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2000 a 2026 |
+| `sigla_subsistema_jusante` | `id_subsistema_jusante` | texto | Sigla do subsistema a jusante; nulo quando o reservatório não tem subsistema a jusante. | — | 2000 a 2026 |
+| `nome_subsistema_jusante` | `nom_subsistema_jusante` | texto | Nome do subsistema a jusante; nulo quando não há. | — | 2000 a 2026 |
+| `data_medicao` | `ear_data` | data | Dia observado da medida. | — | 2000 a 2026 |
+| `energia_armazenada_subsistema_proprio_mwmes` | `ear_reservatorio_subsistema_proprio_mwmes` | número | Energia armazenada (EAR) do reservatório no próprio subsistema, em MWmês. | MWmês | 2000 a 2026 |
+| `energia_armazenada_subsistema_jusante_mwmes` | `ear_reservatorio_subsistema_jusante_mwmes` | número | Energia armazenada (EAR) do reservatório no subsistema a jusante, em MWmês. | MWmês | 2000 a 2026 |
+| `energia_armazenada_maxima_subsistema_proprio_mwmes` | `earmax_reservatorio_subsistema_proprio_mwmes` | número | EAR máxima do reservatório no próprio subsistema, em MWmês. | MWmês | 2000 a 2026 |
+| `energia_armazenada_maxima_subsistema_jusante_mwmes` | `earmax_reservatorio_subsistema_jusante_mwmes` | número | EAR máxima do reservatório no subsistema a jusante, em MWmês. | MWmês | 2000 a 2026 |
+| `percentual_energia_armazenada` | `ear_reservatorio_percentual` | número | Energia armazenada (EAR) do reservatório, em percentual da EAR máxima. | % da EAR máxima | 2000 a 2026 |
+| `energia_armazenada_total_mwmes` | `ear_total_mwmes` | número | EAR total do reservatório (próprio subsistema mais subsistema a jusante), em MWmês. | MWmês | 2000 a 2026 |
+| `energia_armazenada_maxima_total_mwmes` | `ear_maxima_total_mwmes` | número | EAR máxima total do reservatório (próprio subsistema mais subsistema a jusante), em MWmês. | MWmês | 2000 a 2026 |
+| `contribuicao_energia_armazenada_bacia` | `val_contribearbacia` | número | Contribuição do reservatório para a EAR da bacia, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN e 1 por bacia). | fração (0 a 1) | 2000 a 2026 |
+| `contribuicao_energia_armazenada_maxima_bacia` | `val_contribearmaxbacia` | número | Contribuição do reservatório para a EAR máxima da bacia, como fração de 0 a 1 (o dicionário do ONS diz percentual). | fração (0 a 1) | 2000 a 2026 |
+| `contribuicao_energia_armazenada_subsistema` | `val_contribearsubsistema` | número | Contribuição do reservatório para a EAR do próprio subsistema, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN). | fração (0 a 1) | 2000 a 2026 |
+| `contribuicao_energia_armazenada_maxima_subsistema` | `val_contribearmaxsubsistema` | número | Contribuição do reservatório para a EAR máxima do próprio subsistema, como fração de 0 a 1 (o dicionário do ONS diz percentual). | fração (0 a 1) | 2000 a 2026 |
+| `contribuicao_energia_armazenada_subsistema_jusante` | `val_contribearsubsistemajusante` | número | Contribuição do reservatório para a EAR do subsistema a jusante, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN). | fração (0 a 1) | 2000 a 2026 |
+| `contribuicao_energia_armazenada_maxima_subsistema_jusante` | `val_contribearmaxsubsistemajusante` | número | Contribuição do reservatório para a EAR máxima do subsistema a jusante, como fração de 0 a 1 (o dicionário do ONS diz percentual). | fração (0 a 1) | 2000 a 2026 |
+| `contribuicao_energia_armazenada_sin` | `val_contribearsin` | número | Contribuição do reservatório para a EAR do SIN, como fração de 0 a 1 (o dicionário do ONS diz percentual, mas os valores somam 1 por dia no SIN). | fração (0 a 1) | 2000 a 2026 |
+| `contribuicao_energia_armazenada_maxima_sin` | `val_contribearmaxsin` | número | Contribuição do reservatório para a EAR máxima do SIN, como fração de 0 a 1 (o dicionário do ONS diz percentual). | fração (0 a 1) | 2000 a 2026 |
 
 ## No lake
 
 - Dataset `ons/ear-diario-por-reservatorio`, particionado por `ano`; um Parquet por arquivo de origem.
-- O conversor lê o Parquet ou o CSV (separador `;`, UTF-8 ou ISO-8859-1), detecta o separador decimal de cada coluna numérica (os CSV do ONS usam ponto decimal), normaliza os nomes de coluna e grava as colunas numéricas como `double` em todos os anos, inclusive as que o ONS publica como texto (oito casas decimais, zero como `0E-8`); texto vazio vira nulo. Códigos, nomes e datas **mantêm o tipo do arquivo de origem**.
-- A partição vem do nome do arquivo (`EAR_DIARIO_RESERVATORIOS_AAAA`); se o arquivo não tiver a coluna, o conversor a acrescenta.
+- Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/ear-diario-por-reservatorio.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
+- Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `nom_reservatorio` → `nome_reservatorio`; `cod_resplanejamento` → `codigo_reservatorio_planejamento`; `tip_reservatorio` → `tipo_reservatorio`; `nom_bacia` → `nome_bacia`; `nom_ree` → `nome_ree`; `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `id_subsistema_jusante` → `sigla_subsistema_jusante`; `nom_subsistema_jusante` → `nome_subsistema_jusante`; `ear_data` → `data_medicao`; `ear_reservatorio_subsistema_proprio_mwmes` → `energia_armazenada_subsistema_proprio_mwmes`; `ear_reservatorio_subsistema_jusante_mwmes` → `energia_armazenada_subsistema_jusante_mwmes`; `earmax_reservatorio_subsistema_proprio_mwmes` → `energia_armazenada_maxima_subsistema_proprio_mwmes`; `earmax_reservatorio_subsistema_jusante_mwmes` → `energia_armazenada_maxima_subsistema_jusante_mwmes`; `ear_reservatorio_percentual` → `percentual_energia_armazenada`; `ear_total_mwmes` → `energia_armazenada_total_mwmes`; `ear_maxima_total_mwmes` → `energia_armazenada_maxima_total_mwmes`; `val_contribearbacia` → `contribuicao_energia_armazenada_bacia`; `val_contribearmaxbacia` → `contribuicao_energia_armazenada_maxima_bacia`; `val_contribearsubsistema` → `contribuicao_energia_armazenada_subsistema`; `val_contribearmaxsubsistema` → `contribuicao_energia_armazenada_maxima_subsistema`; `val_contribearsubsistemajusante` → `contribuicao_energia_armazenada_subsistema_jusante`; `val_contribearmaxsubsistemajusante` → `contribuicao_energia_armazenada_maxima_subsistema_jusante`; `val_contribearsin` → `contribuicao_energia_armazenada_sin`; `val_contribearmaxsin` → `contribuicao_energia_armazenada_maxima_sin`.
+- A partição vem do nome do arquivo (`EAR_DIARIO_RESERVATORIOS_AAAA`) e não é uma coluna do Parquet.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
-- `cod_resplanejamento` sozinho não identifica o reservatório: o mesmo código aparece com nomes diferentes em 2024, 2025 e 2026 (730 repetições em 2025 em `cod_resplanejamento` e `ear_data`); use o nome junto.
-- `ear_data` é texto (`AAAA-MM-DD`).
+- `codigo_reservatorio_planejamento` sozinho não identifica o reservatório: o mesmo código aparece com nomes diferentes em 2024, 2025 e 2026 (730 repetições em 2025 em `codigo_reservatorio_planejamento` e `data_medicao`); use o nome junto.
+- `data_medicao` é `date`: o ONS publica o dia como texto `AAAA-MM-DD` e o contrato o converte.
 
 ## Exemplos
 
@@ -132,9 +131,9 @@ Reservatórios com maior EAR percentual no último dia publicado.
 import duckdb
 
 duckdb.sql("""
-    SELECT nom_reservatorio, nom_ree, ear_reservatorio_percentual
+    SELECT nome_reservatorio, nome_ree, percentual_energia_armazenada
     FROM read_parquet('lake/ons/ear-diario-por-reservatorio/**/*.parquet', hive_partitioning = true, union_by_name = true)
-    WHERE ano = 2026 AND ear_data = (SELECT max(ear_data) FROM read_parquet('lake/ons/ear-diario-por-reservatorio/**/*.parquet', hive_partitioning = true, union_by_name = true) WHERE ano = 2026)
+    WHERE ano = 2026 AND data_medicao = (SELECT max(data_medicao) FROM read_parquet('lake/ons/ear-diario-por-reservatorio/**/*.parquet', hive_partitioning = true, union_by_name = true) WHERE ano = 2026)
     ORDER BY 3 DESC
     LIMIT 10
 """).show()

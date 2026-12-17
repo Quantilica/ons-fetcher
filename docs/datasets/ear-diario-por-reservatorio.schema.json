@@ -1,101 +1,93 @@
 {
   "fonte": "ons",
   "dataset": "ear-diario-por-reservatorio",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano"
   ],
   "colunas": [
     {
-      "nome": "nom_reservatorio",
+      "nome": "nome_reservatorio",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "cod_resplanejamento",
+      "nome": "codigo_reservatorio_planejamento",
       "tipos": [
-        "int32"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "tip_reservatorio",
+      "nome": "tipo_reservatorio",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_bacia",
+      "nome": "nome_bacia",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_ree",
+      "nome": "nome_ree",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "id_subsistema_jusante",
+      "nome": "sigla_subsistema_jusante",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "nom_subsistema_jusante",
+      "nome": "nome_subsistema_jusante",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_data",
+      "nome": "data_medicao",
       "tipos": [
-        "large_string"
+        "date32[day]"
       ],
       "periodo_inicio": "2000",
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_reservatorio_subsistema_proprio_mwmes",
-      "tipos": [
-        "double"
-      ],
-      "periodo_inicio": "2000",
-      "periodo_fim": "2026"
-    },
-    {
-      "nome": "ear_reservatorio_subsistema_jusante_mwmes",
+      "nome": "energia_armazenada_subsistema_proprio_mwmes",
       "tipos": [
         "double"
       ],
@@ -103,7 +95,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "earmax_reservatorio_subsistema_proprio_mwmes",
+      "nome": "energia_armazenada_subsistema_jusante_mwmes",
       "tipos": [
         "double"
       ],
@@ -111,7 +103,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "earmax_reservatorio_subsistema_jusante_mwmes",
+      "nome": "energia_armazenada_maxima_subsistema_proprio_mwmes",
       "tipos": [
         "double"
       ],
@@ -119,7 +111,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_reservatorio_percentual",
+      "nome": "energia_armazenada_maxima_subsistema_jusante_mwmes",
       "tipos": [
         "double"
       ],
@@ -127,7 +119,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_total_mwmes",
+      "nome": "percentual_energia_armazenada",
       "tipos": [
         "double"
       ],
@@ -135,7 +127,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "ear_maxima_total_mwmes",
+      "nome": "energia_armazenada_total_mwmes",
       "tipos": [
         "double"
       ],
@@ -143,7 +135,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearbacia",
+      "nome": "energia_armazenada_maxima_total_mwmes",
       "tipos": [
         "double"
       ],
@@ -151,7 +143,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearmaxbacia",
+      "nome": "contribuicao_energia_armazenada_bacia",
       "tipos": [
         "double"
       ],
@@ -159,7 +151,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearsubsistema",
+      "nome": "contribuicao_energia_armazenada_maxima_bacia",
       "tipos": [
         "double"
       ],
@@ -167,7 +159,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearmaxsubsistema",
+      "nome": "contribuicao_energia_armazenada_subsistema",
       "tipos": [
         "double"
       ],
@@ -175,7 +167,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearsubsistemajusante",
+      "nome": "contribuicao_energia_armazenada_maxima_subsistema",
       "tipos": [
         "double"
       ],
@@ -183,7 +175,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearmaxsubsistemajusante",
+      "nome": "contribuicao_energia_armazenada_subsistema_jusante",
       "tipos": [
         "double"
       ],
@@ -191,7 +183,7 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearsin",
+      "nome": "contribuicao_energia_armazenada_maxima_subsistema_jusante",
       "tipos": [
         "double"
       ],
@@ -199,7 +191,15 @@
       "periodo_fim": "2026"
     },
     {
-      "nome": "val_contribearmaxsin",
+      "nome": "contribuicao_energia_armazenada_sin",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2000",
+      "periodo_fim": "2026"
+    },
+    {
+      "nome": "contribuicao_energia_armazenada_maxima_sin",
       "tipos": [
         "double"
       ],

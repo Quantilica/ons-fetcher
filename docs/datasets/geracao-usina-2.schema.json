@@ -1,102 +1,102 @@
 {
   "fonte": "ons",
   "dataset": "geracao-usina-2",
-  "gerado_em": "2026-11-16T00:31:11+00:00",
+  "gerado_em": "2026-12-17T15:49:59+00:00",
   "particoes": [
     "ano",
     "mes"
   ],
   "colunas": [
     {
-      "nome": "din_instante",
+      "nome": "data_hora_referencia",
       "tipos": [
-        "timestamp[ns]"
+        "timestamp[us]"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "id_subsistema",
+      "nome": "sigla_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_subsistema",
+      "nome": "nome_subsistema",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "id_estado",
+      "nome": "sigla_uf",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_estado",
+      "nome": "nome_uf",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "cod_modalidadeoperacao",
+      "nome": "nome_modalidade_operacao",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_tipousina",
+      "nome": "nome_tipo_usina",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_tipocombustivel",
+      "nome": "nome_tipo_combustivel",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "nom_usina",
+      "nome": "nome_usina",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "id_ons",
+      "nome": "codigo_ons_usina",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "ceg",
+      "nome": "codigo_ceg",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"
     },
     {
-      "nome": "val_geracao",
+      "nome": "geracao_mwmed",
       "tipos": [
         "double"
       ],
@@ -106,7 +106,7 @@
     {
       "nome": "periodicidade",
       "tipos": [
-        "large_string"
+        "string"
       ],
       "periodo_inicio": "2022-01",
       "periodo_fim": "2026-10"

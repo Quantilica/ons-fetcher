@@ -5,6 +5,24 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- **Contrato de colunas por dataset** (`src/ons_fetcher/contratos/<dataset_id>.columns.toml`, empacotado com o fetcher e lido por `ons_fetcher.lake.contrato()`): nomes descritivos em português, nome na fonte, tipo, formato, sentinelas, descrição e unidade de cada coluna dos 23 datasets. A tabela Variáveis e os esquemas de referência das páginas em `docs/datasets/` passam a derivar dele.
+
+### Alterado
+
+- **BREAKING (para quem lê o lake): o Parquet passa a ser tipado e os nomes das colunas mudam** (`contract_version` 2, `quantilica.schema_version` 2). Os nomes seguem o glossário do lake, todos em português: `din_instante` → `data_hora_referencia` (ou `data_medicao`, `data_referencia_semana_operativa`, `data_fim_mes` e `data_hora_inicio_periodo`, conforme o dataset), `id_subsistema` → `sigla_subsistema`, `nom_subsistema` → `nome_subsistema`, `id_estado` → `sigla_uf`, `ceg` → `codigo_ceg`, `val_cargaenergiamwmed` → `carga_energia_mwmed`, `val_cmo` → `valor_custo_marginal_operacao`, `ear_data` e `ena_data` → `data_medicao`, `val_vazaoafluente` → `vazao_afluente_m3s`. As medidas levam a unidade no nome (`_mwmed`, `_mwmes`, `_m3s`, `_hm3`, `_m`, `_mw`). Os preços do CMO e do CVU viram `decimal(18,2)`; as demais medidas, `double`; datas viram `date` (`ear_data`, `ena_data` e `dat_*`, que eram texto); `din_instante`, que era `timestamp[ns]`, `timestamp[us]` ou texto, passa a `timestamp[us]` (ou a `date`, nos datasets de data sem hora); os códigos (`cod_*`, `id_conjuntousina`, `cod_usinaplanejamento`), que eram `int32` ou `int64`, viram texto. Um lake gerado por versões anteriores precisa ser reconstruído (`convert --force` não basta: misturaria colunas antigas e novas). Cada página em `docs/datasets/` lista os nomes anteriores.
+- Uma coluna do arquivo do ONS que o contrato não declara faz a conversão do arquivo falhar, com o nome da coluna na mensagem; antes ela era gravada como veio.
+- O CSV é lido todo como texto (sem inferência de tipos) e o conversor deixa de normalizar nomes de coluna e de acrescentar a coluna de partição ao quadro: o contrato casa o cabeçalho sem diferenciar caixa nem acento, e `ano` e `mes` vêm só do caminho.
+- A mensagem de erro de conversão de um arquivo passa a ter o texto completo do erro do motor, em uma linha, para que a coluna que falhou apareça.
+- O extra `analysis` passa a depender de um `quantilica-analytics` (e de um `quantilica-core`) com contrato de colunas tipado (`DataContract.from_toml`, `SCHEMA_VERSION`); os pisos de versão são fixados na release.
+
+### Removido
+
+- `ons_fetcher.tipos` (`COLUNAS_NUMERICAS`) e `ons_fetcher.lake.converter_numericas`: o contrato declara o tipo e o separador decimal de cada coluna. O colapso de `0E-8` em zero e o texto vazio como nulo continuam, agora pelo motor.
+
 ## [0.5.1] - 2026-11-28
 
 ### Corrigido
