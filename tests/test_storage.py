@@ -62,7 +62,24 @@ def test_path_for_entry_with_year_quarter() -> None:
 
     path = repo.path_for_entry(entry, last_modified=last_modified)
 
-    assert path.name == "dataset_2024-T01@20240315.csv"
+    assert path.name == "dataset_2024-T1@20240315.csv"
+
+
+def test_path_for_entry_with_year_quarter_and_slug() -> None:
+    """Quarter partition omits leading zero and preserves slug suffix."""
+    repo = DataRepository(Path("/tmp/test"))
+    entry = {
+        "group": "test",
+        "base_id": "dataset",
+        "ext": "csv",
+        "year": 2024,
+        "quarter": 1,
+        "slug": "sul",
+    }
+
+    path = repo.path_for_entry(entry, last_modified=dt.date(2024, 3, 15))
+
+    assert path.name == "dataset_2024-T1_sul@20240315.csv"
 
 
 def test_path_for_entry_with_year_only() -> None:
