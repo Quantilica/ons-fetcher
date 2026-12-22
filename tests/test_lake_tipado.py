@@ -485,7 +485,7 @@ def test_column_missing_in_some_files_is_null(tmp_path: Path) -> None:
     assert result.errors == []
     [parquet] = _parquets(lake, "intercambio-internacional")
     [row] = pq.read_table(parquet).to_pylist()
-    assert row["intercambio_programado_mwmed"] is None
+    assert "intercambio_programado_mwmed" not in row
     assert row["nome_pais_destino"] == "ARGENTINA"
 
 
