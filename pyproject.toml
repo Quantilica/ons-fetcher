@@ -25,12 +25,18 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    # PENDENTE (release): cli.py e plugin.py usam quantilica.core.standalone e
+    # quantilica.core.lazy_convert, e os testes usam quantilica.core.testing (kit do
+    # fetcher), que ainda não estão numa versão publicada; subir este piso (e o do
+    # grupo dev) para a versão que os trouxer.
     "quantilica-core>=0.38.0",
 ]
 
 [project.optional-dependencies]
 analysis = [
     "polars>=1.0.0",
+    # PENDENTE (release): o lake.py usa quantilica.analytics.lake_comum
+    # (load_packaged_contract, one_line), ainda não publicado; subir este piso.
     "quantilica-analytics>=0.24.0",
 ]
 

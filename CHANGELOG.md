@@ -7,6 +7,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+
+- **A casca do fetcher passa a vir do `quantilica-core`.** `cli.py` usa `load_host_app`/`standalone_main`, o `convert` do plugin vem de `lazy_lake_convert`, `contrato()` e a mensagem de erro em uma linha usam `load_packaged_contract` e `one_line` do `quantilica-analytics`, e os quatro testes de molde (identidade, CLI autônoma, `convert` sem o extra e documentação) viram uma classe de `quantilica.core.testing`. Nenhum comportamento muda; a CLI autônoma deixa de alterar `sys.argv`. Exige as versões do core e do analytics que trouxerem esses módulos.
+
 ### Corrigido
 
 - `catalog_snapshot`: o instantâneo de períodos do CKAN (usado pelo `discover`) passa de 2026-11-03 para 2026-12-23. Com o anterior, 18 conjuntos (os diários `balanco_dessem_*` e `programacao_*`, os mensais de restrição e disponibilidade, `usi_servicoancilar_sandbox`) saíam como "períodos novos" a cada rodada. Um teste confere, com o nome do último arquivo de cada conjunto periódico em 2026-12-23, que nenhum sai como novo.

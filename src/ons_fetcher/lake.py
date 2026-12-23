@@ -16,14 +16,13 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Sequence
-from functools import cache
-from importlib import resources
 from pathlib import Path
 from typing import cast
 
 try:
     import polars as pl
     from quantilica.analytics.lake import ConvertResult, LakeWriter
+    from quantilica.analytics.lake_comum import load_packaged_contract, one_line
     from quantilica.analytics.schema import DataContract
     from quantilica.core.lake import (
         SCHEMA_VERSION,
@@ -45,8 +44,6 @@ SOURCE_ID = "ons"
 DATASETS = list(R1_DATASETS_META.keys())
 
 CONTRACTS_PACKAGE = "ons_fetcher"
-CONTRACTS_DIR = "contratos"
-CONTRACT_SUFFIX = ".columns.toml"
 
 logger = logging.getLogger(__name__)
 
@@ -54,38 +51,16 @@ logger = logging.getLogger(__name__)
 _MAX_EXEMPLOS = 5
 
 
-@cache
 def contrato(dataset_id: str) -> DataContract:
     """Return the packaged column contract of ``dataset_id`` (cached).
 
-    The contract is ``contratos/<dataset_id>.columns.toml`` inside the package,
-    read through :mod:`importlib.resources` so it also works from a wheel.
+    The contract is ``contratos/<dataset_id>.columns.toml`` inside the package.
 
     Raises:
         FileNotFoundError: The dataset has no packaged contract.
         ContratoInvalido: The contract breaks the rules of a typed contract.
     """
-    resource = (
-        resources.files(CONTRACTS_PACKAGE)
-        / CONTRACTS_DIR
-        / f"{dataset_id}{CONTRACT_SUFFIX}"
-    )
-    if not resource.is_file():
-        raise FileNotFoundError(
-            f"sem contrato de colunas empacotado para {dataset_id!r}"
-        )
-    return DataContract.from_toml(resource.read_text(encoding="utf-8"))
-
-
-def _one_line(exc: BaseException, limit: int = 1500) -> str:
-    """The error message on one line, so a cast failure keeps its column and examples.
-
-    The writer's message for a failed cast lists the columns on the lines after the
-    first; keeping only the first would hide which column broke.
-    """
-    parts = [line.strip() for line in str(exc).splitlines() if line.strip()]
-    text = " ".join(parts) if parts else repr(exc)
-    return text if len(text) <= limit else text[: limit - 1] + "…"
+    return load_packaged_contract(CONTRACTS_PACKAGE, dataset_id)
 
 
 _CSV_ENCODINGS = ("utf-8", "iso-8859-1")
@@ -288,7 +263,7 @@ class OnsLakeConverter:
             except Exception as exc:
                 res.errors.append(
                     f"Erro ao converter {raw_file.name} em {dataset_id}: "
-                    f"{_one_line(exc)}"
+                    f"{one_line(exc)}"
                 )
 
         if sem_dataset:
