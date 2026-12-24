@@ -6,9 +6,15 @@ import copy
 import json
 from pathlib import Path
 
+from ons_fetcher.catalog import CATALOG
 from ons_fetcher.discover import discover, parse_period
 
 FIXTURE = Path(__file__).parent / "fixtures" / "package_search_amostra.json"
+ULTIMOS = (
+    Path(__file__).parent
+    / "fixtures"
+    / ("ons_ultimo_arquivo_por_conjunto_2026-12-23.json")
+)
 
 
 def _packages() -> list[dict]:
@@ -30,6 +36,32 @@ def test_sem_novidades_na_amostra() -> None:
     assert report.new_periods == {}
     assert report.known == 5  # ambiente-colaborativo é excluído, não conta
     assert "carga-energia" not in report.removed_packages
+
+
+def test_snapshot_cobre_o_ultimo_periodo_publicado_em_2026_12_23() -> None:
+    """O instantâneo vai até o último arquivo que o CKAN listava em 2026-12-23.
+
+    A fixture guarda, por conjunto periódico, o nome do arquivo do período mais
+    novo então publicado; com um instantâneo anterior a ele, cada conjunto sai
+    em ``new_periods``.
+    """
+    base = "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset"
+    ultimos = json.loads(ULTIMOS.read_text(encoding="utf-8"))
+    por_slug = {ds.ckan_slug: ds for ds in CATALOG.values()}
+    packages = [
+        {
+            "name": slug,
+            "resources": [
+                {"url": f"{base}/{por_slug[slug].s3_dir}/{nome}"} for nome in nomes
+            ],
+        }
+        for slug, nomes in ultimos.items()
+    ]
+
+    report = discover(packages)
+
+    assert report.new_periods == {}
+    assert report.moved_dirs == []
 
 
 def test_detecta_pacote_novo_periodo_novo_e_diretorio_movido() -> None:

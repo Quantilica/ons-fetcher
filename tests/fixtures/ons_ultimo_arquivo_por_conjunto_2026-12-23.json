@@ -1,0 +1,167 @@
+{
+ "balanco-energia-subsistema": [
+  "BALANCO_ENERGIA_SUBSISTEMA_2026.parquet"
+ ],
+ "balanco_dessem_detalhe": [
+  "BALANCO_DESSEM_DETALHE_2026_12_24.parquet"
+ ],
+ "balanco_dessem_geral": [
+  "BALANCO_DESSEM_GERAL_2026_12_24.parquet"
+ ],
+ "carga-energia": [
+  "CARGA_ENERGIA_2026.parquet"
+ ],
+ "cargaglobal-roraima": [
+  "CargaGlobalRoraima-2026.parquet"
+ ],
+ "cmo-semanal": [
+  "CMO_SEMANAL_2026.parquet"
+ ],
+ "cmo-semi-horario": [
+  "CMO_SEMIHORARIO_2026.parquet"
+ ],
+ "coff_eolica_usi_intrasemihora": [
+  "COFF_USI_EOLICAS_INTRASEMIHORA_2026_12.parquet"
+ ],
+ "coff_fotovoltaica_intrasemihora": [
+  "COFF_USI_FOTOVOLTAICA_INTRASEMIHORA_2026_12.parquet"
+ ],
+ "curva-carga": [
+  "CURVA_CARGA_2026.parquet"
+ ],
+ "cvu-usitermica": [
+  "CVU_USINA_TERMICA_2026.parquet"
+ ],
+ "dados-hidrologicos-res": [
+  "DADOS_HIDROLOGICOS_RES_2026.parquet"
+ ],
+ "dados_hidrologicos_ho": [
+  "DADOS_HIDROLOGICOS_HO_2026_12.parquet"
+ ],
+ "demanda_maxima_di": [
+  "DEMANDA_MAXIMA_DI_2026.parquet"
+ ],
+ "deprec_fluv": [
+  "DEPREC_FLUVIOMETRICAS_2026.parquet"
+ ],
+ "deprec_hidro": [
+  "DEPREC_HIDROLOGICOSRES_2026.parquet"
+ ],
+ "descontinuado-dados-do-historico-de-despacho-de-energia-de-01-2021-a-09-2024": [
+  "info2024.parquet"
+ ],
+ "disponibilidade_usina": [
+  "DISPONIBILIDADE_USINA_2026_12.parquet"
+ ],
+ "ear-diario-por-bacia": [
+  "EAR_DIARIO_BACIAS_2026.parquet"
+ ],
+ "ear-diario-por-ree-reservatorio-equivalente-de-energia": [
+  "EAR_DIARIO_REE_2026.parquet"
+ ],
+ "ear-diario-por-reservatorio": [
+  "EAR_DIARIO_RESERVATORIOS_2026.parquet"
+ ],
+ "ear-diario-por-subsistema": [
+  "EAR_DIARIO_SUBSISTEMA_2026.parquet"
+ ],
+ "ena-diario-por-bacia": [
+  "ENA_DIARIO_BACIAS_2026.parquet"
+ ],
+ "ena-diario-por-ree-reservatorio-equivalente-de-energia": [
+  "ENA_DIARIO_REE_2026.parquet"
+ ],
+ "ena-diario-por-reservatorio": [
+  "ENA_DIARIO_RESERVATORIOS_2026.parquet"
+ ],
+ "ena-diario-por-subsistema": [
+  "ENA_DIARIO_SUBSISTEMA_2026.parquet"
+ ],
+ "energia-vertida-turbinavel": [
+  "ENERGIA_VERTIDA_TURBINAVEL_2026_12.parquet"
+ ],
+ "fator-capacidade-2": [
+  "FATOR_CAPACIDADE-2_2026_12.parquet"
+ ],
+ "geracao-exportacao-internacional": [
+  "GERACAO_EXPORTACAO_INTERNACIONAL_2026.parquet"
+ ],
+ "geracao-termica-despacho-2": [
+  "GERACAO_TERMICA_DESPACHO-2_2026_12.parquet"
+ ],
+ "geracao-usina-2": [
+  "GERACAO_USINA-2_2026_12.parquet"
+ ],
+ "grandezas_fluviometricas": [
+  "GRANDEZAS_FLUVIOMETRICAS_2026.parquet"
+ ],
+ "importacaoenergia-comercial-2": [
+  "IMPORTACAOENERGIA_COMERCIAL-2_2026.parquet"
+ ],
+ "ind-disponibilidade-geracao-sin": [
+  "IND_DISPONIBILIDADE_GERACAO_2026.parquet"
+ ],
+ "ind_disponibilidade_fgeracao_uge_mensal": [
+  "IND_DISPONIBILIDADE_FCGERACAO_UGE_MENSAL_2026.parquet"
+ ],
+ "ind_disponibilidade_ft_conversor": [
+  "IND_DISPONIBILIDADE_FT_CONVERSOR_2026.parquet"
+ ],
+ "ind_disponibilidade_ft_reativo": [
+  "IND_DISPONIBILIDADE_FT_REATIVO_2026.parquet"
+ ],
+ "ind_disponibilidade_ft_trlt": [
+  "IND_DISPONIBILIDADE_FT_TRLT_2026.parquet"
+ ],
+ "intercambio-internacional": [
+  "INTERCAMBIO_INTERNACIONAL_2026.parquet"
+ ],
+ "intercambio-nacional": [
+  "INTERCAMBIO_NACIONAL_2026.parquet"
+ ],
+ "intercambio_modalidade": [
+  "INTERCAMBIO_ENERGIA_MODALIDADE_2026.parquet"
+ ],
+ "oferta_respostademanda": [
+  "OFERTA_RESPOSTADEMANDA_2026.parquet"
+ ],
+ "ofertapreco-importacao": [
+  "OFERTA_PRECO_IMPORTACAO_2026.parquet"
+ ],
+ "precipitacao-estacao": [
+  "Precipitacao_Diaria_Observada-2021.csv"
+ ],
+ "programacao_diaria": [
+  "PROGRAMACAO_DIARIA_2026_12_24.parquet"
+ ],
+ "programacao_fluxo_controlado": [
+  "PROGRAMACAO_FLUXO_CONTROLADO_2026_12_24.parquet"
+ ],
+ "programacao_x_previsao": [
+  "PROGRAMACAO_X_PREVISAO_2026_12_24.parquet"
+ ],
+ "res_volumeespera": [
+  "RES_VOLUMEESPERA_2027.parquet"
+ ],
+ "restricao_coff_eolica_detail": [
+  "RESTRICAO_COFF_EOLICA_DETAIL_2026_12.parquet"
+ ],
+ "restricao_coff_eolica_usi": [
+  "RESTRICAO_COFF_EOLICA_2026_12.parquet"
+ ],
+ "restricao_coff_fotovoltaica": [
+  "RESTRICAO_COFF_FOTOVOLTAICA_2026_12.parquet"
+ ],
+ "restricao_coff_fotovoltaica_detail": [
+  "RESTRICAO_COFF_FOTOVOLTAICA_DETAIL_2026_12.parquet"
+ ],
+ "taxa_teif_teip_parametro": [
+  "TAXA_TEIF_TEIP_PARAM_2026.parquet"
+ ],
+ "uge_opera_csi": [
+  "UGE_OPERA_CSI_2026.parquet"
+ ],
+ "usi_servicoancilar_sandbox": [
+  "USI_SERVICOANCILAR_SANDBOX_2026_11.parquet"
+ ]
+}
