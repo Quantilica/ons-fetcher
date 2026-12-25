@@ -101,11 +101,17 @@ def discover(
 
     Returns:
         DiscoverReport: Pacotes novos/removidos, diretórios movidos e períodos novos.
+
+    Raises:
+        RuntimeError: Se o CKAN não devolver pacotes (resposta vazia não é "tudo
+            removido").
     """
     if packages is None:
         packages = (client or OnsClient()).search_packages(rows=1000)
 
     by_slug = {str(p["name"]): p for p in packages}
+    if not by_slug:
+        raise RuntimeError("CKAN do ONS não devolveu pacotes (portal fora do ar?).")
     report = DiscoverReport()
     ckan_to_slug = {ds.ckan_slug: ds for ds in CATALOG.values()}
 

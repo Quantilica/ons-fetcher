@@ -7,6 +7,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Corrigido
+
+- `discover`: resposta vazia do CKAN deixa de ser lida como "todos os conjuntos do catálogo foram removidos" e vira erro (`RuntimeError`), e qualquer falha de leitura do CKAN sai com código 2 e a causa na saída, em vez de um traceback com código 1. Para o job semanal de descoberta, 2 é "não consegui ler", nunca "sem novidades".
+
 ### Alterado
 
 - **A casca do fetcher passa a vir do `quantilica-core`.** `cli.py` usa `load_host_app`/`standalone_main`, o `convert` do plugin vem de `lazy_lake_convert`, `contrato()` e a mensagem de erro em uma linha usam `load_packaged_contract` e `one_line` do `quantilica-analytics`, e os quatro testes de molde (identidade, CLI autônoma, `convert` sem o extra e documentação) viram uma classe de `quantilica.core.testing`. Nenhum comportamento muda; a CLI autônoma deixa de alterar `sys.argv`. Os pisos sobem para `quantilica-core>=0.40.0` (dependência base e grupo `dev`) e `quantilica-analytics>=0.25.0` (extra `analysis`), as primeiras versões publicadas com o kit.

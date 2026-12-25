@@ -125,3 +125,25 @@ def test_discover_pelo_cliente_chama_o_ckan_no_endereco_certo() -> None:
     report = discover(client=OnsClient(client=http))
     assert vistos == ["https://dados.ons.org.br/api/3/action/package_search"]
     assert report.known == 5
+
+
+def test_resposta_vazia_vira_erro() -> None:
+    import pytest
+
+    with pytest.raises(RuntimeError, match="não devolveu pacotes"):
+        discover([])
+
+
+def test_comando_discover_fonte_fora_do_ar_sai_2_com_a_causa(monkeypatch) -> None:
+    from typer.testing import CliRunner
+
+    from ons_fetcher import discover as d
+    from ons_fetcher import plugin
+
+    def falha(*args, **kwargs):
+        raise TimeoutError("package_search demorou demais")
+
+    monkeypatch.setattr(d, "discover", falha)
+    r = CliRunner().invoke(plugin.app, ["discover", "--json"])
+    assert r.exit_code == 2
+    assert "package_search demorou demais" in r.output
