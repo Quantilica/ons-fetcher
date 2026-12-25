@@ -114,6 +114,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - O patamar é de meia hora e o patamar 1 começa à meia-noite: é dedução (o dicionário diz só "Número do Patamar"); ver a página do `balanco-dessem-detalhe`.
 - A unidade é MW, como diz o dicionário; que seja a potência média da meia hora é dedução.
 - `consumo_elevatoria_mw` tem duas casas decimais nos arquivos deste conjunto e três no detalhe; o lake grava `double` nos dois.
+- `sigla_subsistema` vem sem espaço à direita (`'N'`, `'NE'`, `'S'`, `'SE'`); na `programacao-diaria` e na `programacao-fluxo-controlado` a sigla vem com espaços à direita (`'N '`, `'S  '`), e para cruzar com elas é preciso aplicar `trim` do outro lado.
 
 ## Exemplos
 

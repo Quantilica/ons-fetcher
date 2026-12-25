@@ -122,7 +122,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - O patamar é de meia hora e o patamar 1 começa à meia-noite: é dedução (o dicionário diz só "Número do Patamar"), apoiada na geração fotovoltaica, que é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e na demanda, mínima no patamar 9 e máxima no 40.
 - A unidade é MW, como diz o dicionário; que seja a potência média da meia hora (o que o `programacao-diaria` chama de MWmed) é dedução, não consta na fonte.
 - `geracao_pct_mw` vem de usinas "PCT", sigla que o dicionário não expande; nos conjuntos do PMO ela é a pequena central térmica, mas aqui é leitura por semelhança.
-- `sigla_subsistema` não leva espaço à direita neste conjunto nem no `balanco-dessem-geral` (nos outros três diários leva).
+- `sigla_subsistema` não leva espaço à direita neste conjunto nem no `balanco-dessem-geral` (`'N'`, `'NE'`, `'S'`, `'SE'`); na `programacao-diaria` e na `programacao-fluxo-controlado` a sigla vem com espaços à direita (`'N '`, `'S '`), e para cruzar com elas é preciso aplicar `trim` do outro lado.
 
 ## Exemplos
 

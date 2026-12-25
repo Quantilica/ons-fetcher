@@ -56,8 +56,7 @@ nome = "sigla_subsistema"
 nome_na_fonte = ["id_subsistema"]
 tipo = "string"
 obrigatoria = true
-chave_cruzamento = true
-descricao = "Sigla do subsistema da usina: `N`, `NE`, `S` e `SE` (Sudeste/Centro-Oeste). A sigla de uma letra vem com um espaço à direita (`N `, `S `), como o ONS publica."
+descricao = "Sigla do subsistema da usina: `N`, `NE`, `S` e `SE` (Sudeste/Centro-Oeste). A sigla de uma letra vem com um espaço à direita (`'N '`, `'S '`; `'NE'` e `'SE'` vêm sem espaço), como o ONS publica; o valor não é aparado. Por isso a coluna não é chave de cruzamento: nos balanços do DESSEM a mesma sigla vem sem o espaço (`'N'`, `'S'`), e a junção por igualdade só casa depois de `trim` dos dois lados."
 
 [[coluna]]
 nome = "nome_subsistema"

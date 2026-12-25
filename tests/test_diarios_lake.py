@@ -472,3 +472,18 @@ def test_dia_errado_com_o_mesmo_arquivo_ja_convertido_nao_afeta_o_vigente(
     result, lake = _converte(tmp_path, FLUXO)
     assert (result.converted, result.skipped, len(result.errors)) == (0, 1, 1)
     assert [p.name for p in _parquets(lake, FLUXO)] == [f"{FLUXO}_2026-04-02.parquet"]
+
+
+def test_sigla_com_espaco_a_direita_nao_e_chave_de_cruzamento() -> None:
+    """A sigla da programação diária é espelhada com o espaço da fonte (``'N '``) e
+    não casa com a dos balanços (``'N'``): o contrato não a declara chave de
+    cruzamento, e o texto da coluna diz como cruzar."""
+    diaria = {f.name: f for f in contrato(PROGRAMACAO).fields}["sigla_subsistema"]
+    assert not diaria.chave_cruzamento
+    assert "trim" in (diaria.description or "")
+    fluxo = {f.name: f for f in contrato(FLUXO).fields}["sigla_submercado"]
+    assert not fluxo.chave_cruzamento
+    # nos balanços a sigla vem sem espaço e segue como chave
+    for balanco in (DETALHE, GERAL):
+        campo = {f.name: f for f in contrato(balanco).fields}["sigla_subsistema"]
+        assert campo.chave_cruzamento
