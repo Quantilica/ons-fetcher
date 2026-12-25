@@ -15,6 +15,7 @@ and so is a value that does not parse, beyond the contract's tolerance.
 
 from __future__ import annotations
 
+import datetime as dt
 import logging
 import re
 from collections.abc import Callable, Sequence
@@ -25,7 +26,7 @@ try:
     import polars as pl
     from quantilica.analytics.lake import ConvertResult, LakeWriter
     from quantilica.analytics.lake_comum import load_packaged_contract, one_line
-    from quantilica.analytics.schema import DataContract
+    from quantilica.analytics.schema import DataContract, fold_name
     from quantilica.core.lake import (
         SCHEMA_VERSION,
         DatasetDescriptor,
@@ -125,6 +126,103 @@ _PREPARO: dict[
 ] = {
     "newave-resultados-pmo": _marcar_sem_limite,
 }
+
+
+# Coluna do dia da programação nos cinco conjuntos diários (nome no contrato).
+_COLUNA_DIA = "data_programacao"
+
+# Quantos dias a mensagem de dia divergente cita.
+_MAX_DIAS_CITADOS = 5
+
+
+def _dia_do_nome(file_path: Path) -> dt.date | None:
+    """Dia do nome do bruto diário (``<id>_AAAA-MM-DD@AAAAMMDD.parquet``)."""
+    achado = re.search(r"(\d{4})-(\d{2})-(\d{2})(?:@|$)", file_path.stem)
+    if achado is None:
+        return None
+    try:
+        return dt.date(*(int(g) for g in achado.groups()))
+    except ValueError:
+        return None
+
+
+def _dias_da_coluna(serie: pl.Series) -> tuple[set[dt.date], int]:
+    """Dias distintos de uma coluna de dia da fonte e quantos valores não leu.
+
+    A fonte traz o dia como data, data e hora, ``AAAA-MM-DD``, ``DD/MM/AAAA`` ou
+    ``AAAAMMDD`` (texto ou inteiro); nulos ficam de fora. O segundo valor é a
+    contagem de valores não nulos que nenhuma dessas formas explica.
+    """
+    serie = serie.drop_nulls()
+    if serie.dtype == pl.Date:
+        dias = serie
+    elif isinstance(serie.dtype, pl.Datetime):
+        dias = serie.dt.date()
+    else:
+        texto = serie.cast(pl.String).str.strip_chars()
+        dias = pl.select(
+            pl.coalesce(
+                texto.str.extract(r"^(\d{4}-\d{2}-\d{2})").str.to_date(
+                    "%Y-%m-%d", strict=False
+                ),
+                texto.str.extract(r"^(\d{2}/\d{2}/\d{4})$").str.to_date(
+                    "%d/%m/%Y", strict=False
+                ),
+                texto.str.extract(r"^(\d{8})$").str.to_date("%Y%m%d", strict=False),
+            ).alias("dia")
+        )["dia"]
+    ilegiveis = int(dias.null_count())
+    return set(dias.drop_nulls().unique().to_list()), ilegiveis
+
+
+def _conferir_dia_do_arquivo(
+    df: pl.DataFrame | pl.LazyFrame,
+    raw_file: Path,
+    contract: DataContract,
+) -> None:
+    """Falha se o dia das linhas não for o dia do nome do arquivo (conjuntos diários).
+
+    Um arquivo ``..._2026_04_03`` com linhas de 2026-04-05 iria para a partição do
+    dia 3 com a chave de outro dia, e o arquivo do dia 5 repetiria essa chave. A
+    conferência vem antes de qualquer gravação: o arquivo não vira Parquet.
+
+    Raises:
+        ValueError: O nome do arquivo não traz um dia, a coluna do dia falta ou tem
+            valor ilegível, ou os dias das linhas diferem do dia do nome.
+    """
+    dia_nome = _dia_do_nome(raw_file)
+    if dia_nome is None:
+        raise ValueError(
+            f"o nome do arquivo {raw_file.name} não traz o dia (AAAA-MM-DD)"
+        )
+    campo = next((f for f in contract.fields if f.name == _COLUNA_DIA), None)
+    if campo is None:
+        return
+    alvo = {fold_name(n) for n in campo.source_names}
+    colunas = df.collect_schema().names()
+    coluna = next((c for c in colunas if fold_name(c) in alvo), None)
+    if coluna is None:
+        return  # o contrato já recusa o arquivo sem a coluna obrigatória
+    serie = (
+        df.select(coluna).collect()[coluna]
+        if isinstance(df, pl.LazyFrame)
+        else df[coluna]
+    )
+    dias, ilegiveis = _dias_da_coluna(serie)
+    if ilegiveis:
+        raise ValueError(
+            f"{ilegiveis} valor(es) da coluna do dia ({coluna}) em formato "
+            f"desconhecido; o arquivo é do dia {dia_nome.isoformat()}"
+        )
+    if dias and dias != {dia_nome}:
+        achados = sorted(dias)
+        citados = ", ".join(d.isoformat() for d in achados[:_MAX_DIAS_CITADOS])
+        if len(achados) > _MAX_DIAS_CITADOS:
+            citados += f", ... (+{len(achados) - _MAX_DIAS_CITADOS})"
+        raise ValueError(
+            f"o dia do nome do arquivo ({dia_nome.isoformat()}) difere dos dias "
+            f"das linhas ({coluna}: {citados}); nada foi gravado"
+        )
 
 
 def _match_dataset_and_partition(
@@ -299,6 +397,9 @@ class OnsLakeConverter:
                     df = _ler_parquet(raw_file)
                 else:
                     df = _ler_csv(raw_file)
+
+                if R1_DATASETS_META[dataset_id]["granularity"] == "daily":
+                    _conferir_dia_do_arquivo(df, raw_file, contract)
 
                 preparo = _PREPARO.get(dataset_id)
                 if preparo is not None:

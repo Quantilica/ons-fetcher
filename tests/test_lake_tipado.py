@@ -90,7 +90,8 @@ def _nome_bruto(dataset_id: str) -> str:
         return f"{dataset_id}@20261101"
     meta = R1_DATASETS_META[dataset_id]
     if meta["granularity"] == "daily":
-        return f"{dataset_id}_2024-05-17@20240516"
+        # o dia do nome é o da amostra de data: o conversor confere os dois
+        return f"{dataset_id}_2024-03-05@20240304"
     if meta["granularity"] in ("monthly", "mixed"):
         return f"{dataset_id}_2024-05@20261101"
     return f"{dataset_id}_2024@20261101"
@@ -100,7 +101,9 @@ def _particao(dataset_id: str) -> Path:
     if dataset_id in ESTATICOS:
         return Path()
     meta = R1_DATASETS_META[dataset_id]
-    if meta["granularity"] in ("monthly", "mixed", "daily"):
+    if meta["granularity"] == "daily":
+        return Path("ano=2024") / "mes=3"
+    if meta["granularity"] in ("monthly", "mixed"):
         return Path("ano=2024") / "mes=5"
     return Path("ano=2024")
 

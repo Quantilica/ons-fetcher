@@ -381,3 +381,94 @@ def test_previsao_com_dia_e_patamar_inteiros_converte_igual(tmp_path: Path) -> N
     primeira, _ = _linhas(lake, PREVISAO)
     assert primeira["data_programacao"] == dt.date(2025, 5, 31)
     assert primeira["previsao_mw"] == 54.0
+
+
+def _quadro_do_dia(dataset_id: str, dia: str) -> pl.DataFrame:
+    """Quadro sintético de um dos cinco conjuntos, com o dia dado (``AAAA-MM-DD``)."""
+    if dataset_id == DETALHE:
+        return _detalhe(dia)
+    if dataset_id == GERAL:
+        return _geral(dia)
+    if dataset_id == PROGRAMACAO:
+        return _programacao(dt.datetime.fromisoformat(dia))
+    if dataset_id == FLUXO:
+        return _fluxo(dia)
+    return _previsao(dia.replace("-", ""))
+
+
+@pytest.mark.parametrize("dataset_id", [DETALHE, GERAL, PROGRAMACAO, FLUXO, PREVISAO])
+def test_dia_das_linhas_diferente_do_nome_falha_sem_gravar(
+    tmp_path: Path, dataset_id: str
+) -> None:
+    """Arquivo ``..._2026-04-03`` com linhas de 2026-04-05 não vai para a partição 3."""
+    _grava(
+        tmp_path,
+        dataset_id,
+        _quadro_do_dia(dataset_id, "2026-04-05"),
+        "2026-04-03",
+        "20260404",
+    )
+    result, lake = _converte(tmp_path, dataset_id)
+    assert (result.converted, result.skipped) == (0, 0)
+    [erro] = result.errors
+    assert f"{dataset_id}_2026-04-03@20260404.parquet" in erro
+    assert "2026-04-03" in erro and "2026-04-05" in erro
+    assert "nada foi gravado" in erro
+    assert _parquets(lake, dataset_id) == []
+
+
+def test_dia_errado_nao_duplica_a_chave_do_dia_certo(tmp_path: Path) -> None:
+    """O arquivo do dia 3 com o dia 5 falha; o do dia 5 converte; a chave é única."""
+    _grava(tmp_path, FLUXO, _fluxo("2026-04-05"), "2026-04-03", "20260404")
+    _grava(tmp_path, FLUXO, _fluxo("2026-04-05"), "2026-04-05", "20260405")
+    result, lake = _converte(tmp_path, FLUXO)
+    assert (result.converted, len(result.errors)) == (1, 1)
+    [parquet] = _parquets(lake, FLUXO)
+    assert parquet.name == f"{FLUXO}_2026-04-05.parquet"
+    assert parquet.parent.name == "mes=4"
+
+
+def test_arquivo_com_dois_dias_falha_mesmo_trazendo_o_dia_do_nome(
+    tmp_path: Path,
+) -> None:
+    df = pl.concat([_fluxo("2026-04-03"), _fluxo("2026-04-04")])
+    _grava(tmp_path, FLUXO, df, "2026-04-03", "20260404")
+    result, lake = _converte(tmp_path, FLUXO)
+    assert result.converted == 0
+    [erro] = result.errors
+    assert "2026-04-03, 2026-04-04" in erro
+    assert _parquets(lake, FLUXO) == []
+
+
+def test_dia_errado_em_csv_tambem_falha(tmp_path: Path) -> None:
+    pasta = tmp_path / "raw" / FLUXO
+    pasta.mkdir(parents=True)
+    _fluxo("2026-04-05").write_csv(
+        pasta / f"{FLUXO}_2026-04-03@20260404.csv", separator=";"
+    )
+    result, lake = _converte(tmp_path, FLUXO)
+    assert result.converted == 0 and len(result.errors) == 1
+    assert _parquets(lake, FLUXO) == []
+
+
+def test_dia_ilegivel_na_coluna_do_dia_falha(tmp_path: Path) -> None:
+    df = _fluxo("2026-04-03").with_columns(
+        pl.Series("din_programacaodia", ["2026-04-03", "ontem"])
+    )
+    _grava(tmp_path, FLUXO, df, "2026-04-03", "20260404")
+    result, lake = _converte(tmp_path, FLUXO)
+    assert result.converted == 0 and len(result.errors) == 1
+    assert "formato desconhecido" in result.errors[0]
+    assert _parquets(lake, FLUXO) == []
+
+
+def test_dia_errado_com_o_mesmo_arquivo_ja_convertido_nao_afeta_o_vigente(
+    tmp_path: Path,
+) -> None:
+    """Falha de um arquivo não apaga o Parquet de outro dia já no lake."""
+    _grava(tmp_path, FLUXO, _fluxo("2026-04-02"), "2026-04-02", "20260403")
+    _converte(tmp_path, FLUXO)
+    _grava(tmp_path, FLUXO, _fluxo("2026-04-05"), "2026-04-03", "20260404")
+    result, lake = _converte(tmp_path, FLUXO)
+    assert (result.converted, result.skipped, len(result.errors)) == (0, 1, 1)
+    assert [p.name for p in _parquets(lake, FLUXO)] == [f"{FLUXO}_2026-04-02.parquet"]
