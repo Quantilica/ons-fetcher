@@ -36,7 +36,7 @@ nome = "nome_usina_pdp"
 nome_na_fonte = ["nom_usinapdp"]
 tipo = "string"
 obrigatoria = true
-descricao = "Nome da usina no PDP, como o ONS publica (`CJ MONTE DO RONCA`), completado com espaços à direita até 30 posições. O nome de um mesmo código muda entre arquivos em 32 códigos dos arquivos conferidos."
+descricao = "Nome da usina no PDP, como o ONS publica (`CJ MONTE DO RONCA`), completado com espaços à direita até 30 posições. O nome de um mesmo código muda entre arquivos em 38 dos 714 códigos."
 
 [[coluna]]
 nome = "previsao_mw"
@@ -52,4 +52,4 @@ nome_na_fonte = ["val_programado"]
 tipo = "float64"
 separador_decimal = "."
 unidade = "MW"
-descricao = "Valor programado de geração da usina eólica ou solar no patamar, em MW (no dicionário do ONS, \"Valor Programado em MW\"). Nunca passa da previsão nos arquivos conferidos, e é menor em 9% das linhas."
+descricao = "Valor programado de geração da usina eólica ou solar no patamar, em MW (no dicionário do ONS, \"Valor Programado em MW\"). É menor que a previsão em 8,5% das linhas e maior em 7.272 delas (0,03%)."

@@ -29,7 +29,7 @@ nome_na_fonte = ["nom_elementofluxocontrolado"]
 tipo = "string"
 obrigatoria = true
 chave_cruzamento = true
-descricao = "Nome do elemento de fluxo controlado, como o ONS publica (`Polo 1 FOZ-IBI - T1`, `BtB 1 CPV - T2`): uma interligação (elo de corrente contínua, back-to-back, defasador, interconexão internacional) e o seu terminal (`- T1` ou `- T2`). São 40 elementos nos arquivos conferidos."
+descricao = "Nome do elemento de fluxo controlado, como o ONS publica (`Polo 1 FOZ-IBI - T1`, `BtB 1 CPV - T2`): uma interligação (elo de corrente contínua, back-to-back, defasador, interconexão internacional) e o seu terminal (`- T1` ou `- T2`). São 40 elementos desde 2024-11-08 e 38 antes."
 
 [[coluna]]
 nome = "descricao_elemento_fluxo_controlado"
@@ -55,4 +55,4 @@ nome_na_fonte = ["val_carga"]
 tipo = "float64"
 separador_decimal = "."
 unidade = "MW"
-descricao = "Valor da carga do terminal no patamar, em MW (no dicionário do ONS, \"Valor da Carga\"). Tem sinal: em 31% das linhas conferidas é negativo e, nos elos de dois terminais, `- T1` e `- T2` têm o mesmo módulo e sinais opostos. O que cada sinal quer dizer (entrada ou saída de energia no submercado do terminal) não consta no dicionário e fica sem dedução aqui."
+descricao = "Valor da carga do terminal no patamar, em MW (no dicionário do ONS, \"Valor da Carga\"). Tem sinal: em 35% das linhas é negativo e, nos elos de dois terminais, `- T1` e `- T2` têm o mesmo módulo e sinais opostos. O que cada sinal quer dizer (entrada ou saída de energia no submercado do terminal) não consta no dicionário e fica sem dedução aqui."

@@ -45,7 +45,7 @@ nome_na_fonte = ["val_geracao_renovavel"]
 tipo = "float64"
 separador_decimal = "."
 unidade = "MW"
-descricao = "Geração de fonte renovável do subsistema no patamar, em MW. Não inclui a hidráulica (que tem coluna própria). Nas linhas conferidas é a soma de PCH, PCT, eólica, fotovoltaica e MMGD de `balanco-dessem-detalhe`, igual até 0,01 MW em 95% das linhas da amostra conferida e com diferença maior que 1 MW em 1,3% delas (dedução do conteúdo da coluna: o dicionário do ONS diz só \"Valor da Geração de usina Renovável\")."
+descricao = "Geração de fonte renovável do subsistema no patamar, em MW. Não inclui a hidráulica (que tem coluna própria). Nas linhas conferidas é a soma de PCH, PCT, eólica, fotovoltaica e MMGD de `balanco-dessem-detalhe`, com diferença de até 0,01 MW em 95,9% das 107.789 linhas que os dois conjuntos têm em comum e de mais de 1 MW em 1,7% delas, até 24.655 MW (dedução do conteúdo da coluna: o dicionário do ONS diz só \"Valor da Geração de usina Renovável\")."
 
 [[coluna]]
 nome = "geracao_hidraulica_mw"

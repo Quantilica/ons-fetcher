@@ -21,7 +21,7 @@ nome_na_fonte = ["num_patamar"]
 tipo = "int32"
 obrigatoria = true
 chave_cruzamento = true
-descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 patamares de meia hora. Dedução, que o dicionário do ONS não confirma (diz só \"Número do Patamar\"): o patamar 1 é o intervalo de 00:00 a 00:30, porque a geração fotovoltaica é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e a demanda tem o mínimo no 9 e o máximo no 40. Um dia que a fonte publica incompleto tem menos patamares: o arquivo de 2026-03-03 vai só do 1 ao 21 (o de `balanco-dessem-geral` do mesmo dia tem os 48)."
+descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 patamares de meia hora. Dedução, que o dicionário do ONS não confirma (diz só \"Número do Patamar\"): o patamar 1 é o intervalo de 00:00 a 00:30, porque a geração fotovoltaica é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e a demanda tem o mínimo no 9 e o máximo no 40. O detalhe tem 34 dias (6% dos 574) com menos de 48 patamares, de 4 a 46: em 23 deles os patamares presentes vão de 1 até o último, e em 11 há buracos no meio. O `balanco-dessem-geral` tem os 48 em todos os dias."
 
 [[coluna]]
 nome = "sigla_subsistema"
@@ -37,7 +37,7 @@ nome_na_fonte = ["val_demanda"]
 tipo = "float64"
 separador_decimal = "."
 unidade = "MW"
-descricao = "Demanda do subsistema no patamar, em MW. É igual à de `balanco-dessem-geral` em todas as linhas conferidas."
+descricao = "Demanda do subsistema no patamar, em MW. É igual à de `balanco-dessem-geral` nas 107.789 linhas que os dois conjuntos têm em comum."
 
 [[coluna]]
 nome = "geracao_hidraulica_mw"
@@ -45,7 +45,7 @@ nome_na_fonte = ["val_ger_hidraulica", "val_geracao_hidraulica"]
 tipo = "float64"
 separador_decimal = "."
 unidade = "MW"
-descricao = "Geração das usinas hidráulicas do subsistema no patamar, em MW (no dicionário do ONS, \"Valor da Geração de usina Hidráulica\"). O cabeçalho dos arquivos é `val_ger_hidraulica`; o dicionário o chama `val_geracao_hidraulica`. É igual à de `balanco-dessem-geral` nas linhas conferidas."
+descricao = "Geração das usinas hidráulicas do subsistema no patamar, em MW (no dicionário do ONS, \"Valor da Geração de usina Hidráulica\"). O cabeçalho dos arquivos é `val_ger_hidraulica`; o dicionário o chama `val_geracao_hidraulica`. Difere da de `balanco-dessem-geral` em 139 das 107.789 linhas em comum (até 358 MW)."
 
 [[coluna]]
 nome = "geracao_pch_mw"
@@ -61,7 +61,7 @@ nome_na_fonte = ["val_ger_termica", "val_geracao_termica"]
 tipo = "float64"
 separador_decimal = "."
 unidade = "MW"
-descricao = "Geração das usinas térmicas do subsistema no patamar, em MW. É igual à de `balanco-dessem-geral` nas linhas conferidas."
+descricao = "Geração das usinas térmicas do subsistema no patamar, em MW. Difere da de `balanco-dessem-geral` em 31 das linhas em comum (até 27 MW)."
 
 [[coluna]]
 nome = "geracao_pct_mw"
@@ -101,4 +101,4 @@ nome_na_fonte = ["val_cons_elevatoria"]
 tipo = "float64"
 separador_decimal = "."
 unidade = "MW"
-descricao = "Consumo das usinas elevatórias (bombeamento) do subsistema no patamar, em MW. É igual ao de `balanco-dessem-geral` nas linhas conferidas."
+descricao = "Consumo das usinas elevatórias (bombeamento) do subsistema no patamar, em MW. Difere do de `balanco-dessem-geral` em 2 das linhas em comum (até 63 MW)."
