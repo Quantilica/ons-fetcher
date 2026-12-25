@@ -1,0 +1,167 @@
+# Contrato de colunas do dataset ons/programacao-diaria.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "programacao-diaria"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_programacao"
+nome_na_fonte = ["din_programacaodia"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia da programação diária a que o registro se refere (no dicionário do ONS, \"Data de Referência da Programação Diária\"). É o mesmo dia do nome do arquivo em todos os arquivos conferidos."
+
+[[coluna]]
+nome = "numero_patamar"
+nome_na_fonte = ["num_patamar"]
+tipo = "int32"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 patamares de meia hora. Dedução, que o dicionário do ONS não confirma (diz só \"Número do Patamar\"): o patamar 1 é o intervalo de 00:00 a 00:30, porque a geração fotovoltaica do balanço é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e a demanda tem o mínimo no 9 e o máximo no 40."
+
+[[coluna]]
+nome = "codigo_exibicao_usina"
+nome_na_fonte = ["cod_exibicaousina"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código de exibição da usina na programação (`CEUCZ`, `ALBENB`...), como o ONS publica. Com o dia e o patamar, identifica a linha (nenhuma repetição nos arquivos conferidos)."
+
+[[coluna]]
+nome = "nome_usina"
+nome_na_fonte = ["nom_usina"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome da usina, como o ONS publica (`EOL ICARAIZINHO`, `AGUA VERMELHA`)."
+
+[[coluna]]
+nome = "nome_tipo_geracao"
+nome_na_fonte = ["tip_geracao"]
+tipo = "string"
+obrigatoria = true
+descricao = "Tipo de geração da usina: `EÓLICA`, `HIDRÁULICA`, `SOLAR` ou `TÉRMICA` (os quatro valores dos arquivos conferidos)."
+
+[[coluna]]
+nome = "nome_modalidade_operacao"
+nome_na_fonte = ["nom_modalidadeoperacao"]
+tipo = "string"
+descricao = "Modalidade de operação da usina na programação (`TIPO I`, `TIPO II-A`, `TIPO II-B`, `TIPO II-C`, `TIPO III`), como o ONS publica. Nulo em 15% das linhas das usinas térmicas e numa usina hidráulica; as eólicas e solares sempre a trazem."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["id_subsistema"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Sigla do subsistema da usina: `N`, `NE`, `S` e `SE` (Sudeste/Centro-Oeste). A sigla de uma letra vem com um espaço à direita (`N `, `S `), como o ONS publica."
+
+[[coluna]]
+nome = "nome_subsistema"
+nome_na_fonte = ["nom_subsistema"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome do subsistema, como o ONS publica: `SUBSISTEMA NORDESTE`, `SUBSISTEMA NORTE`, `SUBSISTEMA SUDESTE` e `SUBSISTEMA SUL`, completados com espaços à direita até 60 posições."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["id_estado"]
+tipo = "string"
+descricao = "Sigla da unidade da federação onde a usina está (no dicionário do ONS, \"Sigla do Estado Onde Está Localizada a Usina\"). Nula em 2.201 usinas solares, todas de micro e minigeração distribuída (`MMGD Fotovoltaica Totalizada...`; outras 2.228 usinas `MMGD` trazem a UF) e em 99 usinas térmicas, nos arquivos conferidos."
+
+[[coluna]]
+nome = "nome_uf"
+nome_na_fonte = ["nom_estado"]
+tipo = "string"
+descricao = "Nome da unidade da federação, como o ONS publica, em maiúsculas e sem acento (`CEARA`), completado com espaços à direita até 30 posições. Nulo quando `sigla_uf` é nula."
+
+[[coluna]]
+nome = "geracao_programada_mwmed"
+nome_na_fonte = ["val_geracaoprogramada"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração programada da usina no patamar, em MWmed (no dicionário do ONS, \"Valor de geração programada\"). Tem valor negativo só em três usinas hidráulicas (`RINCON S. M.`, `MELO` e `SANTA CECILIA`, até -171 MWmed nos arquivos conferidos); a leitura como consumo de bombeamento é dedução, o dicionário não explica o sinal."
+
+[[coluna]]
+nome = "disponibilidade_liquida_mwmed"
+nome_na_fonte = ["val_disponibilidade"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Disponibilidade líquida da usina para apuração no patamar, em MWmed. Vazia em 30.000 linhas térmicas dos arquivos conferidos (0,2% do total)."
+
+[[coluna]]
+nome = "ordem_merito_mwmed"
+nome_na_fonte = ["val_ordemmerito"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Parcela da geração despachada por ordem de mérito, em MWmed. Preenchida só nas usinas térmicas (as demais vêm vazias)."
+
+[[coluna]]
+nome = "inflexibilidade_mwmed"
+nome_na_fonte = ["val_inflexibilidade"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Parcela inflexível da geração, em MWmed. Preenchida só nas usinas térmicas."
+
+[[coluna]]
+nome = "unit_commitment_mwmed"
+nome_na_fonte = ["val_uc"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Valor de unit commitment, em MWmed (no dicionário do ONS, \"Valor de Unit Commitment\"). Preenchido só nas usinas térmicas."
+
+[[coluna]]
+nome = "razao_eletrica_mwmed"
+nome_na_fonte = ["val_razaoeletrica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Geração por razão elétrica, em MWmed. Preenchida em todas as térmicas e em parte das hidráulicas, eólicas e solares (vazia nas demais linhas)."
+
+[[coluna]]
+nome = "garantia_energetica_mwmed"
+nome_na_fonte = ["val_geracaoenergetica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Valor de garantia energética, em MWmed (no dicionário do ONS; o cabeçalho da fonte é `val_geracaoenergetica`). Preenchida só nas usinas térmicas, e sempre zero nos arquivos conferidos."
+
+[[coluna]]
+nome = "realocacao_energia_mwmed"
+nome_na_fonte = ["val_gesubgsub"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Valor de realocação de energia, em MWmed (no dicionário do ONS, \"Valor de Realocação de Energia\"; o cabeçalho da fonte é `val_gesubgsub`). Preenchido só nas usinas térmicas."
+
+[[coluna]]
+nome = "exportacao_mwmed"
+nome_na_fonte = ["val_exportacao"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Valor da exportação, em MWmed. Preenchido só nas usinas térmicas."
+
+[[coluna]]
+nome = "reposicao_exportacao_mwmed"
+nome_na_fonte = ["val_reposicaoexportacao"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Valor da energia de reposição de exportação, em MWmed. Preenchido só nas usinas térmicas, e sempre zero nos arquivos conferidos."
+
+[[coluna]]
+nome = "restricao_falta_combustivel_mwmed"
+nome_na_fonte = ["val_faltacombustivel"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Valor da restrição por falta de combustível, em MWmed. Preenchido só nas usinas térmicas."

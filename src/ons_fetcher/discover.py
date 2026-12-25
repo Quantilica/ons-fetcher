@@ -6,7 +6,11 @@ com o snapshot de períodos em :mod:`ons_fetcher.catalog_snapshot`:
 - pacotes novos no CKAN que o catálogo não conhece;
 - pacotes do catálogo que sumiram do CKAN;
 - diretórios S3 que mudaram (o diretório vem da URL dos recursos, nunca do slug);
-- períodos posteriores ao último do snapshot em conjuntos periódicos.
+- períodos posteriores ao último do snapshot em conjuntos periódicos (anuais,
+  mensais ou mistos). Os conjuntos diários ficam de fora: o catálogo deles não tem
+  primeiro nem último dia, os dias vêm da listagem do bucket a cada rodada
+  (``list``/``check``/``sync``), e um dia a mais no CKAN é o funcionamento normal,
+  nunca uma novidade em relação ao catálogo.
 """
 
 from __future__ import annotations
@@ -21,7 +25,11 @@ from .catalog import CATALOG
 from .catalog_snapshot import EXCLUDED, SNAPSHOT
 from .client import OnsClient
 
-__all__ = ["DiscoverReport", "discover", "parse_period"]
+__all__ = ["PERIODIC_GRANULARITIES", "DiscoverReport", "discover", "parse_period"]
+
+#: Granularidades cujo último período o instantâneo guarda. A ``daily`` não está aqui:
+#: os dias vêm do bucket, sem instantâneo que envelheça.
+PERIODIC_GRANULARITIES = frozenset({"annual", "monthly", "mixed"})
 
 _DATA_EXTS = {"parquet", "csv", "xlsx", "zip"}
 _PERIOD_RE = re.compile(
@@ -137,7 +145,7 @@ def discover(
             report.moved_dirs.append(
                 {"ckan_slug": ckan_slug, "catalogo": dataset.s3_dir, "atual": s3_dir}
             )
-        if dataset.granularity not in {"annual", "monthly", "mixed", "daily"}:
+        if dataset.granularity not in PERIODIC_GRANULARITIES:
             continue
         _, _, last = SNAPSHOT.get(ckan_slug, (0, "", ""))
         if not last:

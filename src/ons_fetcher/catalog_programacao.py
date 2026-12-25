@@ -3,6 +3,15 @@
 Gerado a partir do ``package_search`` do CKAN do ONS (2026-11-03). Os conjuntos R1
 (``tier="r1"``) vêm de :data:`R1_DATASETS_META` e baixam hoje; os demais ficam
 listados (``tier="listed"``), com download previsto para releases futuras.
+
+Cinco conjuntos baixam, todos diários (um arquivo por dia no bucket): o balanço do
+DESSEM (detalhe e geral), a programação diária, os elementos de fluxo controlado e o
+programado contra a previsão das eólicas e solares. Ao contrário do restante do
+domínio, cada um é o seu próprio grupo: o ``group``, o ``dataset_id`` e a pasta do
+bruto têm o mesmo nome (gramática do identificador de dataset). O grupo
+``programacao`` fica só com os dois conjuntos listados. Os dias de cada conjunto vêm
+da listagem do bucket a cada rodada; nada aqui nem em :data:`R1_DATASETS_META` fixa o
+primeiro ou o último dia.
 """
 
 from __future__ import annotations
@@ -10,33 +19,26 @@ from __future__ import annotations
 from ._catalog_base import OnsDataset, r1_datasets
 
 GROUP = "programacao"
-NAME = "Programação da Operação"
+
+#: ``group`` -> título; ``programacao`` guarda os listados e os demais são os
+#: conjuntos diários (um grupo por conjunto, ``group`` == ``dataset_id``).
+GROUP_NAMES: dict[str, str] = {
+    GROUP: "Programação da Operação",
+    "balanco-dessem-detalhe": "DESSEM - Balanço de Energia Detalhado",
+    "balanco-dessem-geral": "DESSEM - Balanço de Energia Geral",
+    "programacao-diaria": "Dados dos Valores da Programação Diária",
+    "programacao-fluxo-controlado": (
+        "Dados dos Programados dos Elementos de Fluxo Controlado"
+    ),
+    "programacao-x-previsao": (
+        "Dados dos Valores da Previsão Versus Programado - Eólicas e Solares"
+    ),
+}
+
+#: Os conjuntos diários, na ordem do catálogo.
+DIARIOS: tuple[str, ...] = tuple(g for g in GROUP_NAMES if g != GROUP)
 
 LISTED: tuple[OnsDataset, ...] = (
-    OnsDataset(
-        slug="balanco_dessem_detalhe",
-        ckan_slug="balanco_dessem_detalhe",
-        group=GROUP,
-        name="DESSEM - Balanço de Energia Detalhado",
-        s3_dir="balanco_dessem_detalhe",
-        prefix="BALANCO_DESSEM_DETALHE",
-        granularity="daily",
-        tier="listed",
-        formats=("csv", "parquet", "xlsx"),
-        note="Um arquivo por dia (centenas): exige planejador de diff.",
-    ),
-    OnsDataset(
-        slug="balanco_dessem_geral",
-        ckan_slug="balanco_dessem_geral",
-        group=GROUP,
-        name="DESSEM - Balanço de Energia Geral",
-        s3_dir="balanco_dessem_geral",
-        prefix="BALANCO_DESSEM_GERAL",
-        granularity="daily",
-        tier="listed",
-        formats=("csv", "parquet", "xlsx"),
-        note="Um arquivo por dia (centenas): exige planejador de diff.",
-    ),
     OnsDataset(
         slug="descontinuado-dados-do-historico-de-despacho-de-energia-de-01-2021-a-09-2024",
         ckan_slug="descontinuado-dados-do-historico-de-despacho-de-energia-de-01-2021-a-09-2024",
@@ -61,45 +63,9 @@ LISTED: tuple[OnsDataset, ...] = (
         formats=("csv", "parquet", "xlsx"),
         note="",
     ),
-    OnsDataset(
-        slug="programacao_diaria",
-        ckan_slug="programacao_diaria",
-        group=GROUP,
-        name="Dados dos Valores da Programação Diária",
-        s3_dir="programacao_diaria",
-        prefix="PROGRAMACAO_DIARIA",
-        granularity="daily",
-        tier="listed",
-        formats=("csv", "parquet", "xlsx"),
-        note="Um arquivo por dia (centenas): exige planejador de diff.",
-    ),
-    OnsDataset(
-        slug="programacao_fluxo_controlado",
-        ckan_slug="programacao_fluxo_controlado",
-        group=GROUP,
-        name="Dados dos Programados dos Elementos de Fluxo Controlado",
-        s3_dir="programacao_fluxo_controlado",
-        prefix="PROGRAMACAO_FLUXO_CONTROLADO",
-        granularity="daily",
-        tier="listed",
-        formats=("csv", "parquet", "xlsx"),
-        note="Um arquivo por dia (centenas): exige planejador de diff.",
-    ),
-    OnsDataset(
-        slug="programacao_x_previsao",
-        ckan_slug="programacao_x_previsao",
-        group=GROUP,
-        name="Dados dos Valores da Previsão Versus Programado - Eólicas e Solares",
-        s3_dir="programacao_x_previsao",
-        prefix="PROGRAMACAO_X_PREVISAO",
-        granularity="daily",
-        tier="listed",
-        formats=("csv", "parquet", "xlsx"),
-        note="Um arquivo por dia (centenas): exige planejador de diff.",
-    ),
 )
 
 DATASETS: dict[str, OnsDataset] = {
-    **r1_datasets(GROUP),
+    **{slug: ds for group in GROUP_NAMES for slug, ds in r1_datasets(group).items()},
     **{d.slug: d for d in LISTED},
 }

@@ -31,16 +31,20 @@ def test_catalogo_cobre_os_93_pacotes_do_ckan() -> None:
 
 
 def test_todos_os_grupos_tem_conjuntos_catalogados() -> None:
-    """Nenhum dos 14 grupos fica vazio no catálogo (os do PMO são um por conjunto)."""
-    assert len(GROUPS) == 14
+    """Nenhum dos 19 grupos fica vazio no catálogo.
+
+    Os do PMO e os cinco diários da programação são um grupo por conjunto; o grupo
+    ``programacao`` ficou com os dois conjuntos só listados.
+    """
+    assert len(GROUPS) == 19
     for group in GROUPS:
         assert catalog_rows(group), group
-    assert len(catalog_rows("programacao")) == 7
+    assert len(catalog_rows("programacao")) == 2
     assert len(catalog_rows("indicadores")) == 23
 
 
 def test_tiers_r1_e_listados() -> None:
-    """R1 são os 28 de R1_DATASETS_META; o resto fica listado."""
+    """R1 são os 33 de R1_DATASETS_META; o resto fica listado."""
     r1 = {r["slug"] for r in catalog_rows(tier="r1")}
     assert r1 == set(R1_DATASETS_META)
     assert len(catalog_rows(tier="listed")) == len(CATALOG) - len(R1_DATASETS_META)
@@ -62,7 +66,15 @@ def test_macro_aliases_expandem_para_grupos_canonicos() -> None:
     for alias, targets in GROUP_ALIASES.items():
         assert targets
         assert set(expand_group(alias)) <= set(GROUPS)
-    assert expand_group("programacao-da-operacao") == ["programacao", "precos"]
+    assert expand_group("programacao-da-operacao") == [
+        "programacao",
+        "balanco-dessem-detalhe",
+        "balanco-dessem-geral",
+        "programacao-diaria",
+        "programacao-fluxo-controlado",
+        "programacao-x-previsao",
+        "precos",
+    ]
     assert set(MACRO_ALIASES) <= set(GROUP_ALIASES)
     assert expand_group("hidro") == ["hidrologia"]
     with pytest.raises(ValueError, match="Grupo desconhecido"):
@@ -72,7 +84,9 @@ def test_macro_aliases_expandem_para_grupos_canonicos() -> None:
 def test_s3_dir_vem_do_catalogo_nao_do_slug() -> None:
     """Diretório S3 diferente do slug CKAN é preservado (ex.: carga_energia_di)."""
     assert CATALOG["carga-energia"].s3_dir == "carga_energia_di"
-    assert CATALOG["balanco_dessem_geral"].granularity == "daily"
+    assert CATALOG["balanco-dessem-geral"].granularity == "daily"
+    assert CATALOG["balanco-dessem-geral"].s3_dir == "balanco_dessem_geral"
+    assert CATALOG["balanco-dessem-geral"].ckan_slug == "balanco_dessem_geral"
     assert CATALOG["carga-energia-verificada"].granularity == "external"
 
 

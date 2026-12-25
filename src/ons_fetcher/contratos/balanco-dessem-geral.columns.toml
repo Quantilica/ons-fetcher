@@ -1,0 +1,72 @@
+# Contrato de colunas do dataset ons/balanco-dessem-geral.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "balanco-dessem-geral"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_programacao"
+nome_na_fonte = ["din_programacaodia"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia da programação diária a que o registro se refere (no dicionário do ONS, \"Data de Referência da Programação Diária\"). É o mesmo dia do nome do arquivo em todos os arquivos conferidos."
+
+[[coluna]]
+nome = "numero_patamar"
+nome_na_fonte = ["num_patamar"]
+tipo = "int32"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 patamares de meia hora. Dedução, que o dicionário do ONS não confirma (diz só \"Número do Patamar\"): o patamar 1 é o intervalo de 00:00 a 00:30, porque a geração fotovoltaica é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e a demanda tem o mínimo no 9 e o máximo no 40."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["cod_subsistema"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): `N` (Norte), `NE` (Nordeste), `S` (Sul) e `SE` (Sudeste/Centro-Oeste). No dicionário do ONS é o \"Código do Subsistema\", mas os valores são as siglas."
+
+[[coluna]]
+nome = "demanda_mw"
+nome_na_fonte = ["val_demanda"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Demanda do subsistema no patamar, em MW."
+
+[[coluna]]
+nome = "geracao_renovavel_mw"
+nome_na_fonte = ["val_geracao_renovavel"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Geração de fonte renovável do subsistema no patamar, em MW. Não inclui a hidráulica (que tem coluna própria). Nas linhas conferidas é a soma de PCH, PCT, eólica, fotovoltaica e MMGD de `balanco-dessem-detalhe`, igual até 0,01 MW em 95% das linhas da amostra conferida e com diferença maior que 1 MW em 1,3% delas (dedução do conteúdo da coluna: o dicionário do ONS diz só \"Valor da Geração de usina Renovável\")."
+
+[[coluna]]
+nome = "geracao_hidraulica_mw"
+nome_na_fonte = ["val_geracao_hidraulica", "val_ger_hidraulica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Geração das usinas hidráulicas do subsistema no patamar, em MW."
+
+[[coluna]]
+nome = "geracao_termica_mw"
+nome_na_fonte = ["val_geracao_termica", "val_ger_termica"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Geração das usinas térmicas do subsistema no patamar, em MW."
+
+[[coluna]]
+nome = "consumo_elevatoria_mw"
+nome_na_fonte = ["val_cons_elevatoria"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Consumo das usinas elevatórias (bombeamento) do subsistema no patamar, em MW."

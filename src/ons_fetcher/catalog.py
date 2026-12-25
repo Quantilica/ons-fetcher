@@ -15,6 +15,7 @@ O catálogo é em duas camadas, com um módulo ``catalog_<dominio>.py`` por grup
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -141,20 +142,22 @@ def _entry(
     *,
     year: int | None = None,
     month: int | None = None,
+    day: int | None = None,
 ) -> DatasetEntry:
     period = ""
-    if year is not None and month is not None:
+    if year is not None and month is not None and day is not None:
+        period = f" ({year}-{month:02d}-{day:02d})"
+        entry_id = f"{slug}_{year}_{month:02d}_{day:02d}"
+    elif year is not None and month is not None:
         period = f" ({year}-{month:02d})"
+        entry_id = f"{slug}_{year}_{month:02d}"
     elif year is not None:
         period = f" ({year})"
+        entry_id = f"{slug}_{year}"
+    else:
+        entry_id = slug
     return DatasetEntry(
-        id=(
-            f"{slug}_{year}_{month:02d}"
-            if year is not None and month is not None
-            else f"{slug}_{year}"
-            if year is not None
-            else slug
-        ),
+        id=entry_id,
         base_id=slug,
         name=f"{meta['name']}{period}",
         url=f"{S3_BASE_URL}/{meta['s3_dir']}/{obj['name']}",
@@ -162,7 +165,44 @@ def _entry(
         group=meta["group"],
         year=year,
         month=month,
+        day=day,
     )
+
+
+def _dias_do_bucket(
+    slug: str,
+    meta: dict[str, Any],
+    objects: list[dict[str, Any]],
+    casados: set[str],
+) -> list[DatasetEntry]:
+    """Uma entrada por dia, a partir dos objetos ``<PREFIXO>_AAAA_MM_DD.<ext>``.
+
+    A lista de dias é a do bucket no momento da listagem: não há primeiro nem último dia
+    no código. Os dias que a fonte não publicou não aparecem e não são inventados (o
+    bucket tem lacunas de um a nove dias por conjunto). Um nome com data impossível
+    (``2026_02_30``) não casa e cai em "sobras", com o aviso. O dia pode vir em mais
+    de um formato; vale o melhor (parquet, csv, zip, xlsx).
+    """
+    pattern = re.compile(
+        rf"^{re.escape(str(meta['prefix']))}_(\d{{4}})_(\d{{2}})_(\d{{2}})\."
+        r"(parquet|csv|zip|xlsx)$",
+        re.IGNORECASE,
+    )
+    por_dia: dict[dt.date, list[dict[str, Any]]] = {}
+    for obj in objects:
+        match = pattern.match(obj["name"])
+        if not match:
+            continue
+        try:
+            dia = dt.date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+        except ValueError:
+            continue
+        casados.add(obj["name"])
+        por_dia.setdefault(dia, []).append(obj)
+    return [
+        _entry(slug, meta, _best(objs), year=dia.year, month=dia.month, day=dia.day)
+        for dia, objs in sorted(por_dia.items())
+    ]
 
 
 def _exemplos(objs: list[dict[str, Any]]) -> str:
@@ -215,6 +255,10 @@ def _entries_for_dataset(
     casados: set[str] = set()
 
     entries: list[DatasetEntry] = []
+    if granularity == "daily":
+        entries = _dias_do_bucket(slug, meta, objects, casados)
+        return _conferir(slug, meta, entries, objects, casados, failures)
+
     if granularity in ("annual", "mixed"):
         # faixa anual; em granularidade mista pode ter prefixo proprio
         annual_prefix = str(meta.get("annual_prefix") or prefix)
@@ -422,7 +466,11 @@ MACRO_ALIASES: dict[str, list[str]] = {
         "intercambio",
         "indicadores",
     ],
-    "programacao-da-operacao": ["programacao", "precos"],
+    "programacao-da-operacao": [
+        "programacao",
+        *catalog_programacao.DIARIOS,
+        "precos",
+    ],
     "integracao-de-instalacoes": ["cadastros"],
     "energia": ["carga", "geracao", "precos", "intercambio"],
     # Área "Planejamento da Operação" do CKAN: o PMO e o NEWAVE.
@@ -442,6 +490,10 @@ GROUP_ALIASES: dict[str, list[str]] = {
     "troca": ["intercambio"],
     "cadastro": ["cadastros"],
     "pmo": list(catalog_pmo.GROUP_NAMES),
+    # Os cinco conjuntos diários da programação (um arquivo por dia) e os dois do
+    # balanço do DESSEM.
+    "programacao-por-dia": list(catalog_programacao.DIARIOS),
+    "dessem": ["balanco-dessem-detalhe", "balanco-dessem-geral"],
     "newave": [
         "newave-matriz-pmo",
         "newave-previsao-unsi-pmo",

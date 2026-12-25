@@ -6,9 +6,13 @@ períodos são ``AAAA``, ``AAAA-MM`` ou ``AAAA-MM-DD`` (vazio quando estático).
 
 Regerado com a mesma regra da versão anterior: um arquivo por período (formatos
 preferidos, sem dicionários); o primeiro e o último período são os da granularidade
-do último. Os conjuntos diários mudam a cada dia: o último período deles envelhece em
-24 horas, e um período a mais no CKAN é o funcionamento normal (o ``discover`` o
-relata até o snapshot ser regerado).
+do último.
+
+Os cinco conjuntos diários (``balanco_dessem_*`` e ``programacao_*``) não têm período
+no instantâneo (``(0, "", "")``): um instantâneo de dias envelhece em 24 horas e faria o
+``discover`` alertar todo dia. Os dias deles vêm da listagem do bucket a cada rodada,
+e o ``discover`` não compara períodos de conjunto diário (ver
+:data:`ons_fetcher.discover.PERIODIC_GRANULARITIES`).
 """
 
 from __future__ import annotations
@@ -19,8 +23,8 @@ SNAPSHOT: dict[str, tuple[int, str, str]] = {
     "ambiente-colaborativo": (0, "", ""),
     "bacia_contorno": (1, "", ""),
     "balanco-energia-subsistema": (27, "2000", "2026"),
-    "balanco_dessem_detalhe": (573, "2025-05-23", "2026-12-25"),
-    "balanco_dessem_geral": (574, "2025-05-23", "2026-12-25"),
+    "balanco_dessem_detalhe": (0, "", ""),
+    "balanco_dessem_geral": (0, "", ""),
     "capacidade-geracao": (1, "", ""),
     "capacidade-transformacao": (1, "", ""),
     "carga-energia": (27, "2000", "2026"),
@@ -95,9 +99,9 @@ SNAPSHOT: dict[str, tuple[int, str, str]] = {
     "ofertapreco-importacao": (8, "2019", "2026"),
     "precipitacao-estacao": (2, "2020", "2021"),
     "previsaocargaglobalpmo": (1, "", ""),
-    "programacao_diaria": (802, "2024-10-01", "2026-12-25"),
-    "programacao_fluxo_controlado": (814, "2024-10-01", "2026-12-25"),
-    "programacao_x_previsao": (812, "2024-10-01", "2026-12-25"),
+    "programacao_diaria": (0, "", ""),
+    "programacao_fluxo_controlado": (0, "", ""),
+    "programacao_x_previsao": (0, "", ""),
     "res_cotaareavolume": (1, "", ""),
     "res_volumeespera": (21, "2006", "2027"),
     "reservatorio": (1, "", ""),

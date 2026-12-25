@@ -1,0 +1,58 @@
+# Contrato de colunas do dataset ons/programacao-fluxo-controlado.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "programacao-fluxo-controlado"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_programacao"
+nome_na_fonte = ["din_programacaodia"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia da programação diária a que o registro se refere (no dicionário do ONS, \"Data de Referência da Programação Diária\"). É o mesmo dia do nome do arquivo em todos os arquivos conferidos."
+
+[[coluna]]
+nome = "numero_patamar"
+nome_na_fonte = ["num_patamar"]
+tipo = "int32"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 patamares de meia hora. Dedução, que o dicionário do ONS não confirma (diz só \"Número do Patamar\"): o patamar 1 é o intervalo de 00:00 a 00:30, porque a geração fotovoltaica do balanço é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e a demanda tem o mínimo no 9 e o máximo no 40."
+
+[[coluna]]
+nome = "nome_elemento_fluxo_controlado"
+nome_na_fonte = ["nom_elementofluxocontrolado"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Nome do elemento de fluxo controlado, como o ONS publica (`Polo 1 FOZ-IBI - T1`, `BtB 1 CPV - T2`): uma interligação (elo de corrente contínua, back-to-back, defasador, interconexão internacional) e o seu terminal (`- T1` ou `- T2`). São 40 elementos nos arquivos conferidos."
+
+[[coluna]]
+nome = "descricao_elemento_fluxo_controlado"
+nome_na_fonte = ["dsc_elementofluxocontrolado"]
+tipo = "string"
+descricao = "Descrição do elemento de fluxo controlado (`Polo 1 Foz Iguaçu - Ibiuna`, `Back to Back 1 C. Porto Velho`), a mesma para os dois terminais da interligação."
+
+[[coluna]]
+nome = "tipo_terminal"
+nome_na_fonte = ["tip_terminal"]
+tipo = "int32"
+descricao = "Tipo de terminal do elemento no dicionário do ONS: 1 ou 2. Nos arquivos conferidos coincide em todas as linhas com o sufixo `- T1` ou `- T2` do nome, de modo que é o terminal da interligação (leitura por coincidência, não definida pelo dicionário)."
+
+[[coluna]]
+nome = "sigla_submercado"
+nome_na_fonte = ["cod_submercado"]
+tipo = "string"
+descricao = "Submercado do terminal: `SE`, `S`, `N` e `RR`, completados com espaços à direita até três posições (`SE `, `N  `), como o ONS publica. No dicionário do ONS é o \"Código do Submercado da Usina\". `RR` aparece só na interligação Boa Vista/Santa Elena; a leitura como Roraima é dedução do nome do elemento."
+
+[[coluna]]
+nome = "carga_mw"
+nome_na_fonte = ["val_carga"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Valor da carga do terminal no patamar, em MW (no dicionário do ONS, \"Valor da Carga\"). Tem sinal: em 31% das linhas conferidas é negativo e, nos elos de dois terminais, `- T1` e `- T2` têm o mesmo módulo e sinais opostos. O que cada sinal quer dizer (entrada ou saída de energia no submercado do terminal) não consta no dicionário e fica sem dedução aqui."

@@ -68,7 +68,11 @@ GRUPO = {
     "precos": ("cmo-semanal", "cmo-semi-horario", "cvu-usitermica"),
 }
 # Os conjuntos do PMO e do NEWAVE têm a própria pasta: ``group`` == ``dataset_id``.
-GRUPO |= {d: (d,) for d in DATASETS if d.startswith(("newave-", "previsao-"))}
+GRUPO |= {
+    d: (d,)
+    for d in DATASETS
+    if d.startswith(("newave-", "previsao-", "balanco-dessem-", "programacao-"))
+}
 PASTA = {d: g for g, ds in GRUPO.items() for d in ds}
 ESTATICOS = {
     "capacidade-geracao",
@@ -85,6 +89,8 @@ def _nome_bruto(dataset_id: str) -> str:
     if dataset_id in ESTATICOS:
         return f"{dataset_id}@20261101"
     meta = R1_DATASETS_META[dataset_id]
+    if meta["granularity"] == "daily":
+        return f"{dataset_id}_2024-05-17@20240516"
     if meta["granularity"] in ("monthly", "mixed"):
         return f"{dataset_id}_2024-05@20261101"
     return f"{dataset_id}_2024@20261101"
@@ -94,7 +100,7 @@ def _particao(dataset_id: str) -> Path:
     if dataset_id in ESTATICOS:
         return Path()
     meta = R1_DATASETS_META[dataset_id]
-    if meta["granularity"] in ("monthly", "mixed"):
+    if meta["granularity"] in ("monthly", "mixed", "daily"):
         return Path("ano=2024") / "mes=5"
     return Path("ano=2024")
 
@@ -123,7 +129,7 @@ def _parquets(lake: Path, dataset_id: str) -> list[Path]:
 
 
 def test_every_dataset_has_a_contract() -> None:
-    assert len(DATASETS) == 28
+    assert len(DATASETS) == 33
     assert set(converter.datasets()) == set(DATASETS)
 
 

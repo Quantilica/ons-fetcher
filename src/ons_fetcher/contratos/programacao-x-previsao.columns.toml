@@ -1,0 +1,55 @@
+# Contrato de colunas do dataset ons/programacao-x-previsao.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "programacao-x-previsao"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "data_programacao"
+nome_na_fonte = ["dat_programacao"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Dia da programação diária a que o registro se refere (no dicionário do ONS, \"Data de Referência da Programação Diária\"). É o mesmo dia do nome do arquivo em todos os arquivos conferidos."
+
+[[coluna]]
+nome = "numero_patamar"
+nome_na_fonte = ["num_patamar"]
+tipo = "int32"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 patamares de meia hora. Dedução, que o dicionário do ONS não confirma (diz só \"Número do Patamar\"): o patamar 1 é o intervalo de 00:00 a 00:30, porque a geração fotovoltaica do balanço é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e a demanda tem o mínimo no 9 e o máximo no 40."
+
+[[coluna]]
+nome = "codigo_usina_pdp"
+nome_na_fonte = ["cod_usinapdp"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código da usina no PDP (no dicionário do ONS, \"Código da Usina no PDP\"; o ONS não expande a sigla), completado com espaços à direita até 12 posições (`RFMNR       `), como o ONS publica. Com o dia e o patamar, identifica a linha (nenhuma repetição nos arquivos conferidos)."
+
+[[coluna]]
+nome = "nome_usina_pdp"
+nome_na_fonte = ["nom_usinapdp"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome da usina no PDP, como o ONS publica (`CJ MONTE DO RONCA`), completado com espaços à direita até 30 posições. O nome de um mesmo código muda entre arquivos em 32 códigos dos arquivos conferidos."
+
+[[coluna]]
+nome = "previsao_mw"
+nome_na_fonte = ["val_previsao"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Valor previsto de geração da usina eólica ou solar no patamar, em MW (no dicionário do ONS, \"Valor Previsto em MW\")."
+
+[[coluna]]
+nome = "programado_mw"
+nome_na_fonte = ["val_programado"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MW"
+descricao = "Valor programado de geração da usina eólica ou solar no patamar, em MW (no dicionário do ONS, \"Valor Programado em MW\"). Nunca passa da previsão nos arquivos conferidos, e é menor em 9% das linhas."

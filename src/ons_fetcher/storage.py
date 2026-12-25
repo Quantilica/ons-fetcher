@@ -31,6 +31,7 @@ class DataRepository(BaseDataRepository):
         base_id = entry.get("base_id", entry.get("id", "dataset"))
         year = entry.get("year")
         month = entry.get("month")
+        day = entry.get("day")
         quarter = entry.get("quarter")
         slug = entry.get("slug")
 
@@ -40,6 +41,8 @@ class DataRepository(BaseDataRepository):
             filename = stamp_filename(base_id, ext, timestamp)
         elif month is not None:
             partition = f"{year}-{month:02d}"
+            if day is not None:
+                partition = f"{partition}-{day:02d}"
             if slug:
                 partition = f"{partition}_{slug}"
             filename = build_stamped_filename(

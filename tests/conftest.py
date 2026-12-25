@@ -14,6 +14,18 @@ def _fake_keys(s3_dir: str) -> list[dict[str, object]]:
     keys: list[dict[str, object]] = []
     for meta in metas:
         prefix = str(meta["prefix"])
+        if meta["granularity"] == "daily":
+            # um arquivo por dia, dois dias e dois formatos no primeiro
+            keys += [
+                {
+                    "key": f"dataset/{s3_dir}/{prefix}_2024_01_{dia:02d}.{ext}",
+                    "name": f"{prefix}_2024_01_{dia:02d}.{ext}",
+                    "size": 10,
+                    "last_modified": f"2024-01-{dia:02d}T00:00:00Z",
+                }
+                for dia, ext in ((5, "parquet"), (5, "csv"), (6, "parquet"))
+            ]
+            continue
         keys += [
             {
                 "key": f"dataset/{s3_dir}/{prefix}_2024.parquet",

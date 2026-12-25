@@ -26,6 +26,7 @@ class DatasetEntry:
     quarter: int | None = None
     month: int | None = None
     slug: str | None = None
+    day: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Convert entry to dict."""

@@ -1,7 +1,9 @@
 """Universal Hive Parquet Lake converter for ons-fetcher.
 
 Each raw file (Parquet or CSV) lands in ``<lake>/ons/<dataset_id>/`` partitioned by
-``ano`` (and ``mes`` for the monthly datasets), one Parquet per raw file.
+``ano`` (and ``mes`` for the monthly and the daily datasets), one Parquet per raw
+file: a daily dataset has one raw file per day and so up to 31 Parquet files under
+each ``ano=AAAA/mes=M/``.
 
 The Parquet is typed (``quantilica.schema_version`` 2). Each dataset has a column
 contract, packaged as ``contratos/<dataset_id>.columns.toml`` and read by
@@ -176,6 +178,18 @@ def _match_dataset_and_partition(
                 return slug, {"ano": int(year_m.group(1)), "mes": 0}, "anual"
             continue
 
+        if granularity == "daily":
+            # um arquivo por dia: ``2026-12-25``; so o ano e o mes sao particoes e o
+            # dia fica na chave do arquivo (nome do bruto sem o carimbo)
+            day_m = re.fullmatch(r"(\d{4})[-_](\d{2})[-_](\d{2})", rest)
+            if day_m:
+                return (
+                    slug,
+                    {"ano": int(day_m.group(1)), "mes": int(day_m.group(2))},
+                    None,
+                )
+            continue
+
         if granularity == "monthly":
             if month_m:
                 return (
@@ -239,7 +253,7 @@ class OnsLakeConverter:
             granularity = meta["granularity"]
             if granularity == "annual":
                 p_keys = ["ano"]
-            elif granularity in ("monthly", "mixed"):
+            elif granularity in ("monthly", "mixed", "daily"):
                 p_keys = ["ano", "mes"]
             else:
                 p_keys = []

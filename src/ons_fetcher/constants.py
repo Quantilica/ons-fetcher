@@ -16,6 +16,12 @@ R1_CKAN_SLUGS: dict[str, str] = {
     # Os dois conjuntos de resultados do NEWAVE são séries de arquivos do mesmo pacote.
     "newave-resultados-media-pmo": "newave-resultados-pmo",
     "previsao-carga-global-pmo": "previsaocargaglobalpmo",
+    # Os cinco conjuntos diários da programação: o id é o slug em kebab-case.
+    "balanco-dessem-detalhe": "balanco_dessem_detalhe",
+    "balanco-dessem-geral": "balanco_dessem_geral",
+    "programacao-diaria": "programacao_diaria",
+    "programacao-fluxo-controlado": "programacao_fluxo_controlado",
+    "programacao-x-previsao": "programacao_x_previsao",
 }
 
 # S3 dataset descriptors for R1 datasets:
@@ -256,5 +262,48 @@ R1_DATASETS_META: dict[str, dict[str, Any]] = {
         "granularity": "static",
         "start_year": None,
         "name": "Previsão de Carga Global para o PMO",
+    },
+    # Programação da Operação, um arquivo por dia (``daily``): sem primeiro nem último
+    # dia no código; os dias vêm da listagem do bucket a cada rodada. Ids na gramática
+    # do identificador (``group`` == ``dataset_id`` == pasta do bruto).
+    "balanco-dessem-detalhe": {
+        "s3_dir": "balanco_dessem_detalhe",
+        "prefix": "BALANCO_DESSEM_DETALHE",
+        "group": "balanco-dessem-detalhe",
+        "granularity": "daily",
+        "start_year": None,
+        "name": "DESSEM - Balanço de Energia Detalhado",
+    },
+    "balanco-dessem-geral": {
+        "s3_dir": "balanco_dessem_geral",
+        "prefix": "BALANCO_DESSEM_GERAL",
+        "group": "balanco-dessem-geral",
+        "granularity": "daily",
+        "start_year": None,
+        "name": "DESSEM - Balanço de Energia Geral",
+    },
+    "programacao-diaria": {
+        "s3_dir": "programacao_diaria",
+        "prefix": "PROGRAMACAO_DIARIA",
+        "group": "programacao-diaria",
+        "granularity": "daily",
+        "start_year": None,
+        "name": "Dados dos Valores da Programação Diária",
+    },
+    "programacao-fluxo-controlado": {
+        "s3_dir": "programacao_fluxo_controlado",
+        "prefix": "PROGRAMACAO_FLUXO_CONTROLADO",
+        "group": "programacao-fluxo-controlado",
+        "granularity": "daily",
+        "start_year": None,
+        "name": "Dados dos Programados dos Elementos de Fluxo Controlado",
+    },
+    "programacao-x-previsao": {
+        "s3_dir": "programacao_x_previsao",
+        "prefix": "PROGRAMACAO_X_PREVISAO",
+        "group": "programacao-x-previsao",
+        "granularity": "daily",
+        "start_year": None,
+        "name": "Dados dos Valores da Previsão Versus Programado - Eólicas e Solares",
     },
 }
