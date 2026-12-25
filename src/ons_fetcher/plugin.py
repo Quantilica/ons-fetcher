@@ -273,6 +273,12 @@ def discover_cmd(
             )
         for slug, periods in report.new_periods.items():
             _out(f"PERÍODOS {slug}: {periods[0]} .. {periods[-1]} ({len(periods)})")
+        for stalled in report.stalled_daily:
+            _out(
+                f"DIÁRIO PARADO {stalled['ckan_slug']}: último dia listado "
+                f"{stalled['ultimo_dia']} ({stalled['dias_sem_publicar']} dias sem "
+                "publicar)"
+            )
         if not report.has_changes:
             _out("Sem novidades em relação ao catálogo.")
     if fail_on_change and report.has_changes:
