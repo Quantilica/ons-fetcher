@@ -56,7 +56,7 @@ Resultados consolidados da simulação final (NWLISTOP) do modelo NEWAVE usada n
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `newave-resultados-pmo`, https://dados.ons.org.br/dataset/newave-resultados-pmo). Os arquivos ficam no bucket público S3 do ONS, em `dataset/newave_resultados_pmo/`.
 - O ONS publica um arquivo por edição do PMO, de 2025-12 a 2026-12, com o prefixo `NEWAVE_RESULTADOS_PMO` (`NEWAVE_RESULTADOS_PMO_AAAA_MM.parquet`), só em Parquet (40 a 49 MB cada; 13 arquivos, 0,6 GB). O pacote do CKAN publica ainda os arquivos do cenário médio (`NEWAVE_RESULTADOS_MEDIA_PMO_*`), que o fetcher trata como outro conjunto, `newave-resultados-media-pmo`, na pasta `newave-resultados-media-pmo`. Listagem do bucket em 2026-12-25.
-- No bruto, o arquivo fica em `newave-resultados-pmo/newave-resultados-pmo_AAAA-MM@AAAAMMDD.parquet`; o carimbo é a data da coleta e o lake converte a versão mais recente. O conjunto é o próprio grupo e a própria pasta (`sync newave-resultados-pmo`); o apelido `pmo` baixa todos os conjuntos do PMO e do NEWAVE.
+- No bruto, o arquivo fica em `newave-resultados-pmo/newave-resultados-pmo_AAAA-MM@AAAAMMDD.parquet`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente. O conjunto é o próprio grupo e a própria pasta (`sync newave-resultados-pmo`); o apelido `pmo` baixa todos os conjuntos do PMO e do NEWAVE.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 - Dicionário de dados em PDF: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/newave_resultados_pmo/DicionarioDados_NEWAVE_ResultadosPMO.pdf
 

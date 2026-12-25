@@ -59,7 +59,7 @@ Energia armazenada (EAR) diária por subsistema, em MWmês e percentual da EAR m
 - Fonte: Portal de Dados Abertos do ONS (conjunto `ear-diario-por-subsistema`, https://dados.ons.org.br/dataset/ear-diario-por-subsistema). Os arquivos ficam no bucket público S3 do ONS, em `dataset/ear_subsistema_di/`.
 - O ONS publica um arquivo por ano com o prefixo `EAR_DIARIO_SUBSISTEMA` (`EAR_DIARIO_SUBSISTEMA_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 27 arquivos Parquet e 29 CSV, de 2000 a 2026.
 - **Só há Parquet para parte dos anos**: o fetcher escolhe o melhor formato de cada período (Parquet, depois CSV, ZIP e XLSX); os anos sem Parquet vêm do CSV.
-- No bruto, o arquivo fica em `hidrologia/ear-diario-por-subsistema_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `hidrologia/ear-diario-por-subsistema_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

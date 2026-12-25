@@ -56,7 +56,7 @@ Carga de energia por subsistema em base mensal, em MWmed, apurada com os dados d
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `carga-mensal`, https://dados.ons.org.br/dataset/carga-mensal). Os arquivos ficam no bucket público S3 do ONS, em `dataset/carga_energia_me/`.
 - O ONS publica um arquivo único (`CARGA_MENSAL.parquet`, e as mesmas tabelas em CSV e XLSX) com a série mensal inteira, desde 2000-01, e o reenvia a cada atualização.
-- No bruto, o arquivo fica em `carga/carga-mensal_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `carga/carga-mensal_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

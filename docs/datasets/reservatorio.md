@@ -65,7 +65,7 @@ Cadastro dos reservatórios do sistema: tipo, usina, bacia, rio, REE, cotas e vo
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `reservatorio`, https://dados.ons.org.br/dataset/reservatorio). Os arquivos ficam no bucket público S3 do ONS, em `dataset/reservatorio/`.
 - O ONS publica um arquivo único (`RESERVATORIOS.parquet`, e as mesmas tabelas em CSV e XLSX) e o atualiza todo dia, sem guardar histórico.
-- No bruto, o arquivo fica em `cadastros/reservatorio_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `cadastros/reservatorio_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

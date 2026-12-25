@@ -59,7 +59,7 @@ Acompanhamento e previsão da carga global para o Programa Mensal da Operação 
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `previsaocargaglobalpmo`, https://dados.ons.org.br/dataset/previsaocargaglobalpmo). Os arquivos ficam no bucket público S3 do ONS, em `dataset/previsaocargaglobalpmo/`.
 - O ONS publica um único arquivo, `PREVISAOCARGAGLOBALPMO.parquet` (também CSV e XLSX), que cobre os três anos mais recentes (2024 a 2026 em 2026-12-24) e é reescrito a cada atualização. Os dados passam por consistência recorrente e podem ser atualizados depois da publicação.
-- No bruto, o arquivo fica em `previsao-carga-global-pmo/previsao-carga-global-pmo@AAAAMMDD.parquet`; o carimbo é a data da coleta e o lake converte a versão mais recente. O conjunto é o próprio grupo e a própria pasta (`sync previsao-carga-global-pmo`); o apelido `pmo` baixa todos os conjuntos do PMO e do NEWAVE.
+- No bruto, o arquivo fica em `previsao-carga-global-pmo/previsao-carga-global-pmo@AAAAMMDD.parquet`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente. O conjunto é o próprio grupo e a própria pasta (`sync previsao-carga-global-pmo`); o apelido `pmo` baixa todos os conjuntos do PMO e do NEWAVE.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 - Dicionário de dados em PDF: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/previsaocargaglobalpmo/DicionarioDados_PrevisaoCargaGlobalPMO.pdf
 

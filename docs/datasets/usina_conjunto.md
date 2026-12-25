@@ -55,7 +55,7 @@ Relacionamento entre usinas Tipo II-C e os conjuntos de usinas de que fazem part
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `usina_conjunto`, https://dados.ons.org.br/dataset/usina_conjunto). Os arquivos ficam no bucket público S3 do ONS, em `dataset/usina_conjunto/`.
 - O ONS publica um arquivo único (`USINA_CONJUNTO.parquet`, e as mesmas tabelas em CSV e XLSX) e o atualiza todo dia, sem guardar histórico.
-- No bruto, o arquivo fica em `cadastros/usina_conjunto_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `cadastros/usina_conjunto_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

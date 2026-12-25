@@ -58,7 +58,7 @@ Energia armazenada (EAR) diária por bacia hidro-energética, em MWmês e em per
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `ear-diario-por-bacia`, https://dados.ons.org.br/dataset/ear-diario-por-bacia). Os arquivos ficam no bucket público S3 do ONS, em `dataset/ear_bacia_di/`.
 - O ONS publica um arquivo por ano com o prefixo `EAR_DIARIO_BACIAS` (`EAR_DIARIO_BACIAS_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 27 arquivos Parquet e 27 CSV, de 2000 a 2026.
-- No bruto, o arquivo fica em `hidrologia/ear-diario-por-bacia_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `hidrologia/ear-diario-por-bacia_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

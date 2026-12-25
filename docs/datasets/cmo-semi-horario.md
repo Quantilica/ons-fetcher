@@ -56,7 +56,7 @@ Custo Marginal de Operação (CMO) semi-horário por subsistema, estimado pelo m
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `cmo-semi-horario`, https://dados.ons.org.br/dataset/cmo-semi-horario). Os arquivos ficam no bucket público S3 do ONS, em `dataset/cmo_tm/`.
 - O ONS publica um arquivo por ano com o prefixo `CMO_SEMIHORARIO` (`CMO_SEMIHORARIO_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 7 arquivos Parquet e 7 CSV, de 2020 a 2026.
-- No bruto, o arquivo fica em `precos/cmo-semi-horario_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `precos/cmo-semi-horario_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

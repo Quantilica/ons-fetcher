@@ -70,7 +70,7 @@ Energia armazenada (EAR) diária por reservatório, separada entre o próprio su
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `ear-diario-por-reservatorio`, https://dados.ons.org.br/dataset/ear-diario-por-reservatorio). Os arquivos ficam no bucket público S3 do ONS, em `dataset/ear_reservatorio_di/`.
 - O ONS publica um arquivo por ano com o prefixo `EAR_DIARIO_RESERVATORIOS` (`EAR_DIARIO_RESERVATORIOS_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 27 arquivos Parquet e 27 CSV, de 2000 a 2026.
-- No bruto, o arquivo fica em `hidrologia/ear-diario-por-reservatorio_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `hidrologia/ear-diario-por-reservatorio_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

@@ -56,7 +56,7 @@ Potência instalada das usinas representadas no modelo NEWAVE em cada edição d
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `newave-matriz-pmo`, https://dados.ons.org.br/dataset/newave-matriz-pmo). Os arquivos ficam no bucket público S3 do ONS, em `dataset/newave_matriz_pmo/`.
 - O ONS publica um arquivo por edição do PMO, de 2025-12 a 2026-12, com o prefixo `NEWAVE_MATRIZ_PMO` (`NEWAVE_MATRIZ_PMO_AAAA_MM.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-12-25: 13 arquivos Parquet, 13 CSV e 13 XLSX.
-- No bruto, o arquivo fica em `newave-matriz-pmo/newave-matriz-pmo_AAAA-MM@AAAAMMDD.parquet`; o carimbo é a data da coleta e o lake converte a versão mais recente. O conjunto é o próprio grupo e a própria pasta (`sync newave-matriz-pmo`); o apelido `pmo` baixa todos os conjuntos do PMO e do NEWAVE.
+- No bruto, o arquivo fica em `newave-matriz-pmo/newave-matriz-pmo_AAAA-MM@AAAAMMDD.parquet`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente. O conjunto é o próprio grupo e a própria pasta (`sync newave-matriz-pmo`); o apelido `pmo` baixa todos os conjuntos do PMO e do NEWAVE.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 - Dicionário de dados em PDF: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/newave_matriz_pmo/DicionarioDados_NEWAVE_MatrizPMO.pdf
 

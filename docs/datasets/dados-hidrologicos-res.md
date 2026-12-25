@@ -71,7 +71,7 @@ Dados hidráulicos verificados dos reservatórios, em base diária: níveis a mo
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `dados-hidrologicos-res`, https://dados.ons.org.br/dataset/dados-hidrologicos-res). Os arquivos ficam no bucket público S3 do ONS, em `dataset/dados_hidrologicos_di/`.
 - O ONS publica um arquivo por ano com o prefixo `DADOS_HIDROLOGICOS_RES` (`DADOS_HIDROLOGICOS_RES_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 62 arquivos Parquet e 62 CSV, de 1960 a 2026.
-- No bruto, o arquivo fica em `hidrologia/dados-hidrologicos-res_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `hidrologia/dados-hidrologicos-res_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

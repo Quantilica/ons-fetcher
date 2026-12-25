@@ -56,7 +56,7 @@ Curva de carga horária: o perfil de consumo de energia elétrica por subsistema
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `curva-carga`, https://dados.ons.org.br/dataset/curva-carga). Os arquivos ficam no bucket público S3 do ONS, em `dataset/curva-carga-ho/`.
 - O ONS publica um arquivo por ano com o prefixo `CURVA_CARGA` (`CURVA_CARGA_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 27 arquivos Parquet e 27 CSV, de 2000 a 2026.
-- No bruto, o arquivo fica em `carga/curva-carga_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `carga/curva-carga_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

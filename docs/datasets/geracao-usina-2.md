@@ -56,7 +56,7 @@ Geração verificada de usinas, conjuntos de usinas e grupos de pequenas usinas 
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `geracao-usina-2`, https://dados.ons.org.br/dataset/geracao-usina-2). Os arquivos ficam no bucket público S3 do ONS, em `dataset/geracao_usina_2_ho/`.
 - O ONS publica um arquivo por ano (2000 a 2021) e por mês (desde 2022) com o prefixo `GERACAO_USINA-2` (`GERACAO_USINA-2_AAAA.parquet`; mensais `..._AAAA_MM`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 81 arquivos Parquet e 81 CSV, de 2000 a 2026.
-- No bruto, o arquivo fica em `geracao/geracao-usina-2_AAAA[_MM]@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `geracao/geracao-usina-2_AAAA[_MM]@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 - **Conferência por amostra.** Os arquivos deste conjunto são grandes; esta página foi conferida em 6 arquivos (de 81 Parquet publicados), escolhidos para cobrir os extremos e as quebras de formato.
 

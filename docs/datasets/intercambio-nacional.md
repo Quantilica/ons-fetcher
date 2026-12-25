@@ -59,7 +59,7 @@ Intercâmbio de energia entre subsistemas em base horária, em MWmed: a soma do 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `intercambio-nacional`, https://dados.ons.org.br/dataset/intercambio-nacional). Os arquivos ficam no bucket público S3 do ONS, em `dataset/intercambio_nacional_ho/`.
 - O ONS publica um arquivo por ano com o prefixo `INTERCAMBIO_NACIONAL` (`INTERCAMBIO_NACIONAL_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 4 arquivos Parquet e 27 CSV, de 2000 a 2026.
 - **Só há Parquet para parte dos anos**: o fetcher escolhe o melhor formato de cada período (Parquet, depois CSV, ZIP e XLSX); os anos sem Parquet vêm do CSV.
-- No bruto, o arquivo fica em `intercambio/intercambio-nacional_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `intercambio/intercambio-nacional_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo

@@ -59,7 +59,7 @@ Custo Variável Unitário (CVU) das usinas térmicas considerado no Programa Men
 
 - Fonte: Portal de Dados Abertos do ONS (conjunto `cvu-usitermica`, https://dados.ons.org.br/dataset/cvu-usitermica). Os arquivos ficam no bucket público S3 do ONS, em `dataset/cvu_usitermica_se/`.
 - O ONS publica um arquivo por ano com o prefixo `CVU_USINA_TERMICA` (`CVU_USINA_TERMICA_AAAA.parquet`), cada um também em CSV e em XLSX. Listagem do bucket em 2026-11-15: 22 arquivos Parquet e 22 CSV, de 2005 a 2026.
-- No bruto, o arquivo fica em `precos/cvu-usitermica_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data da coleta e o lake converte a versão mais recente.
+- No bruto, o arquivo fica em `precos/cvu-usitermica_AAAA@AAAAMMDD.<extensão>`; o carimbo é a data do `Last-Modified` do objeto no bucket e o lake converte a versão mais recente.
 - O dicionário de dados do ONS (PDF e JSON) fica no mesmo diretório e o fetcher não o baixa; as descrições da seção Variáveis vêm do JSON do dicionário, conferidas contra os valores observados.
 
 ## Conteúdo
