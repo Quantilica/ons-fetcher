@@ -72,8 +72,8 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
 | `data_hora_referencia` | `din_instante` | data e hora | Instante de referência da geração, em base horária. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão. | — | 2022-01 a 2026-10 |
-| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2022-01 a 2026-10 |
-| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2022-01 a 2026-10 |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | 2022-01 a 2026-10 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | 2022-01 a 2026-10 |
 | `sigla_uf` | `id_estado` | texto | Sigla da unidade da federação onde está a usina; `I` marca as usinas internacionais. | — | 2022-01 a 2026-10 |
 | `nome_uf` | `nom_estado` | texto | Nome da unidade da federação, como o ONS publica (maiúsculas sem acento); as usinas internacionais trazem `z - INTERNACIONAL`. | — | 2022-01 a 2026-10 |
 | `nome_modalidade_operacao` | `cod_modalidadeoperacao` | texto | Modalidade de operação da usina (`TIPO I`, `TIPO II-A`, `Pequenas Usinas (Tipo III)`...), como o ONS publica; nulo quando vazio. O nome na fonte é `cod_modalidadeoperacao`, mas os valores são rótulos. | — | 2022-01 a 2026-10 |
@@ -92,6 +92,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `din_instante` → `data_hora_referencia`; `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `id_estado` → `sigla_uf`; `nom_estado` → `nome_uf`; `cod_modalidadeoperacao` → `nome_modalidade_operacao`; `nom_tipousina` → `nome_tipo_usina`; `nom_tipocombustivel` → `nome_tipo_combustivel`; `nom_usina` → `nome_usina`; `id_ons` → `codigo_ons_usina`; `ceg` → `codigo_ceg`; `val_geracao` → `geracao_mwmed`.
 - A partição vem do nome do arquivo (`GERACAO_USINA-2_AAAA`; `_AAAA_MM` nos mensais, com `mes = 0` nos anuais) e não é uma coluna do Parquet.
 - A coluna `periodicidade` (`anual` ou `mensal`) é acrescentada pelo conversor.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 

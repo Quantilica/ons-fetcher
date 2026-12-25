@@ -78,8 +78,8 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2022-01 a 2026-10 |
-| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2022-01 a 2026-10 |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | 2022-01 a 2026-10 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | 2022-01 a 2026-10 |
 | `sigla_uf` | `id_estado` | texto | Sigla da unidade da federação da usina ou conjunto. | — | 2022-01 a 2026-10 |
 | `nome_uf` | `nom_estado` | texto | Nome da unidade da federação, como o ONS publica (a caixa varia entre arquivos). | — | 2022-01 a 2026-10 |
 | `codigo_ponto_conexao` | `cod_pontoconexao` | texto | Código do ponto de conexão da usina ou conjunto. | — | 2022-01 a 2026-10 |
@@ -108,6 +108,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `id_estado` → `sigla_uf`; `nom_estado` → `nome_uf`; `cod_pontoconexao` → `codigo_ponto_conexao`; `nom_pontoconexao` → `nome_ponto_conexao`; `nom_localizacao` → `nome_localizacao`; `val_latitudesecoletora` → `latitude_subestacao_coletora`; `val_longitudesecoletora` → `longitude_subestacao_coletora`; `val_latitudepontoconexao` → `latitude_ponto_conexao`; `val_longitudepontoconexao` → `longitude_ponto_conexao`; `nom_modalidadeoperacao` → `nome_modalidade_operacao`; `nom_tipousina` → `nome_tipo_usina`; `nom_usina_conjunto` → `nome_usina_conjunto`; `id_ons` → `codigo_ons_usina_conjunto`; `ceg` → `codigo_ceg`; `din_instante` → `data_hora_referencia`; `val_geracaoprogramada` → `geracao_programada_mwmed`; `val_geracaoverificada` → `geracao_verificada_mwmed`; `val_capacidadeinstalada` → `capacidade_instalada_mw`; `val_fatorcapacidade` → `fator_capacidade`.
 - A partição vem do nome do arquivo (`FATOR_CAPACIDADE-2_AAAA`; `_AAAA_MM` nos mensais, com `mes = 0` nos anuais) e não é uma coluna do Parquet.
 - A coluna `periodicidade` (`anual` ou `mensal`) é acrescentada pelo conversor.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 

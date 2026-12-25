@@ -85,8 +85,8 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 | `codigo_posto_vazao` | `cod_posto` | texto | Código do posto de vazão da usina; texto, não número. | — | — |
 | `nome_usina` | `nom_usina` | texto | Nome da usina. | — | — |
 | `codigo_ceg` | `ceg` | texto | Código Único do Empreendimento de Geração (CEG), da ANEEL. | — | — |
-| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | — |
-| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | — |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | — |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | — |
 | `nome_bacia` | `nom_bacia` | texto | Nome da bacia hidro-energética. | — | — |
 | `nome_rio` | `nom_rio` | texto | Nome do rio. | — | — |
 | `nome_ree` | `nom_ree` | texto | Nome do reservatório equivalente de energia (REE). | — | — |
@@ -111,6 +111,7 @@ Colunas do dicionário oficial que o arquivo não traz: `id_reservatorio`.
 - Dataset `ons/reservatorio`, sem partição (arquivo único); um Parquet por arquivo de origem.
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/reservatorio.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `nom_reservatorio` → `nome_reservatorio`; `tip_reservatorio` → `tipo_reservatorio`; `cod_resplanejamento` → `codigo_reservatorio_planejamento`; `cod_posto` → `codigo_posto_vazao`; `nom_usina` → `nome_usina`; `ceg` → `codigo_ceg`; `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `nom_bacia` → `nome_bacia`; `nom_rio` → `nome_rio`; `nom_ree` → `nome_ree`; `dat_entrada` → `data_entrada_operacao`; `val_cotamaxima` → `cota_maxima_m`; `val_cotaminima` → `cota_minima_m`; `val_volmax` → `volume_maximo_hm3`; `val_volmin` → `volume_minimo_hm3`; `val_volutiltot` → `volume_util_total_hm3`; `val_produtibilidadeespecifica` → `produtibilidade_especifica`; `val_produtividade65volutil` → `produtividade_65_volume_util`; `val_tipoperda` → `unidade_perda_carga`; `val_perda` → `perda_carga`; `val_latitude` → `latitude`; `val_longitude` → `longitude`; `res_id` → `codigo_reservatorio`.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
@@ -118,7 +119,7 @@ Colunas do dicionário oficial que o arquivo não traz: `id_reservatorio`.
 - As colunas de cotas e volumes (`cota_maxima_m`, `cota_minima_m`, `volume_maximo_hm3`, `volume_minimo_hm3`, `volume_util_total_hm3`) vêm como texto com três casas decimais na origem; o contrato os converte para `double`. A unidade dos volumes é hm3 e a das cotas, metros (descrição oficial).
 - `unidade_perda_carga` indica se `perda_carga` está em porcentagem ou em metros (`m` ou `%`; nulo em parte dos reservatórios).
 - `codigo_reservatorio_planejamento` se repete em 3 códigos (`ITAIPU`, `P. AFONSO 1,2,3` e `HENRY BORDEN` têm mais de uma linha); use o nome do reservatório, a usina e o posto de vazão.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `codigo_reservatorio` (19 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** O bruto traz valores preenchidos com espaços em: `codigo_reservatorio` (19 linhas). O lake os grava sem espaços nas pontas; não é preciso aplicar `trim`.
 
 ## Exemplos
 

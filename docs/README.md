@@ -100,10 +100,10 @@ Os apelidos `programacao-por-dia` (os cinco) e `dessem` (os dois balanços) sele
 
 ## Como os conjuntos se relacionam
 
-- Os subsistemas (`N`, `NE`, `S`, `SE`) e o total `SIN` ligam carga, balanço, EAR, ENA, CMO e intercâmbios por `sigla_subsistema` (o código vem com espaços à direita em parte dos arquivos).
+- Os subsistemas (`N`, `NE`, `S`, `SE`) e o total `SIN` ligam carga, balanço, EAR, ENA, CMO e intercâmbios por `sigla_subsistema` (o código vem com espaços à direita em parte dos arquivos do bruto; o lake o grava sem espaços nas pontas, então `'N '` e `'N'` são o mesmo valor).
 - Os reservatórios ligam o cadastro (`reservatorio`), os dados hidrológicos, a EAR e a ENA por reservatório pelo nome e pelo código de planejamento (`codigo_reservatorio_planejamento`, texto), que se repete em alguns casos; confira a página de cada conjunto.
 - Os conjuntos do PMO e do NEWAVE ligam-se entre si por `codigo_pmo` (a edição). O `newave-matriz-pmo` e o `newave-previsao-unsi-pmo` descrevem as usinas que o NEWAVE recebe (`codigo_ceg`, `nome_usina`, `sigla_subsistema` com `SE/CO`); o `previsao-carga-global-pmo` usa `SECO` e as séries de carga e preços, `SE`.
-- Os cinco diários da programação ligam-se pelo dia e pelo patamar (`data_programacao`, `numero_patamar`). O `balanco-dessem-detalhe` e o `balanco-dessem-geral` pelo subsistema (`sigla_subsistema`, sem espaço no fim; no `programacao-diaria` e no `programacao-fluxo-controlado` a sigla vem com espaço à direita). O balanço é por subsistema e a programação é por usina, e as duas não fecham em soma: confira a página de cada um.
+- Os cinco diários da programação ligam-se pelo dia e pelo patamar (`data_programacao`, `numero_patamar`). O `balanco-dessem-detalhe` e o `balanco-dessem-geral` pelo subsistema (`sigla_subsistema`); a `sigla_subsistema` do `programacao-diaria` e a `sigla_submercado` do `programacao-fluxo-controlado` vêm com espaço à direita no bruto e, no lake, sem espaços nas pontas, de modo que cruzam por igualdade. O balanço é por subsistema e a programação é por usina, e as duas não fecham em soma: confira a página de cada um.
 - Usinas aparecem em `geracao-usina-2`, `fator-capacidade-2` e `capacidade-geracao`, ligáveis pelo `codigo_ceg` (código da ANEEL) e pelo identificador do ONS (`codigo_ons_usina`; `codigo_ons_usina_conjunto` no fator de capacidade).
 
 ## Quebras que valem para mais de um dataset

@@ -70,8 +70,8 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | — |
-| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | — |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | — |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | — |
 | `sigla_uf` | `id_estado` | texto | Sigla da unidade da federação onde está a usina. | — | — |
 | `nome_uf` | `nom_estado` | texto | Nome da unidade da federação, como o ONS publica. | — | — |
 | `nome_modalidade_operacao` | `nom_modalidadeoperacao` | texto | Modalidade de operação da usina (`TIPO I`, `TIPO II-A`...). | — | — |
@@ -96,13 +96,14 @@ Colunas do dicionário oficial que o arquivo não traz: `id_ons`.
 - Dataset `ons/capacidade-geracao`, sem partição (arquivo único); um Parquet por arquivo de origem.
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/capacidade-geracao.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `id_estado` → `sigla_uf`; `nom_estado` → `nome_uf`; `nom_modalidadeoperacao` → `nome_modalidade_operacao`; `nom_agenteproprietario` → `nome_agente_proprietario`; `nom_agenteoperador` → `nome_agente_operador`; `nom_tipousina` → `nome_tipo_usina`; `nom_usina` → `nome_usina`; `ceg` → `codigo_ceg`; `nom_unidadegeradora` → `nome_unidade_geradora`; `cod_equipamento` → `codigo_equipamento`; `num_unidadegeradora` → `codigo_operacional_unidade_geradora`; `nom_combustivel` → `nome_combustivel`; `dat_entradateste` → `data_liberacao_comissionamento`; `dat_entradaoperacao` → `data_liberacao_operacao_comercial`; `dat_desativacao` → `data_desativacao`; `val_potenciaefetiva` → `potencia_efetiva_mw`.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
 - **Sem histórico.** O ONS lê os dados das origens e atualiza o arquivo todo dia; o lake guarda só o retrato mais recente. Para uma série, guarde as versões do bruto.
 - `data_desativacao` nula significa unidade ativa (4.736 das 5.837 unidades em 2026-11).
 - O dicionário oficial lista `id_ons` (identificador da usina), mas o arquivo do ONS não traz essa coluna.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `nome_subsistema` (5.837 linhas); `codigo_equipamento` (5.837 linhas); `codigo_operacional_unidade_geradora` (5.837 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** O bruto traz valores preenchidos com espaços em: `nome_subsistema` (5.837 linhas); `codigo_equipamento` (5.837 linhas); `codigo_operacional_unidade_geradora` (5.837 linhas). O lake os grava sem espaços nas pontas; não é preciso aplicar `trim`.
 
 ## Exemplos
 

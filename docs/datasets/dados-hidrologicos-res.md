@@ -85,10 +85,10 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 1960 a 2026 |
-| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 1960 a 2026 |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | 1960 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | 1960 a 2026 |
 | `tipo_reservatorio` | `tip_reservatorio` | texto | Tipo do reservatório, em código de três letras do ONS (por exemplo, `RES` e `FIO`). | — | 1960 a 2026 |
-| `nome_bacia` | `nom_bacia` | texto | Nome da bacia em que o reservatório está localizado; preenchido com espaços à direita. | — | 1960 a 2026 |
+| `nome_bacia` | `nom_bacia` | texto | Nome da bacia em que o reservatório está localizado; a fonte o completa com espaços à direita e o lake o grava sem eles. | — | 1960 a 2026 |
 | `nome_ree` | `nom_ree` | texto | Nome do reservatório equivalente de energia (REE) do reservatório; nulo quando o reservatório não pertence a um REE. | — | 1960 a 2026 |
 | `codigo_reservatorio` | `id_reservatorio` | texto | Código do reservatório no ONS (por exemplo, `TOUHSA`). | — | 1960 a 2026 |
 | `nome_reservatorio` | `nom_reservatorio` | texto | Nome do reservatório. | — | 1960 a 2026 |
@@ -117,13 +117,14 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/dados-hidrologicos-res.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `tip_reservatorio` → `tipo_reservatorio`; `nom_bacia` → `nome_bacia`; `nom_ree` → `nome_ree`; `id_reservatorio` → `codigo_reservatorio`; `nom_reservatorio` → `nome_reservatorio`; `num_ordemcs` → `numero_ordem_cascata`; `cod_usina` → `codigo_usina_otimizacao`; `din_instante` → `data_medicao`; `val_nivelmontante` → `nivel_montante_m`; `val_niveljusante` → `nivel_jusante_m`; `val_volumeutilcon` → `percentual_volume_util_consistido`; `val_vazaoafluente` → `vazao_afluente_m3s`; `val_vazaoturbinada` → `vazao_turbinada_m3s`; `val_vazaovertida` → `vazao_vertida_m3s`; `val_vazaooutrasestruturas` → `vazao_outras_estruturas_m3s`; `val_vazaodefluente` → `vazao_defluente_m3s`; `val_vazaotransferida` → `vazao_transferida_m3s`; `val_vazaonatural` → `vazao_natural_m3s`; `val_vazaoartificial` → `vazao_artificial_m3s`; `val_vazaoincremental` → `vazao_incremental_m3s`; `val_vazaoevaporacaoliquida` → `vazao_evaporacao_liquida_m3s`; `val_vazaousoconsuntivo` → `vazao_uso_consuntivo_m3s`; `val_vazaoincrementalbruta` → `vazao_incremental_bruta_m3s`.
 - A partição vem do nome do arquivo (`DADOS_HIDROLOGICOS_RES_AAAA`) e não é uma coluna do Parquet.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - O ONS atualiza este conjunto três vezes ao dia (9h15, 14h15 e 17h) e avisa que os dados passam por consistência recorrente.
 - Em 2025 há duas repetições de `codigo_reservatorio` e `data_medicao` (reservatórios `PPPRNP` e `AMSAPI`, 2025-01-01) com `codigo_usina_otimizacao` diferentes.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `sigla_subsistema` (914.873 linhas); `nome_bacia` (3.507.984 linhas); `nome_ree` (665.664 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** O bruto traz valores preenchidos com espaços em: `sigla_subsistema` (914.873 linhas); `nome_bacia` (3.507.984 linhas); `nome_ree` (665.664 linhas). O lake os grava sem espaços nas pontas; não é preciso aplicar `trim`.
 
 ## Exemplos
 

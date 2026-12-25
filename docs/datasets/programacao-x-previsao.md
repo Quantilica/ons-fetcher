@@ -88,8 +88,8 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 |---|---|---|---|---|---|
 | `data_programacao` | `dat_programacao` | data | Dia da programação diária a que o registro se refere (no dicionário do ONS, "Data de Referência da Programação Diária"). É o mesmo dia do nome do arquivo em todos os arquivos conferidos. | — | 2024-10 a 2026-12 |
 | `numero_patamar` | `num_patamar` | inteiro | Número do patamar da programação, de 1 a 48: cada dia tem 48 patamares de meia hora. Dedução, que o dicionário do ONS não confirma (diz só "Número do Patamar"): o patamar 1 é o intervalo de 00:00 a 00:30, porque a geração fotovoltaica do balanço é zero nos patamares 1 e 48 e tem o pico entre o 23 e o 27, e a demanda tem o mínimo no 9 e o máximo no 40. | — | 2024-10 a 2026-12 |
-| `codigo_usina_pdp` | `cod_usinapdp` | texto | Código da usina no PDP (no dicionário do ONS, "Código da Usina no PDP"; o ONS não expande a sigla), completado com espaços à direita até 12 posições (`RFMNR       `), como o ONS publica. Com o dia e o patamar, identifica a linha (nenhuma repetição nos arquivos conferidos). | — | 2024-10 a 2026-12 |
-| `nome_usina_pdp` | `nom_usinapdp` | texto | Nome da usina no PDP, como o ONS publica (`CJ MONTE DO RONCA`), completado com espaços à direita até 30 posições. O nome de um mesmo código muda entre arquivos em 38 dos 714 códigos. | — | 2024-10 a 2026-12 |
+| `codigo_usina_pdp` | `cod_usinapdp` | texto | Código da usina no PDP (no dicionário do ONS, "Código da Usina no PDP"; o ONS não expande a sigla), que a fonte completa com espaços à direita até 12 posições (`RFMNR       `); o lake o grava sem espaços nas pontas (`RFMNR`). Com o dia e o patamar, identifica a linha (nenhuma repetição nos arquivos conferidos). | — | 2024-10 a 2026-12 |
+| `nome_usina_pdp` | `nom_usinapdp` | texto | Nome da usina no PDP, como o ONS publica (`CJ MONTE DO RONCA`), que a fonte completa com espaços à direita até 30 posições; o lake o grava sem espaços nas pontas. O nome de um mesmo código muda entre arquivos em 38 dos 714 códigos. | — | 2024-10 a 2026-12 |
 | `previsao_mw` | `val_previsao` | número | Valor previsto de geração da usina eólica ou solar no patamar, em MW (no dicionário do ONS, "Valor Previsto em MW"). | MW | 2024-10 a 2026-12 |
 | `programado_mw` | `val_programado` | número | Valor programado de geração da usina eólica ou solar no patamar, em MW (no dicionário do ONS, "Valor Programado em MW"). É menor que a previsão em 8,5% das linhas e maior em 7.272 delas (0,03%). | MW | 2024-10 a 2026-12 |
 
@@ -100,10 +100,11 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Dataset novo: não há nomes anteriores a mapear.
 - A partição vem do nome do arquivo (`PROGRAMACAO_X_PREVISAO_AAAA_MM_DD`) e não é uma coluna do Parquet; coincide com o ano e o mês de `data_programacao` em todos os arquivos convertidos.
 - O dia é uma coluna, não uma partição: com um Parquet por dia, a leitura de um dia só abre um arquivo.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
-- `codigo_usina_pdp` e `nome_usina_pdp` vêm com espaços à direita (12 e 30 posições), como o ONS publica; aplique `trim` ao juntar. O PDP não é expandido pelo dicionário.
+- `codigo_usina_pdp` e `nome_usina_pdp` vêm com espaços à direita no bruto (12 e 30 posições); o lake os grava sem eles (`'RFMNR'`). O PDP não é expandido pelo dicionário.
 - O programado é menor que a previsão em 8,5% das linhas e maior em 7.272 (0,03%). Que a diferença seja corte de geração (restrição) é dedução, não consta na fonte.
 - 38 dos 714 códigos mudam de nome entre arquivos; junte por `codigo_usina_pdp`.
 - O arquivo de 2025-05-31 foi republicado pelo ONS em 2025-06-04 em outra forma (o dia como inteiro `20250531`, o patamar como inteiro de 64 bits e as medidas como número); o contrato lê as duas formas e o Parquet do lake sai igual.

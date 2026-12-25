@@ -76,7 +76,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
 | `data_hora_inicio_periodo` | `din_instante` | data e hora | Início do período de agregação (uma hora) do intercâmbio. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão. | — | 2000 a 2026 |
-| `nome_pais_destino` | `nom_paisdestino` | texto | Nome do país de destino da energia (Argentina, Paraguai, Uruguai, Venezuela), como o ONS publica; a caixa e o espaço no fim variam entre arquivos. | — | 2000 a 2026 |
+| `nome_pais_destino` | `nom_paisdestino` | texto | Nome do país de destino da energia (Argentina, Paraguai, Uruguai, Venezuela), como o ONS publica; a caixa varia entre arquivos; o espaço no fim que a fonte traz em parte deles não vai para o lake. | — | 2000 a 2026 |
 | `intercambio_verificado_mwmed` | `val_intercambiomwmed` | número | Intercâmbio verificado na hora, em MWmed: soma do fluxo de potência ativa nas conversoras de frequência de fronteira entre os dois países. | MWmed | 2000 a 2026 |
 | `intercambio_programado_mwmed` | `val_intercambioprogmwmed` | número | Intercâmbio programado na hora, em MWmed. O ONS passou a publicá-lo em 2026; antes, nulo. | MWmed | 2026 |
 
@@ -86,13 +86,14 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/intercambio-internacional.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `din_instante` → `data_hora_inicio_periodo`; `nom_paisdestino` → `nome_pais_destino`; `val_intercambiomwmed` → `intercambio_verificado_mwmed`; `val_intercambioprogmwmed` → `intercambio_programado_mwmed`.
 - A partição vem do nome do arquivo (`INTERCAMBIO_INTERNACIONAL_AAAA`) e não é uma coluna do Parquet.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - **Formatos mistos.** De 2000 a 2022 o ONS só publica CSV, com ponto decimal; desde 2023 há Parquet. O contrato dá o mesmo tipo às duas eras (`data_hora_inicio_periodo` é `timestamp` e as medidas são `double`), então não é preciso `CAST` nos arquivos antigos.
-- O nome do país vem preenchido com espaços à direita (30 caracteres): use `trim`.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `nome_pais_destino` (15.168 linhas). Aplique `trim` antes de juntar ou agrupar.
+- O nome do país vem preenchido com espaços à direita no bruto (30 caracteres); o lake o grava sem eles.
+- **Espaços nas pontas do texto.** O bruto traz valores preenchidos com espaços em: `nome_pais_destino` (15.168 linhas). O lake os grava sem espaços nas pontas; não é preciso aplicar `trim`.
 
 ## Exemplos
 
@@ -102,7 +103,7 @@ Intercâmbio médio com cada país em 2026, em MWmed.
 import duckdb
 
 duckdb.sql("""
-    SELECT trim(nome_pais_destino) AS pais, round(avg(intercambio_verificado_mwmed), 0) AS mwmed
+    SELECT nome_pais_destino AS pais, round(avg(intercambio_verificado_mwmed), 0) AS mwmed
     FROM read_parquet('lake/ons/intercambio-internacional/**/*.parquet', hive_partitioning = true, union_by_name = true)
     WHERE ano = 2026
     GROUP BY 1

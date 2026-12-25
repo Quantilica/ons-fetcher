@@ -73,8 +73,8 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
-| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2000 a 2026 |
-| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2000 a 2026 |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | 2000 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | 2000 a 2026 |
 | `data_medicao` | `ena_data` | data | Dia observado da medida. | — | 2000 a 2026 |
 | `energia_natural_afluente_bruta_mwmed` | `ena_bruta_regiao_mwmed` | número | Energia natural afluente (ENA) bruta, em MWmed. | MWmed | 2000 a 2026 |
 | `percentual_energia_natural_afluente_bruta_mlt` | `ena_bruta_regiao_percentualmlt` | número | ENA bruta, em percentual da média de longo termo (MLT). | % da MLT | 2000 a 2026 |
@@ -87,12 +87,13 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/ena-diario-por-subsistema.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `ena_data` → `data_medicao`; `ena_bruta_regiao_mwmed` → `energia_natural_afluente_bruta_mwmed`; `ena_bruta_regiao_percentualmlt` → `percentual_energia_natural_afluente_bruta_mlt`; `ena_armazenavel_regiao_mwmed` → `energia_natural_afluente_armazenavel_mwmed`; `ena_armazenavel_regiao_percentualmlt` → `percentual_energia_natural_afluente_armazenavel_mlt`.
 - A partição vem do nome do arquivo (`ENA_DIARIO_SUBSISTEMA_AAAA`) e não é uma coluna do Parquet.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - `data_medicao` é `date`: o ONS publica o dia como texto `AAAA-MM-DD` e o contrato o converte.
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `sigla_subsistema` (19.630 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** O bruto traz valores preenchidos com espaços em: `sigla_subsistema` (19.630 linhas). O lake os grava sem espaços nas pontas; não é preciso aplicar `trim`.
 
 ## Exemplos
 

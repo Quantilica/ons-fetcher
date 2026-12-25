@@ -105,6 +105,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - A partição vem do nome do arquivo (`NEWAVE_RESULTADOS_PMO_AAAA_MM`) e não é uma coluna do Parquet; coincide com `codigo_pmo`.
 - **Infinito.** Nas faixas `_inf` e `_sup` o ONS publica `-inf` e `inf` ("sem limite"), 35% das linhas. O contrato tipado não guarda infinito: o conversor grava nulo em `valor_variavel` e marca `sem_limite = true` (coluna que ele acrescenta). O sinal fica no patamar (`_inf` era `-inf`, `_sup` era `inf`, conferido nos 13 arquivos). Nulo com `sem_limite = false` é valor ausente na fonte (35.618 valores nos 13 arquivos).
 - **Leitura em fluxo.** Cada arquivo tem mais de 30 milhões de linhas; o Parquet com mais de 5 milhões de linhas é lido e gravado em fluxo (medido na conversão dos 13 arquivos: 1,5 GB de memória e 6 minutos), com o mesmo resultado da leitura de uma vez.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 

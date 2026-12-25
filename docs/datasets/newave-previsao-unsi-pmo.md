@@ -101,6 +101,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/newave-previsao-unsi-pmo.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet (ou o CSV, `;`, todo como texto) e grava o Parquet tipado, igual em todos os arquivos: números como `double`, datas como `date` e códigos como texto. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Dataset novo: não há nomes anteriores a mapear.
 - A partição vem do nome do arquivo (`NEWAVE_PREVISAO_UNSI_PMO_AAAA_MM`) e não é uma coluna do Parquet; coincide com `codigo_pmo`.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 

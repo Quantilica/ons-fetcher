@@ -57,11 +57,11 @@ O Parquet do lake é **tipado** e tem nomes descritivos em português (`din_inst
 
 Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.columns.toml` empacotado com o fetcher. Ele é a fonte única de nomes e tipos: diz o nome da coluna no lake, o nome na fonte, o tipo, o formato da data, as sentinelas que viram nulo e a descrição e a unidade que alimentam a documentação. O conversor o lê por `ons_fetcher.lake.contrato(dataset_id)`; o rodapé do arquivo registra `quantilica.schema_version`, `quantilica.contract.version` e a contagem de valores que viraram nulo por falha de conversão (`quantilica.cast_nulls`).
 
-- Uma coluna nova no arquivo do ONS **faz a conversão do arquivo falhar**, com o nome da coluna na mensagem: declare-a no contrato (e suba `contract_version`) antes de reconverter.
+- Uma coluna nova no arquivo do ONS **faz a conversão do arquivo falhar**, com o nome da coluna na mensagem: declare-a no contrato (e suba `contract_version`; coluna de texto leva `limpeza = "aparar"`, e um teste reprova a que não levar) antes de reconverter.
 - Um valor que não converte para o tipo derruba o arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e é contado no rodapé.
 - Mudar o contrato (versão ou conteúdo) faz o próximo `convert` reconverter os arquivos, sem `--force`.
 - O Parquet com mais de 5 milhões de linhas (um arquivo de `newave-resultados-pmo` tem 35 milhões) é lido e gravado em fluxo, sem carregar o arquivo inteiro; o resultado é o mesmo.
-- Os textos de largura fixa do ONS (`NORDESTE       `, `N `) são espelhados como vêm, com os espaços; aplique `trim` ao juntar.
+- Os textos de largura fixa do ONS (`NORDESTE       `, `N `) são gravados no lake sem espaços nas pontas (`NORDESTE`, `N`; tira também tabulação, quebra de linha e o espaço sem quebra); o bruto preserva o original. O texto que fica vazio depois de aparar vira nulo.
 
 ## Cobertura do catálogo
 

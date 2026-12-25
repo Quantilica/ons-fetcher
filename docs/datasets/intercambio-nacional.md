@@ -76,10 +76,10 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 | Coluna no lake | Na fonte | Tipo | Descrição | Unidade / códigos | Período |
 |---|---|---|---|---|---|
 | `data_hora_inicio_periodo` | `din_instante` | data e hora | Início do período de agregação (uma hora) do intercâmbio. O ONS não informa fuso: o valor é o horário de Brasília (UTC-3) da fonte, gravado sem fuso e sem conversão. | — | 2000 a 2026 |
-| `sigla_subsistema_origem` | `id_subsistema_origem` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2000 a 2026 |
-| `nome_subsistema_origem` | `nom_subsistema_origem` | texto | Nome do subsistema do SIN, como o ONS publica (origem). A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2000 a 2026 |
-| `sigla_subsistema_destino` | `id_subsistema_destino` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2000 a 2026 |
-| `nome_subsistema_destino` | `nom_subsistema_destino` | texto | Nome do subsistema do SIN, como o ONS publica (destino). A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2000 a 2026 |
+| `sigla_subsistema_origem` | `id_subsistema_origem` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | 2000 a 2026 |
+| `nome_subsistema_origem` | `nom_subsistema_origem` | texto | Nome do subsistema do SIN, como o ONS publica (origem). A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | 2000 a 2026 |
+| `sigla_subsistema_destino` | `id_subsistema_destino` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | 2000 a 2026 |
+| `nome_subsistema_destino` | `nom_subsistema_destino` | texto | Nome do subsistema do SIN, como o ONS publica (destino). A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | 2000 a 2026 |
 | `intercambio_verificado_mwmed` | `val_intercambiomwmed` | número | Intercâmbio verificado na hora, em MWmed: soma do fluxo de potência ativa nas linhas de transmissão de fronteira entre os dois subsistemas. | MWmed | 2000 a 2026 |
 | `intercambio_programado_mwmed` | `val_intercambioprogmwmed` | número | Intercâmbio programado na hora, em MWmed. O ONS passou a publicá-lo em 2026; antes, nulo. | MWmed | 2026 |
 
@@ -89,13 +89,14 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/intercambio-nacional.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `din_instante` → `data_hora_inicio_periodo`; `id_subsistema_origem` → `sigla_subsistema_origem`; `nom_subsistema_origem` → `nome_subsistema_origem`; `id_subsistema_destino` → `sigla_subsistema_destino`; `nom_subsistema_destino` → `nome_subsistema_destino`; `val_intercambiomwmed` → `intercambio_verificado_mwmed`; `val_intercambioprogmwmed` → `intercambio_programado_mwmed`.
 - A partição vem do nome do arquivo (`INTERCAMBIO_NACIONAL_AAAA`) e não é uma coluna do Parquet.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
 - **Cada arquivo é a série do período, com o ano corrente em atualização.** O ONS reenvia o arquivo do ano (ou do mês) corrente e avisa que os dados passam por consistência; valores já publicados podem mudar. Reconverta depois de cada atualização antes de fechar um período.
 - **Formatos mistos.** De 2000 a 2022 o ONS só publica CSV, com ponto decimal; desde 2023 há Parquet. O contrato dá o mesmo tipo às duas eras (`data_hora_inicio_periodo` é `timestamp` e as medidas são `double`), então não é preciso `CAST` nos arquivos antigos.
 - O valor é negativo quando o fluxo vai no sentido contrário ao par origem e destino da linha (nas amostras conferidas há pares com sinal negativo).
-- **Espaços nas pontas do texto.** Há valores preenchidos com espaços em: `nome_subsistema_origem` (30.528 linhas); `nome_subsistema_destino` (30.528 linhas). Aplique `trim` antes de juntar ou agrupar.
+- **Espaços nas pontas do texto.** O bruto traz valores preenchidos com espaços em: `nome_subsistema_origem` (30.528 linhas); `nome_subsistema_destino` (30.528 linhas). O lake os grava sem espaços nas pontas; não é preciso aplicar `trim`.
 
 ## Exemplos
 

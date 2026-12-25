@@ -105,6 +105,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Dataset novo: não há nomes anteriores a mapear.
 - A partição vem do nome do arquivo (`BALANCO_DESSEM_GERAL_AAAA_MM_DD`) e não é uma coluna do Parquet; coincide com o ano e o mês de `data_programacao` em todos os arquivos convertidos.
 - O dia é uma coluna, não uma partição: com um Parquet por dia, a leitura de um dia só abre um arquivo.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
@@ -114,7 +115,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - O patamar é de meia hora e o patamar 1 começa à meia-noite: é dedução (o dicionário diz só "Número do Patamar"); ver a página do `balanco-dessem-detalhe`.
 - A unidade é MW, como diz o dicionário; que seja a potência média da meia hora é dedução.
 - `consumo_elevatoria_mw` tem duas casas decimais nos arquivos deste conjunto e três no detalhe; o lake grava `double` nos dois.
-- `sigla_subsistema` vem sem espaço à direita (`'N'`, `'NE'`, `'S'`, `'SE'`); na `programacao-diaria` e na `programacao-fluxo-controlado` a sigla vem com espaços à direita (`'N '`, `'S  '`), e para cruzar com elas é preciso aplicar `trim` do outro lado.
+- `sigla_subsistema` é `'N'`, `'NE'`, `'S'` ou `'SE'`. Na `programacao-diaria` (`sigla_subsistema`) e na `programacao-fluxo-controlado` (`sigla_submercado`) a fonte completa a sigla com espaços à direita (`'N '`, `'S  '`) e o lake a grava sem eles, de modo que as siglas cruzam por igualdade.
 
 ## Exemplos
 

@@ -101,12 +101,13 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/newave-matriz-pmo.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet (ou o CSV, `;`, todo como texto) e grava o Parquet tipado, igual em todos os arquivos: números como `double`, datas como `date` e códigos como texto. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Dataset novo: não há nomes anteriores a mapear.
 - A partição vem do nome do arquivo (`NEWAVE_MATRIZ_PMO_AAAA_MM`) e não é uma coluna do Parquet; coincide com `codigo_pmo`.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
 - **Não há chave única.** Em cada arquivo, de 280 a 351 linhas repetem a combinação usina, unidade geradora, data e tipo de simulação (as repetições são da fonte e o lake as preserva). Some `potencia_mw` por data só depois de decidir como tratá-las.
 - `sigla_subsistema` usa `SE/CO` para o Sudeste/Centro-Oeste, e as demais séries do ONS usam `SE`. Um registro de 2025-12 traz `Corrigir CEG` no lugar da sigla.
-- `codigo_ceg` nem sempre é um CEG da ANEEL: os blocos de micro e minigeração distribuída (`MMGD`) trazem um código convencional (`MMGD.FF.UF.999998-D.VV`) e algumas usinas do modelo trazem o número ou o nome da usina.
+- `codigo_ceg` nem sempre é um CEG da ANEEL: os blocos de micro e minigeração distribuída (`MMGD`) trazem um código convencional (`MMGD.FF.UF.999998-D.VV`) e algumas usinas do modelo trazem o número ou o nome da usina. Em 39 linhas do bruto o CEG de uma usina de Rondônia termina com um espaço sem quebra (U+00A0, `UHE.PH.RO.027448-8.01`); o lake o grava sem ele.
 - `nome_combustivel` e `nome_usina` mudam de grafia entre registros (`Água` e `Agua`; `Bagaço de Cana`, `Bagaço De Cana` e `Bagaço de cana`) e o lake não os unifica. `nome_combustivel` e `sigla_uf` são nulos em parte das usinas.
 - O lake não acumula os movimentos em potência instalada: `potencia_mw` é o movimento de cada linha, como o ONS publica.
 

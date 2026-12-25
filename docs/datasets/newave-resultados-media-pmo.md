@@ -103,6 +103,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Dataset novo: não há nomes anteriores a mapear.
 - A partição vem do nome do arquivo (`NEWAVE_RESULTADOS_MEDIA_PMO_AAAA_MM`) e não é uma coluna do Parquet; coincide com `codigo_pmo`.
 - No Parquet de 2026-12, `dat_inicio` é texto (`AAAA-MM-DD`), e no conjunto completo é data; o contrato lê as duas formas e grava `date`.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 

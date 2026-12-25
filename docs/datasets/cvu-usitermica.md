@@ -80,8 +80,8 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 | `numero_revisao_pmo` | `num_revisao` | inteiro | Número da revisão do PMO (0 é a versão inicial). | número da revisão | 2005 a 2026 |
 | `nome_semana_operativa` | `nom_semanaoperativa` | texto | Nome do estudo da semana operativa (por exemplo, `PMO Abril 2005`). | — | 2005 a 2026 |
 | `codigo_usina_planejamento` | `cod_usinaplanejamento` | texto | Código da usina nos modelos de planejamento e programação da operação; texto, não número. | — | 2005 a 2026 |
-| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica. | — | 2005 a 2026 |
-| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `). | — | 2005 a 2026 |
+| `sigla_subsistema` | `id_subsistema` | texto | Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`). | — | 2005 a 2026 |
+| `nome_subsistema` | `nom_subsistema` | texto | Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake. | — | 2005 a 2026 |
 | `nome_usina` | `nom_usina` | texto | Nome da usina termelétrica, como o ONS publica (abreviado). | — | 2005 a 2026 |
 | `valor_custo_variavel_unitario` | `val_cvu` | decimal | Custo variável unitário (CVU) da usina na semana, em R$/MWh. | R$/MWh | 2005 a 2026 |
 
@@ -91,6 +91,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/cvu-usitermica.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `dat_iniciosemana` → `data_inicio_semana_operativa`; `dat_fimsemana` → `data_fim_semana_operativa`; `ano_referencia` → `ano_referencia_pmo`; `mes_referencia` → `mes_referencia_pmo`; `num_revisao` → `numero_revisao_pmo`; `nom_semanaoperativa` → `nome_semana_operativa`; `cod_usinaplanejamento` → `codigo_usina_planejamento`; `id_subsistema` → `sigla_subsistema`; `nom_subsistema` → `nome_subsistema`; `nom_usina` → `nome_usina`; `val_cvu` → `valor_custo_variavel_unitario`.
 - A partição vem do nome do arquivo (`CVU_USINA_TERMICA_AAAA`) e não é uma coluna do Parquet.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 

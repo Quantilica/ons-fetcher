@@ -86,6 +86,7 @@ Descrições do dicionário de dados do ONS (JSON publicado com o conjunto), ada
 - Os nomes e os tipos das colunas vêm do contrato de colunas do fetcher (`contratos/ena-diario-por-bacia.columns.toml`), que guarda também o nome de cada coluna no arquivo do ONS (`nome_na_fonte`). O conversor lê o Parquet ou o CSV (`;`, UTF-8 ou ISO-8859-1; o CSV todo como texto) e grava o Parquet tipado, igual em todos os anos: números como `double` (ou `decimal(18,2)` nos preços), datas como `date`, instantes como `timestamp` sem fuso (horário de Brasília) e códigos como texto. Os números que o ONS publica como texto (oito casas decimais, zero como `0E-8`) e o texto vazio nas colunas numéricas (nulo) passam pelo mesmo contrato. Uma coluna nova no arquivo do ONS faz a conversão falhar, com o nome da coluna, até o contrato a declarar.
 - Nomes anteriores (lake gerado antes do contrato de colunas; reconstruir a fonte, não reconverter por cima): `nom_bacia` → `nome_bacia`; `ena_data` → `data_medicao`; `ena_bruta_bacia_mwmed` → `energia_natural_afluente_bruta_mwmed`; `ena_bruta_bacia_percentualmlt` → `percentual_energia_natural_afluente_bruta_mlt`; `ena_armazenavel_bacia_mwmed` → `energia_natural_afluente_armazenavel_mwmed`; `ena_armazenavel_bacia_percentualmlt` → `percentual_energia_natural_afluente_armazenavel_mlt`.
 - A partição vem do nome do arquivo (`ENA_DIARIO_BACIAS_AAAA`) e não é uma coluna do Parquet.
+- O texto é gravado sem espaços nas pontas (o bruto preserva o original); o texto que fica vazio depois de aparar vira nulo.
 
 ## Cuidados de uso
 
