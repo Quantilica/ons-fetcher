@@ -21,7 +21,7 @@ dataset:
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-25
-  versao_fetcher: 0.6.0
+  versao_fetcher: 0.7.0
 ---
 
 # Previsão de Carga Global para o PMO
@@ -53,7 +53,7 @@ Acompanhamento e previsão da carga global para o Programa Mensal da Operação 
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-25 |
-| Versão do fetcher | 0.6.0 |
+| Versão do fetcher | 0.7.0 |
 
 ## Origem e coleta
 

@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### Adicionado
 
 - **Coleta incremental dos cinco conjuntos diários da programação**, antes só declarados no catálogo: `balanco-dessem-detalhe`, `balanco-dessem-geral`, `programacao-diaria`, `programacao-fluxo-controlado` e `programacao-x-previsao` (33 conjuntos R1 no total). Um arquivo por dia no bucket do ONS, de 2024-10-01 ou 2025-05-23 em diante (3.590 arquivos Parquet, cerca de 270 MB). Cada um é o próprio `group`, a própria pasta do bruto e o próprio dataset do lake, com ids na gramática do identificador (no lugar dos slugs com sublinhado do catálogo anterior; o CKAN segue com `balanco_dessem_geral` etc. em `ckan_slug`). O grupo `programacao` fica só com os dois conjuntos listados e os apelidos `programacao-por-dia` (os cinco) e `dessem` (os dois balanços) selecionam grupos de uma vez; `programacao-da-operacao` passa a incluí-los.

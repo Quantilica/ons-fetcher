@@ -26,7 +26,7 @@ dataset:
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-25
-  versao_fetcher: 0.6.0
+  versao_fetcher: 0.7.0
 ---
 
 # DESSEM - Balanço de Energia Detalhado
@@ -58,7 +58,7 @@ Balanço de energia da programação diária do modelo DESSEM, por subsistema e 
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-25 |
-| Versão do fetcher | 0.6.0 |
+| Versão do fetcher | 0.7.0 |
 
 ## Origem e coleta
 
