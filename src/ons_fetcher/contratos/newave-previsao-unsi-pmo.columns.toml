@@ -3,13 +3,14 @@
 
 [dataset]
 id = "newave-previsao-unsi-pmo"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "codigo_pmo"
 nome_na_fonte = ["cod_pmo"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o arquivo se refere, no formato `AAAA-MM`. É o mesmo mês do nome do arquivo."
@@ -18,6 +19,7 @@ descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o 
 nome = "nome_tipo_fonte"
 nome_na_fonte = ["tip_fonte"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Tipo da fonte das usinas não simuladas individualmente: `EOL`, `PCH`, `UFV`, `PCT` e as respectivas parcelas de micro e minigeração distribuída (`EOL MMGD`, `PCH MMGD`, `PCT MMGD`, `UFV MMGD`)."
 
@@ -25,6 +27,7 @@ descricao = "Tipo da fonte das usinas não simuladas individualmente: `EOL`, `PC
 nome = "sigla_subsistema"
 nome_na_fonte = ["sgl_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Sigla do subsistema da usina no modelo NEWAVE: `N` (Norte), `NE` (Nordeste), `S` (Sul) e `SE/CO` (Sudeste/Centro-Oeste, que as demais séries do ONS chamam `SE`)."
 
@@ -32,6 +35,7 @@ descricao = "Sigla do subsistema da usina no modelo NEWAVE: `N` (Norte), `NE` (N
 nome = "nome_usina"
 nome_na_fonte = ["nom_usina"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Nome da usina (ou do bloco de usinas), como o ONS publica; a caixa varia entre registros."
 
@@ -39,18 +43,21 @@ descricao = "Nome da usina (ou do bloco de usinas), como o ONS publica; a caixa 
 nome = "codigo_ceg"
 nome_na_fonte = ["cod_ceg"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código do Empreendimento de Geração (CEG) da ANEEL (`EOL.CV.MA.033686-6.01`). Os blocos de micro e minigeração distribuída trazem um código convencional (`MMGD.PCT.AL.999998-D.VV`) e uma usina eólica traz `99999`."
 
 [[coluna]]
 nome = "sigla_uf"
 nome_na_fonte = ["sgl_uf"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Sigla da unidade da federação da usina."
 
 [[coluna]]
 nome = "nome_patamar"
 nome_na_fonte = ["nom_patamar"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Patamar de carga do NEWAVE, com o número na frente: `0_Medio` (média do mês), `1_Pesado`, `2_Media` e `3_Leve`."
 

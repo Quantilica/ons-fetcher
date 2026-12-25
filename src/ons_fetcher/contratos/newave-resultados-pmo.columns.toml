@@ -3,13 +3,14 @@
 
 [dataset]
 id = "newave-resultados-pmo"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "codigo_pmo"
 nome_na_fonte = ["cod_pmo"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o arquivo se refere, no formato `AAAA-MM`. É o mesmo mês do nome do arquivo."
@@ -26,6 +27,7 @@ descricao = "Data de início do período a que o resultado se refere (primeiro d
 nome = "nome_cenario"
 nome_na_fonte = ["nom_cenario"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Cenário estatístico dos resultados: `mean` (média), `median` (mediana), `min`, `max` e os percentis `p5` a `p95` (de 5 em 5)."
 
@@ -33,6 +35,7 @@ descricao = "Cenário estatístico dos resultados: `mean` (média), `median` (me
 nome = "sigla_tipo_agregacao"
 nome_na_fonte = ["tip_agregacao"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Nível de agregação do elemento: `UHE` (usina hidrelétrica), `UTE` (usina termelétrica), `REE` (reservatório equivalente de energia), `SBM` (subsistema) e `SBP` (par de subsistemas, para os intercâmbios)."
 
@@ -40,6 +43,7 @@ descricao = "Nível de agregação do elemento: `UHE` (usina hidrelétrica), `UT
 nome = "codigo_elemento"
 nome_na_fonte = ["cod_elemento"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Código do elemento: da usina, do REE, do subsistema ou do SIN; no `SBP`, o par de subsistemas (`1-2`). Texto, para não perder o par."
 
@@ -47,6 +51,7 @@ descricao = "Código do elemento: da usina, do REE, do subsistema ou do SIN; no 
 nome = "nome_elemento"
 nome_na_fonte = ["nom_elemento"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Nome do elemento, como o ONS publica (`STA CLARA MG`)."
 
@@ -54,6 +59,7 @@ descricao = "Nome do elemento, como o ONS publica (`STA CLARA MG`)."
 nome = "codigo_variavel"
 nome_na_fonte = ["cod_variavel"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Identificador da variável do NEWAVE (`GHID`, geração hidráulica)."
@@ -62,6 +68,7 @@ descricao = "Identificador da variável do NEWAVE (`GHID`, geração hidráulica
 nome = "nome_variavel"
 nome_na_fonte = ["nom_variavel"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Nome completo da variável, com a unidade entre colchetes (`Geração Hidráulica [MWmes]`)."
 
@@ -69,6 +76,7 @@ descricao = "Nome completo da variável, com a unidade entre colchetes (`Geraç�
 nome = "nome_patamar"
 nome_na_fonte = ["nom_patamar"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Patamar de carga com o número na frente: `0_Média`, `1_Pesado`, `2_Médio` e `3_Leve`; no arquivo completo, também as faixas inferior (`_inf`) e superior (`_sup`) de cada patamar (`0_inf`, `0_sup`...)."
 

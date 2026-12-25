@@ -3,7 +3,7 @@
 
 [dataset]
 id = "programacao-diaria"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
@@ -27,6 +27,7 @@ descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 pat
 nome = "codigo_exibicao_usina"
 nome_na_fonte = ["cod_exibicaousina"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Código de exibição da usina na programação (`CEUCZ`, `ALBENB`...), como o ONS publica. Com o dia e o patamar, identifica a linha (nenhuma repetição nos arquivos conferidos)."
@@ -35,6 +36,7 @@ descricao = "Código de exibição da usina na programação (`CEUCZ`, `ALBENB`.
 nome = "nome_usina"
 nome_na_fonte = ["nom_usina"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Nome da usina, como o ONS publica (`EOL ICARAIZINHO`, `AGUA VERMELHA`)."
 
@@ -42,6 +44,7 @@ descricao = "Nome da usina, como o ONS publica (`EOL ICARAIZINHO`, `AGUA VERMELH
 nome = "nome_tipo_geracao"
 nome_na_fonte = ["tip_geracao"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Tipo de geração da usina: `EÓLICA`, `HIDRÁULICA`, `SOLAR` ou `TÉRMICA` (os quatro valores dos arquivos conferidos)."
 
@@ -49,33 +52,39 @@ descricao = "Tipo de geração da usina: `EÓLICA`, `HIDRÁULICA`, `SOLAR` ou `T
 nome = "nome_modalidade_operacao"
 nome_na_fonte = ["nom_modalidadeoperacao"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Modalidade de operação da usina na programação (`TIPO I`, `TIPO II-A`, `TIPO II-B`, `TIPO II-C`, `TIPO III`), como o ONS publica. Nulo em 12,5% das linhas térmicas (487 usinas) e numa usina hidráulica; as eólicas e solares sempre a trazem."
 
 [[coluna]]
 nome = "sigla_subsistema"
 nome_na_fonte = ["id_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
-descricao = "Sigla do subsistema da usina: `N`, `NE`, `S` e `SE` (Sudeste/Centro-Oeste). A sigla de uma letra vem com um espaço à direita (`'N '`, `'S '`; `'NE'` e `'SE'` vêm sem espaço), como o ONS publica; o valor não é aparado. Por isso a coluna não é chave de cruzamento: nos balanços do DESSEM a mesma sigla vem sem o espaço (`'N'`, `'S'`), e a junção por igualdade só casa depois de `trim` dos dois lados."
+chave_cruzamento = true
+descricao = "Sigla do subsistema da usina: `N`, `NE`, `S` e `SE` (Sudeste/Centro-Oeste). A fonte completa a sigla com espaços à direita (`'N '`, `'S '`); o lake grava o texto sem espaços nas pontas (`'N'`, `'S'`), como nos balanços do DESSEM, e a coluna cruza por igualdade com a `sigla_subsistema` deles."
 
 [[coluna]]
 nome = "nome_subsistema"
 nome_na_fonte = ["nom_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
-descricao = "Nome do subsistema, como o ONS publica: `SUBSISTEMA NORDESTE`, `SUBSISTEMA NORTE`, `SUBSISTEMA SUDESTE` e `SUBSISTEMA SUL`, completados com espaços à direita até 60 posições."
+descricao = "Nome do subsistema, como o ONS publica: `SUBSISTEMA NORDESTE`, `SUBSISTEMA NORTE`, `SUBSISTEMA SUDESTE` e `SUBSISTEMA SUL`, que a fonte completa com espaços à direita até 60 posições; o lake os grava sem espaços nas pontas."
 
 [[coluna]]
 nome = "sigla_uf"
 nome_na_fonte = ["id_estado"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Sigla da unidade da federação onde a usina está (no dicionário do ONS, \"Sigla do Estado Onde Está Localizada a Usina\"). Nula em 2.229 usinas solares, todas de micro e minigeração distribuída (`MMGD Fotovoltaica Totalizada...`; outras 2.301 usinas `MMGD` trazem a UF) e em 235 usinas térmicas."
 
 [[coluna]]
 nome = "nome_uf"
 nome_na_fonte = ["nom_estado"]
 tipo = "string"
-descricao = "Nome da unidade da federação, como o ONS publica, em maiúsculas e sem acento (`CEARA`), completado com espaços à direita até 30 posições. Nulo quando `sigla_uf` é nula."
+limpeza = "aparar"
+descricao = "Nome da unidade da federação, como o ONS publica, em maiúsculas e sem acento (`CEARA`), que a fonte completa com espaços à direita até 30 posições; o lake o grava sem espaços nas pontas. Nulo quando `sigla_uf` é nula."
 
 [[coluna]]
 nome = "geracao_programada_mwmed"

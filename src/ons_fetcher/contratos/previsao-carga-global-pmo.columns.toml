@@ -3,7 +3,7 @@
 
 [dataset]
 id = "previsao-carga-global-pmo"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
@@ -18,6 +18,7 @@ descricao = "Ano de referência da carga. O Parquet do ONS o traz como número d
 nome = "sigla_mes_referencia"
 nome_na_fonte = ["mes_referencia"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Mês de referência da carga, pela sigla de três letras em português (`JAN`, `FEV`, `MAR`, `ABR`, `MAI`, `JUN`, `JUL`, `AGO`, `SET`, `OUT`, `NOV`, `DEZ`)."
@@ -26,6 +27,7 @@ descricao = "Mês de referência da carga, pela sigla de três letras em portugu
 nome = "sigla_subsistema"
 nome_na_fonte = ["cod_sissubsistema"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Subsistema do Sistema Interligado Nacional (SIN) ou o próprio SIN: `N`, `NE`, `S`, `SECO` (Sudeste/Centro-Oeste, que as demais séries do ONS chamam `SE`) e `SIN`."

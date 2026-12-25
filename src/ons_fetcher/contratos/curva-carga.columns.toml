@@ -3,21 +3,23 @@
 
 [dataset]
 id = "curva-carga"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "sigla_subsistema"
 nome_na_fonte = ["id_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
-descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`)."
 
 [[coluna]]
 nome = "nome_subsistema"
 nome_na_fonte = ["nom_subsistema"]
 tipo = "string"
-descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+limpeza = "aparar"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake."
 
 [[coluna]]
 nome = "data_hora_referencia"

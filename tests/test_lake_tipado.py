@@ -23,6 +23,7 @@ from quantilica.analytics.lake_nomes import (  # noqa: E402
 )
 from quantilica.analytics.schema import DataContract  # noqa: E402
 
+from ons_fetcher import lake as lake_module  # noqa: E402
 from ons_fetcher.constants import R1_DATASETS_META  # noqa: E402
 from ons_fetcher.lake import SOURCE_ID, contrato, converter  # noqa: E402
 
@@ -149,7 +150,7 @@ def test_contract_is_packaged_and_found_by_importlib_resources(
 
     assert isinstance(contract, DataContract)
     assert contract.dataset_id == dataset_id
-    assert contract.version == 2
+    assert contract.version == 3
     assert contract.conformado
     assert contract.colunas_extras == "erro"
     assert contrato(dataset_id) is contract  # cached
@@ -206,6 +207,119 @@ def test_contract_survives_a_toml_round_trip(dataset_id: str) -> None:
     assert [f.name for f in again.fields] == [f.name for f in contract.fields]
 
 
+# --- text without spaces at the ends ----
+
+# Colunas de texto que, por decisão, ficam sem a limpeza ``aparar`` (nome do conjunto
+# e da coluna). Vazio: todo texto do lake é gravado sem espaços nas pontas.
+SEM_APARAR: set[tuple[str, str]] = set()
+
+
+def test_every_text_column_declares_the_trim() -> None:
+    """Coluna de texto sem ``limpeza = "aparar"`` voltaria a espelhar os espaços da
+    fonte e a perder linhas em junções: o contrato de um conjunto novo tem de a
+    declarar."""
+    sem = [
+        f"{d}.{f.name}"
+        for d in DATASETS
+        for f in contrato(d).fields
+        if f.tipo == "string"
+        and f.limpeza != "aparar"
+        and (d, f.name) not in SEM_APARAR
+    ]
+    assert sem == [], f"texto sem limpeza = 'aparar': {sem}"
+
+
+def test_trim_applies_to_both_ends_blank_text_and_leaves_other_types_alone(
+    tmp_path: Path,
+) -> None:
+    raw, lake = tmp_path / "raw" / "carga", tmp_path / "lake"
+    raw.mkdir(parents=True)
+    pl.DataFrame(
+        {
+            "id_subsistema": ["N  ", " SE", "  NE \t", "   ", ""],
+            "nom_subsistema": ["NORTE" + " " * 10, "\tSUDESTE ", None, "S U L", "  "],
+            "din_instante": [date(2024, 1, 1)] * 5,
+            "val_cargaenergiamwmed": ["1.5", " 2.5 ", "3", "4", "5"],
+        }
+    ).write_parquet(raw / "carga-mensal_2024@20261101.parquet")
+
+    result = converter.convert(tmp_path / "raw", lake, datasets=["carga-mensal"])
+
+    assert result.errors == []
+    [parquet] = _parquets(lake, "carga-mensal")
+    rows = pq.read_table(parquet).to_pylist()
+    # espaços e tabulações nas duas pontas saem; o espaço de dentro fica
+    assert [r["sigla_subsistema"] for r in rows] == ["N", "SE", "NE", None, None]
+    assert [r["nome_subsistema"] for r in rows] == [
+        "NORTE",
+        "SUDESTE",
+        None,
+        "S U L",
+        None,
+    ]
+    # coluna que não é texto: o valor sai igual ao do contrato, com ou sem espaços
+    assert [r["carga_energia_mwmed"] for r in rows] == [1.5, 2.5, 3.0, 4.0, 5.0]
+    assert [r["data_fim_mes"] for r in rows] == [date(2024, 1, 1)] * 5
+
+
+def test_values_that_differ_only_by_spaces_merge_into_one(tmp_path: Path) -> None:
+    raw, lake = tmp_path / "raw" / "carga", tmp_path / "lake"
+    raw.mkdir(parents=True)
+    pl.DataFrame(
+        {
+            "id_subsistema": ["N", "N ", " N", "NE"],
+            "nom_subsistema": ["NORTE", "NORTE ", "NORTE", "NORDESTE"],
+            "din_instante": [date(2024, 1, 1)] * 4,
+            "val_cargaenergiamwmed": ["1", "2", "3", "4"],
+        }
+    ).write_parquet(raw / "carga-mensal_2024@20261101.parquet")
+
+    converter.convert(tmp_path / "raw", lake, datasets=["carga-mensal"])
+
+    [parquet] = _parquets(lake, "carga-mensal")
+    siglas = pq.read_table(parquet).column("sigla_subsistema").to_pylist()
+    assert siglas == ["N", "N", "N", "NE"]
+    assert len(set(siglas)) == 2
+
+
+def test_lake_written_without_the_trim_is_reconverted_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw, lake = tmp_path / "raw" / "carga", tmp_path / "lake"
+    raw.mkdir(parents=True)
+    pl.DataFrame(
+        {
+            "id_subsistema": ["N "],
+            "nom_subsistema": ["NORTE      "],
+            "din_instante": [date(2024, 1, 1)],
+            "val_cargaenergiamwmed": ["1.5"],
+        }
+    ).write_parquet(raw / "carga-mensal_2024@20261101.parquet")
+    atual = contrato("carga-mensal")
+    antigo = DataContract.from_toml(
+        atual.to_toml()
+        .replace("contract_version = 3", "contract_version = 2")
+        .replace('limpeza = "aparar"\n', "")
+    )
+    assert antigo.sha256() != atual.sha256()
+    with monkeypatch.context() as m:
+        m.setattr(lake_module, "contrato", lambda _dataset_id: antigo)
+        antes = converter.convert(tmp_path / "raw", lake, datasets=["carga-mensal"])
+    [parquet] = _parquets(lake, "carga-mensal")
+    assert pq.read_table(parquet).column("sigla_subsistema").to_pylist() == ["N "]
+
+    depois = converter.convert(tmp_path / "raw", lake, datasets=["carga-mensal"])
+    de_novo = converter.convert(tmp_path / "raw", lake, datasets=["carga-mensal"])
+
+    assert (antes.converted, antes.errors) == (1, [])
+    assert (depois.converted, depois.skipped, depois.errors) == (1, 0, [])
+    [parquet] = _parquets(lake, "carga-mensal")
+    row = pq.read_table(parquet).to_pylist()[0]
+    assert (row["sigla_subsistema"], row["nome_subsistema"]) == ("N", "NORTE")
+    # a segunda conversão com o contrato novo não refaz nada
+    assert (de_novo.converted, de_novo.skipped, de_novo.errors) == (0, 1, [])
+
+
 # --- one conversion per dataset ----
 
 
@@ -255,7 +369,7 @@ def test_footer_records_schema_contract_and_converter(
         for k, v in (pq.read_schema(parquet).metadata or {}).items()
     }
     assert meta["quantilica.schema_version"] == "2"
-    assert meta["quantilica.contract.version"] == "2"
+    assert meta["quantilica.contract.version"] == "3"
     assert meta["quantilica.contract.id"] == dataset_id
     assert meta["quantilica.source_id"] == SOURCE_ID
     assert meta["quantilica.contract.sha256"] == contrato(dataset_id).sha256()
@@ -267,7 +381,7 @@ def test_footer_records_schema_contract_and_converter(
         (lake / SOURCE_ID / dataset_id / "_dataset.json").read_text()
     )
     assert descriptor["schema_version"] == 2
-    assert descriptor["contract_version"] == 2
+    assert descriptor["contract_version"] == 3
 
 
 @pytest.mark.parametrize("dataset_id", DATASETS)
@@ -340,8 +454,8 @@ def test_old_parquet_with_text_numbers_zero_as_0e_minus_8_and_empty(
     assert [r["geracao_eolica_mwmed"] for r in rows] == [None, 0.0]
     assert [r["geracao_solar_mwmed"] for r in rows] == [0.0, -0.156]
     assert [r["carga_mwmed"] for r in rows] == [100.0, 2500.0]
-    # O espaço no fim da sigla é da fonte e fica.
-    assert [r["sigla_subsistema"] for r in rows] == ["SE", "N "]
+    # O espaço no fim da sigla é da fonte; o lake grava sem ele.
+    assert [r["sigla_subsistema"] for r in rows] == ["SE", "N"]
     # ns na fonte, us no lake, sem fuso.
     assert rows[1]["data_hora_referencia"] == datetime(2000, 1, 1, 1)
     assert str(pq.read_schema(parquet).field("data_hora_referencia").type) == (
@@ -406,7 +520,7 @@ def test_csv_iso_8859_1_and_codes_stay_text(tmp_path: Path) -> None:
     assert row["cota_maxima_m"] == 104.0
     assert row["unidade_perda_carga"] == "m"
     assert row["data_entrada_operacao"] == date(1952, 4, 1)
-    assert row["codigo_reservatorio"] == "TOUHSA "  # largura fixa da fonte
+    assert row["codigo_reservatorio"] == "TOUHSA"  # sem a largura fixa da fonte
 
 
 def test_integer_codes_in_parquet_become_text(tmp_path: Path) -> None:

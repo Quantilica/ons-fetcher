@@ -208,10 +208,10 @@ def test_programacao_diaria_data_e_hora_vazios_e_espacos(tmp_path: Path) -> None
     assert termica["nome_modalidade_operacao"] is None
     assert termica["disponibilidade_liquida_mwmed"] is None
     assert termica["sigla_uf"] is None and termica["nome_uf"] is None
-    # valor negativo preservado, espaços à direita espelhados como a fonte publica
+    # valor negativo preservado; os espaços à direita da fonte não vão para o lake
     assert termica["geracao_programada_mwmed"] == -5.0
-    assert termica["sigla_subsistema"] == "N "
-    assert eolica["nome_subsistema"] == "SUBSISTEMA NORDESTE".ljust(60)
+    assert termica["sigla_subsistema"] == "N"
+    assert eolica["nome_subsistema"] == "SUBSISTEMA NORDESTE"
     assert termica["restricao_falta_combustivel_mwmed"] == 5.0
 
 
@@ -238,7 +238,7 @@ def test_fluxo_controlado(tmp_path: Path) -> None:
     t1, t2 = _linhas(lake, FLUXO)
     assert (t1["tipo_terminal"], t2["tipo_terminal"]) == (1, 2)
     assert (t1["carga_mw"], t2["carga_mw"]) == (-300.0, 300.0)
-    assert t1["sigla_submercado"] == "SE "
+    assert t1["sigla_submercado"] == "SE"
 
 
 def test_previsao_data_aaaammdd(tmp_path: Path) -> None:
@@ -248,7 +248,7 @@ def test_previsao_data_aaaammdd(tmp_path: Path) -> None:
     assert result.errors == []
     primeira, segunda = _linhas(lake, PREVISAO)
     assert primeira["data_programacao"] == dt.date(2026, 12, 24)
-    assert primeira["codigo_usina_pdp"] == "RFMNR".ljust(12)
+    assert primeira["codigo_usina_pdp"] == "RFMNR"
     assert (primeira["previsao_mw"], segunda["programado_mw"]) == (54.0, 8.5)
 
 
@@ -474,16 +474,56 @@ def test_dia_errado_com_o_mesmo_arquivo_ja_convertido_nao_afeta_o_vigente(
     assert [p.name for p in _parquets(lake, FLUXO)] == [f"{FLUXO}_2026-04-02.parquet"]
 
 
-def test_sigla_com_espaco_a_direita_nao_e_chave_de_cruzamento() -> None:
-    """A sigla da programação diária é espelhada com o espaço da fonte (``'N '``) e
-    não casa com a dos balanços (``'N'``): o contrato não a declara chave de
-    cruzamento, e o texto da coluna diz como cruzar."""
-    diaria = {f.name: f for f in contrato(PROGRAMACAO).fields}["sigla_subsistema"]
-    assert not diaria.chave_cruzamento
-    assert "trim" in (diaria.description or "")
+def test_sigla_do_subsistema_e_chave_de_cruzamento_nos_tres_conjuntos() -> None:
+    """A sigla é gravada sem espaços nas pontas (``'N '`` da fonte vira ``'N'``) e
+    cruza por igualdade com a dos balanços: o contrato a declara chave nos três."""
+    for dataset_id in (DETALHE, GERAL, PROGRAMACAO):
+        campo = {f.name: f for f in contrato(dataset_id).fields}["sigla_subsistema"]
+        assert campo.chave_cruzamento, dataset_id
+        assert campo.limpeza == "aparar", dataset_id
     fluxo = {f.name: f for f in contrato(FLUXO).fields}["sigla_submercado"]
-    assert not fluxo.chave_cruzamento
-    # nos balanços a sigla vem sem espaço e segue como chave
-    for balanco in (DETALHE, GERAL):
-        campo = {f.name: f for f in contrato(balanco).fields}["sigla_subsistema"]
-        assert campo.chave_cruzamento
+    assert fluxo.limpeza == "aparar"
+
+
+def test_siglas_cruzam_por_igualdade_entre_programacao_balanco_e_fluxo(
+    tmp_path: Path,
+) -> None:
+    """Programação diária e fluxo controlado trazem a sigla com espaços à direita
+    (``'N '``, ``'S  '``, ``'SE '``); os balanços, sem. No lake as três saem iguais,
+    e uma junção por igualdade não perde linha."""
+    dia = "2026-12-24"
+    prog = _programacao(dt.datetime(2026, 12, 24)).with_columns(
+        pl.Series("id_subsistema", ["S  ", "N "])
+    )
+    _grava(tmp_path, PROGRAMACAO, prog, dia, "20261223")
+    _grava(
+        tmp_path,
+        GERAL,
+        _geral(dia).with_columns(pl.Series("cod_subsistema", ["N"])),
+        dia,
+        "20261223",
+    )
+    _grava(
+        tmp_path,
+        DETALHE,
+        _detalhe(dia).with_columns(pl.Series("cod_subsistema", ["S", "N"])),
+        dia,
+        "20261223",
+    )
+    fluxo = _fluxo(dia).with_columns(pl.Series("cod_submercado", ["N  ", "S "]))
+    _grava(tmp_path, FLUXO, fluxo, dia, "20261223")
+    siglas: dict[str, set[str]] = {}
+    for dataset_id, coluna in (
+        (PROGRAMACAO, "sigla_subsistema"),
+        (GERAL, "sigla_subsistema"),
+        (DETALHE, "sigla_subsistema"),
+        (FLUXO, "sigla_submercado"),
+    ):
+        result, lake = _converte(tmp_path, dataset_id)
+        assert result.errors == [], dataset_id
+        siglas[dataset_id] = {r[coluna] for r in _linhas(lake, dataset_id)}
+    assert siglas[PROGRAMACAO] == {"S", "N"}
+    assert siglas[DETALHE] == {"S", "N"}
+    assert siglas[GERAL] == {"N"}
+    assert siglas[FLUXO] == {"N", "S"}
+    assert siglas[PROGRAMACAO] & siglas[DETALHE] & siglas[FLUXO] == {"N", "S"}

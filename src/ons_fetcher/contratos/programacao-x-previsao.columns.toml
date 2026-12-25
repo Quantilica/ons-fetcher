@@ -3,7 +3,7 @@
 
 [dataset]
 id = "programacao-x-previsao"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
@@ -27,16 +27,18 @@ descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 pat
 nome = "codigo_usina_pdp"
 nome_na_fonte = ["cod_usinapdp"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
-descricao = "Código da usina no PDP (no dicionário do ONS, \"Código da Usina no PDP\"; o ONS não expande a sigla), completado com espaços à direita até 12 posições (`RFMNR       `), como o ONS publica. Com o dia e o patamar, identifica a linha (nenhuma repetição nos arquivos conferidos)."
+descricao = "Código da usina no PDP (no dicionário do ONS, \"Código da Usina no PDP\"; o ONS não expande a sigla), que a fonte completa com espaços à direita até 12 posições (`RFMNR       `); o lake o grava sem espaços nas pontas (`RFMNR`). Com o dia e o patamar, identifica a linha (nenhuma repetição nos arquivos conferidos)."
 
 [[coluna]]
 nome = "nome_usina_pdp"
 nome_na_fonte = ["nom_usinapdp"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
-descricao = "Nome da usina no PDP, como o ONS publica (`CJ MONTE DO RONCA`), completado com espaços à direita até 30 posições. O nome de um mesmo código muda entre arquivos em 38 dos 714 códigos."
+descricao = "Nome da usina no PDP, como o ONS publica (`CJ MONTE DO RONCA`), que a fonte completa com espaços à direita até 30 posições; o lake o grava sem espaços nas pontas. O nome de um mesmo código muda entre arquivos em 38 dos 714 códigos."
 
 [[coluna]]
 nome = "previsao_mw"

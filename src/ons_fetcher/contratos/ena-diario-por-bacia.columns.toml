@@ -3,13 +3,14 @@
 
 [dataset]
 id = "ena-diario-por-bacia"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "nome_bacia"
 nome_na_fonte = ["nom_bacia"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Nome curto da bacia hidro-energética."
 

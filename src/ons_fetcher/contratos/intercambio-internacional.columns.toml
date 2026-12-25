@@ -3,7 +3,7 @@
 
 [dataset]
 id = "intercambio-internacional"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
@@ -19,8 +19,9 @@ descricao = "Início do período de agregação (uma hora) do intercâmbio. O ON
 nome = "nome_pais_destino"
 nome_na_fonte = ["nom_paisdestino"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
-descricao = "Nome do país de destino da energia (Argentina, Paraguai, Uruguai, Venezuela), como o ONS publica; a caixa e o espaço no fim variam entre arquivos."
+descricao = "Nome do país de destino da energia (Argentina, Paraguai, Uruguai, Venezuela), como o ONS publica; a caixa varia entre arquivos; o espaço no fim que a fonte traz em parte deles não vai para o lake."
 
 [[coluna]]
 nome = "intercambio_verificado_mwmed"

@@ -3,68 +3,78 @@
 
 [dataset]
 id = "capacidade-geracao"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "sigla_subsistema"
 nome_na_fonte = ["id_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
-descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`)."
 
 [[coluna]]
 nome = "nome_subsistema"
 nome_na_fonte = ["nom_subsistema"]
 tipo = "string"
-descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+limpeza = "aparar"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake."
 
 [[coluna]]
 nome = "sigla_uf"
 nome_na_fonte = ["id_estado"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Sigla da unidade da federação onde está a usina."
 
 [[coluna]]
 nome = "nome_uf"
 nome_na_fonte = ["nom_estado"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da unidade da federação, como o ONS publica."
 
 [[coluna]]
 nome = "nome_modalidade_operacao"
 nome_na_fonte = ["nom_modalidadeoperacao"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Modalidade de operação da usina (`TIPO I`, `TIPO II-A`...)."
 
 [[coluna]]
 nome = "nome_agente_proprietario"
 nome_na_fonte = ["nom_agenteproprietario"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Agente proprietário da usina."
 
 [[coluna]]
 nome = "nome_agente_operador"
 nome_na_fonte = ["nom_agenteoperador"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Agente operador da usina."
 
 [[coluna]]
 nome = "nome_tipo_usina"
 nome_na_fonte = ["nom_tipousina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Tipo da usina (eolielétrica, fotovoltaica, hidroelétrica, nuclear ou térmica)."
 
 [[coluna]]
 nome = "nome_usina"
 nome_na_fonte = ["nom_usina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da usina."
 
 [[coluna]]
 nome = "codigo_ceg"
 nome_na_fonte = ["ceg"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL."
 
@@ -72,12 +82,14 @@ descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL."
 nome = "nome_unidade_geradora"
 nome_na_fonte = ["nom_unidadegeradora"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da unidade geradora, em texto de largura fixa (41 caracteres) como o ONS publica."
 
 [[coluna]]
 nome = "codigo_equipamento"
 nome_na_fonte = ["cod_equipamento"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código do equipamento (unidade geradora), em texto de largura fixa (20 caracteres)."
 
@@ -85,12 +97,14 @@ descricao = "Código do equipamento (unidade geradora), em texto de largura fixa
 nome = "codigo_operacional_unidade_geradora"
 nome_na_fonte = ["num_unidadegeradora"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código operacional da unidade geradora, alfanumérico (`01`, `R12`, `XXXX`), em texto de largura fixa (6 caracteres)."
 
 [[coluna]]
 nome = "nome_combustivel"
 nome_na_fonte = ["nom_combustivel"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Combustível da unidade geradora."
 
 [[coluna]]

@@ -3,50 +3,57 @@
 
 [dataset]
 id = "usina_conjunto"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "sigla_subsistema"
 nome_na_fonte = ["id_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
-descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`)."
 
 [[coluna]]
 nome = "nome_subsistema"
 nome_na_fonte = ["nom_subsistema"]
 tipo = "string"
-descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+limpeza = "aparar"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake."
 
 [[coluna]]
 nome = "sigla_uf"
 nome_na_fonte = ["estad_id"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Sigla da unidade da federação da subestação coletora do conjunto de usinas."
 
 [[coluna]]
 nome = "nome_uf"
 nome_na_fonte = ["nom_estado"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da unidade da federação, como o ONS publica."
 
 [[coluna]]
 nome = "sigla_tipo_usina"
 nome_na_fonte = ["id_tipousina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Sigla do tipo da usina (`UEE`, `UFV`, `UTE`, `UHE`...)."
 
 [[coluna]]
 nome = "nome_tipo_usina"
 nome_na_fonte = ["nom_tipousina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome do tipo da usina (`Eolielétrica`, `Térmica`...)."
 
 [[coluna]]
 nome = "codigo_conjunto_usina"
 nome_na_fonte = ["id_conjuntousina"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código ONS do conjunto de usinas; texto, não número; nulo quando a usina não pertence a conjunto."
 
@@ -54,6 +61,7 @@ descricao = "Código ONS do conjunto de usinas; texto, não número; nulo quando
 nome = "codigo_ons_conjunto"
 nome_na_fonte = ["id_ons_conjunto"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 sentinelas = [""]
 descricao = "Identificador do conjunto de usinas no ONS; nulo quando a usina não pertence a conjunto."
@@ -62,6 +70,7 @@ descricao = "Identificador do conjunto de usinas no ONS; nulo quando a usina nã
 nome = "codigo_ons_usina"
 nome_na_fonte = ["id_ons_usina"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Identificador da usina no ONS."
 
@@ -69,6 +78,7 @@ descricao = "Identificador da usina no ONS."
 nome = "nome_conjunto"
 nome_na_fonte = ["nom_conjunto"]
 tipo = "string"
+limpeza = "aparar"
 sentinelas = [""]
 descricao = "Nome do conjunto de usinas; nulo quando a usina não pertence a conjunto."
 
@@ -76,12 +86,14 @@ descricao = "Nome do conjunto de usinas; nulo quando a usina não pertence a con
 nome = "nome_usina"
 nome_na_fonte = ["nom_usina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da usina."
 
 [[coluna]]
 nome = "codigo_ceg"
 nome_na_fonte = ["ceg"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL."
 
 [[coluna]]

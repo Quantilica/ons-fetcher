@@ -3,7 +3,7 @@
 
 [dataset]
 id = "balanco-dessem-detalhe"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
@@ -27,6 +27,7 @@ descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 pat
 nome = "sigla_subsistema"
 nome_na_fonte = ["cod_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): `N` (Norte), `NE` (Nordeste), `S` (Sul) e `SE` (Sudeste/Centro-Oeste). No dicionário do ONS é o \"Código do Subsistema\", mas os valores são as siglas."

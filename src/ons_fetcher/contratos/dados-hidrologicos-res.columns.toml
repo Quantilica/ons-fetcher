@@ -3,38 +3,43 @@
 
 [dataset]
 id = "dados-hidrologicos-res"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "sigla_subsistema"
 nome_na_fonte = ["id_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
-descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`)."
 
 [[coluna]]
 nome = "nome_subsistema"
 nome_na_fonte = ["nom_subsistema"]
 tipo = "string"
-descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+limpeza = "aparar"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake."
 
 [[coluna]]
 nome = "tipo_reservatorio"
 nome_na_fonte = ["tip_reservatorio"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Tipo do reservatório, em código de três letras do ONS (por exemplo, `RES` e `FIO`)."
 
 [[coluna]]
 nome = "nome_bacia"
 nome_na_fonte = ["nom_bacia"]
 tipo = "string"
-descricao = "Nome da bacia em que o reservatório está localizado; preenchido com espaços à direita."
+limpeza = "aparar"
+descricao = "Nome da bacia em que o reservatório está localizado; a fonte o completa com espaços à direita e o lake o grava sem eles."
 
 [[coluna]]
 nome = "nome_ree"
 nome_na_fonte = ["nom_ree"]
 tipo = "string"
+limpeza = "aparar"
 sentinelas = [""]
 descricao = "Nome do reservatório equivalente de energia (REE) do reservatório; nulo quando o reservatório não pertence a um REE."
 
@@ -42,6 +47,7 @@ descricao = "Nome do reservatório equivalente de energia (REE) do reservatório
 nome = "codigo_reservatorio"
 nome_na_fonte = ["id_reservatorio"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código do reservatório no ONS (por exemplo, `TOUHSA`)."
 
@@ -49,6 +55,7 @@ descricao = "Código do reservatório no ONS (por exemplo, `TOUHSA`)."
 nome = "nome_reservatorio"
 nome_na_fonte = ["nom_reservatorio"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome do reservatório."
 
 [[coluna]]
@@ -62,6 +69,7 @@ descricao = "Ordem do reservatório na cascata."
 nome = "codigo_usina_otimizacao"
 nome_na_fonte = ["cod_usina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código da usina nos modelos de otimização; texto, não número."
 
 [[coluna]]

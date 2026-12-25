@@ -3,25 +3,28 @@
 
 [dataset]
 id = "reservatorio"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "nome_reservatorio"
 nome_na_fonte = ["nom_reservatorio"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome do reservatório."
 
 [[coluna]]
 nome = "tipo_reservatorio"
 nome_na_fonte = ["tip_reservatorio"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Tipo do reservatório (`RESERVATÓRIO COM USINA`, `FIO DAGUA`...), em maiúsculas."
 
 [[coluna]]
 nome = "codigo_reservatorio_planejamento"
 nome_na_fonte = ["cod_resplanejamento"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código do reservatório nos modelos de planejamento; texto, não número."
 
@@ -29,49 +32,57 @@ descricao = "Código do reservatório nos modelos de planejamento; texto, não n
 nome = "codigo_posto_vazao"
 nome_na_fonte = ["cod_posto"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código do posto de vazão da usina; texto, não número."
 
 [[coluna]]
 nome = "nome_usina"
 nome_na_fonte = ["nom_usina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da usina."
 
 [[coluna]]
 nome = "codigo_ceg"
 nome_na_fonte = ["ceg"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código Único do Empreendimento de Geração (CEG), da ANEEL."
 
 [[coluna]]
 nome = "sigla_subsistema"
 nome_na_fonte = ["id_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
-descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em arquivos antigos a sigla de uma letra vem com um espaço no fim (`N `), como o ONS publica."
+descricao = "Sigla do subsistema do Sistema Interligado Nacional (SIN): N (Norte), NE (Nordeste), S (Sul) e SE (Sudeste/Centro-Oeste). Em parte dos arquivos a fonte completa a sigla de uma letra com um espaço no fim (`N `); o lake a grava sem espaços nas pontas (`N`)."
 
 [[coluna]]
 nome = "nome_subsistema"
 nome_na_fonte = ["nom_subsistema"]
 tipo = "string"
-descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa e o espaço no fim variam entre arquivos (`NORDESTE`, `Nordeste`, `NORDESTE       `)."
+limpeza = "aparar"
+descricao = "Nome do subsistema do SIN, como o ONS publica. A caixa varia entre arquivos (`NORDESTE`, `Nordeste`); o espaço no fim que a fonte traz em parte deles (`NORDESTE       `) não vai para o lake."
 
 [[coluna]]
 nome = "nome_bacia"
 nome_na_fonte = ["nom_bacia"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome da bacia hidro-energética."
 
 [[coluna]]
 nome = "nome_rio"
 nome_na_fonte = ["nom_rio"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome do rio."
 
 [[coluna]]
 nome = "nome_ree"
 nome_na_fonte = ["nom_ree"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Nome do reservatório equivalente de energia (REE)."
 
 [[coluna]]
@@ -141,6 +152,7 @@ descricao = "Produtividade a 65% do volume útil, em % segundo o dicionário do 
 nome = "unidade_perda_carga"
 nome_na_fonte = ["val_tipoperda"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Unidade da perda de carga de `perda_carga`: `%` (percentual) ou `m` (metros)."
 
 [[coluna]]
@@ -171,5 +183,6 @@ descricao = "Longitude do reservatório, em graus decimais."
 nome = "codigo_reservatorio"
 nome_na_fonte = ["res_id"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Código do reservatório no ONS, o mesmo de `codigo_reservatorio` em `dados-hidrologicos-res`; coluna sem descrição no dicionário do ONS, reconhecida pelos valores."

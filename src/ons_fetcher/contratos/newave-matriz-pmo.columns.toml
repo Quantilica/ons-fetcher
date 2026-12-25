@@ -3,13 +3,14 @@
 
 [dataset]
 id = "newave-matriz-pmo"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
 nome = "codigo_pmo"
 nome_na_fonte = ["cod_pmo"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o arquivo se refere, no formato `AAAA-MM`. É o mesmo mês do nome do arquivo."
@@ -18,6 +19,7 @@ descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o 
 nome = "sigla_subsistema"
 nome_na_fonte = ["sgl_subsistema"]
 tipo = "string"
+limpeza = "aparar"
 chave_cruzamento = true
 descricao = "Sigla do subsistema da usina no modelo NEWAVE: `N` (Norte), `NE` (Nordeste), `S` (Sul) e `SE/CO` (Sudeste/Centro-Oeste, que as demais séries do ONS chamam `SE`). Um registro de 2025-12 traz o texto `Corrigir CEG` no lugar da sigla, como o ONS publicou."
 
@@ -25,6 +27,7 @@ descricao = "Sigla do subsistema da usina no modelo NEWAVE: `N` (Norte), `NE` (N
 nome = "nome_usina"
 nome_na_fonte = ["nom_usina"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 descricao = "Nome da usina, como o ONS publica (a caixa varia: `Delta 3 Viii`, `DELTA 3 VIII`)."
 
@@ -32,6 +35,7 @@ descricao = "Nome da usina, como o ONS publica (a caixa varia: `Delta 3 Viii`, `
 nome = "codigo_unidade_geradora"
 nome_na_fonte = ["cod_unidadegeradora"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Número da unidade geradora (UG) da usina, guardado como texto. A usina que o modelo representa sem separar as unidades traz 1."
 
 [[coluna]]
@@ -54,6 +58,7 @@ descricao = "Data do cronograma em que o movimento de potência vale (entrada em
 nome = "nome_combustivel"
 nome_na_fonte = ["nom_combustivel"]
 tipo = "string"
+limpeza = "aparar"
 sentinelas = [""]
 descricao = "Tipo de combustível ou fonte primária da usina, como o ONS publica (`Agua`, `Carvao`, `Eólica`, `Fotovoltaica`, `Geração Distribuída`...). A grafia varia entre registros (`Água` e `Agua`; `Bagaço de Cana`, `Bagaço De Cana` e `Bagaço de cana`) e o lake não a unifica. Nulo em parte das usinas."
 
@@ -61,18 +66,21 @@ descricao = "Tipo de combustível ou fonte primária da usina, como o ONS public
 nome = "sigla_tipo_usina"
 nome_na_fonte = ["tip_usina"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Tipo da usina: `UHE`, `UTE`, `UTN` (nuclear), `PCH`, `EOL` (eólica), `UFV` (solar fotovoltaica), `PCT` (pequena central térmica) e `MMGD` (micro e minigeração distribuída)."
 
 [[coluna]]
 nome = "codigo_ceg"
 nome_na_fonte = ["cod_ceg"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Código do Empreendimento de Geração (CEG) da ANEEL (`UHE.PH.GO.028756-3.01`). Os blocos de micro e minigeração distribuída trazem um código convencional (`MMGD.FF.UF.999998-D.VV`) e algumas usinas do modelo, o número ou o nome da usina em vez do CEG."
 
 [[coluna]]
 nome = "sigla_uf"
 nome_na_fonte = ["sgl_uf"]
 tipo = "string"
+limpeza = "aparar"
 sentinelas = [""]
 descricao = "Sigla da unidade da federação da usina. Nulo em parte das usinas."
 
@@ -80,4 +88,5 @@ descricao = "Sigla da unidade da federação da usina. Nulo em parte das usinas.
 nome = "nome_tipo_simulacao"
 nome_na_fonte = ["tip_simulacao"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Tipo de simulação da usina no NEWAVE: `Simuladas` (individualizadas no modelo) ou `Não Simuladas` (previstas fora do modelo, caso de eólicas, solares e MMGD)."

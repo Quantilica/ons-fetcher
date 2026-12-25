@@ -3,7 +3,7 @@
 
 [dataset]
 id = "programacao-fluxo-controlado"
-contract_version = 2
+contract_version = 3
 colunas_extras = "erro"
 
 [[coluna]]
@@ -27,6 +27,7 @@ descricao = "Número do patamar da programação, de 1 a 48: cada dia tem 48 pat
 nome = "nome_elemento_fluxo_controlado"
 nome_na_fonte = ["nom_elementofluxocontrolado"]
 tipo = "string"
+limpeza = "aparar"
 obrigatoria = true
 chave_cruzamento = true
 descricao = "Nome do elemento de fluxo controlado, como o ONS publica (`Polo 1 FOZ-IBI - T1`, `BtB 1 CPV - T2`): uma interligação (elo de corrente contínua, back-to-back, defasador, interconexão internacional) e o seu terminal (`- T1` ou `- T2`). São 40 elementos desde 2024-11-08 e 38 antes."
@@ -35,6 +36,7 @@ descricao = "Nome do elemento de fluxo controlado, como o ONS publica (`Polo 1 F
 nome = "descricao_elemento_fluxo_controlado"
 nome_na_fonte = ["dsc_elementofluxocontrolado"]
 tipo = "string"
+limpeza = "aparar"
 descricao = "Descrição do elemento de fluxo controlado (`Polo 1 Foz Iguaçu - Ibiuna`, `Back to Back 1 C. Porto Velho`), a mesma para os dois terminais da interligação."
 
 [[coluna]]
@@ -47,7 +49,8 @@ descricao = "Tipo de terminal do elemento no dicionário do ONS: 1 ou 2. Nos arq
 nome = "sigla_submercado"
 nome_na_fonte = ["cod_submercado"]
 tipo = "string"
-descricao = "Submercado do terminal: `SE`, `S`, `N` e `RR`, completados com espaços à direita até três posições (`SE `, `N  `), como o ONS publica. No dicionário do ONS é o \"Código do Submercado da Usina\". `RR` aparece só na interligação Boa Vista/Santa Elena; a leitura como Roraima é dedução do nome do elemento."
+limpeza = "aparar"
+descricao = "Submercado do terminal: `SE`, `S`, `N` e `RR`, que a fonte completa com espaços à direita até três posições (`SE `, `N  `); o lake os grava sem espaços nas pontas (`SE`, `N`). No dicionário do ONS é o \"Código do Submercado da Usina\". `RR` aparece só na interligação Boa Vista/Santa Elena; a leitura como Roraima é dedução do nome do elemento."
 
 [[coluna]]
 nome = "carga_mw"
