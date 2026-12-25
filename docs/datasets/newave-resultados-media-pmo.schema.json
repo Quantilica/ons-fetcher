@@ -1,0 +1,92 @@
+{
+  "fonte": "ons",
+  "dataset": "newave-resultados-media-pmo",
+  "gerado_em": "2026-12-25T11:14:43+00:00",
+  "particoes": [
+    "ano",
+    "mes"
+  ],
+  "colunas": [
+    {
+      "nome": "codigo_pmo",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "data_inicio_periodo",
+      "tipos": [
+        "date32[day]"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_cenario",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_tipo_agregacao",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "codigo_elemento",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_elemento",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "codigo_variavel",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_variavel",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_patamar",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "valor_variavel",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    }
+  ],
+  "arquivos": 13
+}

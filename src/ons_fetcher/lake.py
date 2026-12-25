@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import cast
 
@@ -65,6 +65,20 @@ def contrato(dataset_id: str) -> DataContract:
 
 _CSV_ENCODINGS = ("utf-8", "iso-8859-1")
 
+# Parquet com mais linhas do que isto é lido em fluxo (``scan_parquet``) e gravado com
+# ``sink_parquet``, sem carregar o arquivo inteiro: um arquivo de
+# ``newave-resultados-pmo`` tem de 35 a 43 milhões de linhas. Os demais, de até alguns
+# milhões de linhas, continuam sendo lidos de uma vez.
+LIMITE_LINHAS_EM_MEMORIA = 5_000_000
+
+
+def _ler_parquet(path: Path) -> pl.DataFrame | pl.LazyFrame:
+    """Le um Parquet do ONS: em memoria, ou em fluxo se tiver muitas linhas."""
+    lazy = pl.scan_parquet(path)
+    if lazy.select(pl.len()).collect().item() > LIMITE_LINHAS_EM_MEMORIA:
+        return lazy
+    return pl.read_parquet(path)
+
 
 def _ler_csv(path: Path) -> pl.DataFrame:
     """Le um CSV do ONS (``;``, UTF-8 ou ISO-8859-1) com todas as colunas como texto.
@@ -82,6 +96,33 @@ def _ler_csv(path: Path) -> pl.DataFrame:
             erro = exc
     assert erro is not None
     raise erro
+
+
+def _marcar_sem_limite(df: pl.DataFrame | pl.LazyFrame) -> pl.DataFrame | pl.LazyFrame:
+    """Troca o infinito de ``val_variavel`` por nulo e o registra em ``sem_limite``.
+
+    O ONS grava ``-inf`` e ``+inf`` nas faixas ``_inf`` e ``_sup`` dos patamares do
+    resultado completo do NEWAVE ("sem limite"). O contrato tipado não guarda
+    infinito (vira falha de conversão), e nulo sozinho se confundiria com o valor
+    ausente que a fonte também traz. A coluna ``sem_limite`` guarda a distinção; o
+    sinal fica no patamar (``_inf`` é ``-inf``, ``_sup`` é ``+inf``, conferido em
+    todos os arquivos coletados). Coluna que não é numérica (CSV, tudo texto) não muda.
+    """
+    if df.collect_schema().get("val_variavel") not in (pl.Float64, pl.Float32):
+        return df.with_columns(pl.lit(False).alias("sem_limite"))
+    valor = pl.col("val_variavel")
+    return df.with_columns(
+        pl.when(valor.is_infinite()).then(None).otherwise(valor).alias("val_variavel"),
+        valor.is_infinite().fill_null(False).alias("sem_limite"),
+    )
+
+
+# Preparo do quadro lido, por dataset, antes do contrato.
+_PREPARO: dict[
+    str, Callable[[pl.DataFrame | pl.LazyFrame], pl.DataFrame | pl.LazyFrame]
+] = {
+    "newave-resultados-pmo": _marcar_sem_limite,
+}
 
 
 def _match_dataset_and_partition(
@@ -241,9 +282,13 @@ class OnsLakeConverter:
 
                 # Read data: the types come from the contract, not from the file.
                 if raw_file.suffix.lower() == ".parquet":
-                    df = pl.read_parquet(raw_file)
+                    df = _ler_parquet(raw_file)
                 else:
                     df = _ler_csv(raw_file)
+
+                preparo = _PREPARO.get(dataset_id)
+                if preparo is not None:
+                    df = preparo(df)
 
                 # A coluna do ano e do mes e a particao do caminho: nao entra no frame.
                 if periodicidade is not None:

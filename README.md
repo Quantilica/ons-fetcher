@@ -60,12 +60,14 @@ Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.colu
 - Uma coluna nova no arquivo do ONS **faz a conversão do arquivo falhar**, com o nome da coluna na mensagem: declare-a no contrato (e suba `contract_version`) antes de reconverter.
 - Um valor que não converte para o tipo derruba o arquivo quando passa de 0,1% das linhas; abaixo disso vira nulo e é contado no rodapé.
 - Mudar o contrato (versão ou conteúdo) faz o próximo `convert` reconverter os arquivos, sem `--force`.
+- O Parquet com mais de 5 milhões de linhas (um arquivo de `newave-resultados-pmo` tem 35 milhões) é lido e gravado em fluxo, sem carregar o arquivo inteiro; o resultado é o mesmo.
 - Os textos de largura fixa do ONS (`NORDESTE       `, `N `) são espelhados como vêm, com os espaços; aplique `trim` ao juntar.
 
 ## Cobertura do catálogo
 
-O CKAN do ONS publica 88 pacotes (2026-11-03). O catálogo cobre os 88: 87 conjuntos
-em 8 grupos e 1 link externo excluído.
+O CKAN do ONS publica 93 pacotes (2026-12-25). O catálogo cobre os 93: 92 pacotes em
+93 conjuntos (os resultados do NEWAVE são um pacote com dois conjuntos), em 8 grupos
+temáticos e no PMO, mais 1 link externo excluído.
 
 | Grupo | Conjuntos | R1 (baixa) | Listado |
 |---|---:|---:|---:|
@@ -77,9 +79,16 @@ em 8 grupos e 1 link externo excluído.
 | cadastros | 9 | 3 | 6 |
 | programacao | 7 | 0 | 7 |
 | indicadores | 23 | 0 | 23 |
+| PMO e NEWAVE (6 grupos, um por conjunto) | 6 | 5 | 1 |
 
 `list` e `sync` operam só no tier R1; os demais ficam listados (`catalogo`) com
-download previsto para releases futuras.
+download previsto para releases futuras. Os conjuntos do PMO e do NEWAVE nascem na
+gramática do identificador: cada um é o seu grupo, a sua pasta no bruto e o seu dataset
+no lake (`newave-matriz-pmo`, `newave-previsao-unsi-pmo`, `newave-resultados-pmo`,
+`newave-resultados-media-pmo`, `previsao-carga-global-pmo`); o apelido `pmo` baixa
+todos e `newave` baixa os quatro do NEWAVE. O sexto,
+`estudos-gt-novomodelo-ct-pmo-pld`, são dois ZIPs de 36,5 GB com os decks e as saídas
+do modelo (não é tabela) e fica só listado: o `sync` não o baixa.
 
 ## Documentação dos dados
 

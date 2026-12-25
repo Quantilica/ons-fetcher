@@ -13,7 +13,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "package_search_amostra.json"
 ULTIMOS = (
     Path(__file__).parent
     / "fixtures"
-    / ("ons_ultimo_arquivo_por_conjunto_2026-12-23.json")
+    / ("ons_ultimo_arquivo_por_conjunto_2026-12-25.json")
 )
 
 
@@ -38,8 +38,8 @@ def test_sem_novidades_na_amostra() -> None:
     assert "carga-energia" not in report.removed_packages
 
 
-def test_snapshot_cobre_o_ultimo_periodo_publicado_em_2026_12_23() -> None:
-    """O instantâneo vai até o último arquivo que o CKAN listava em 2026-12-23.
+def test_snapshot_cobre_o_ultimo_periodo_publicado_em_2026_12_25() -> None:
+    """O instantâneo vai até o último arquivo que o CKAN listava em 2026-12-25.
 
     A fixture guarda, por conjunto periódico, o nome do arquivo do período mais
     novo então publicado; com um instantâneo anterior a ele, cada conjunto sai

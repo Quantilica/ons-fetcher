@@ -1,0 +1,63 @@
+# Contrato de colunas do dataset ons/previsao-carga-global-pmo.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "previsao-carga-global-pmo"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "ano"
+nome_na_fonte = ["ano_referencia"]
+tipo = "int32"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Ano de referência da carga. O Parquet do ONS o traz como número decimal (`2024.0`); o lake grava inteiro."
+
+[[coluna]]
+nome = "sigla_mes_referencia"
+nome_na_fonte = ["mes_referencia"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Mês de referência da carga, pela sigla de três letras em português (`JAN`, `FEV`, `MAR`, `ABR`, `MAI`, `JUN`, `JUL`, `AGO`, `SET`, `OUT`, `NOV`, `DEZ`)."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["cod_sissubsistema"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Subsistema do Sistema Interligado Nacional (SIN) ou o próprio SIN: `N`, `NE`, `S`, `SECO` (Sudeste/Centro-Oeste, que as demais séries do ONS chamam `SE`) e `SIN`."
+
+[[coluna]]
+nome = "carga_verificada_mwmed"
+nome_na_fonte = ["val_verificado"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Carga global verificada no mês, em MWmed. Nulo nos meses ainda sem verificação."
+
+[[coluna]]
+nome = "carga_prevista_mwmed"
+nome_na_fonte = ["val_previsto"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Carga global prevista no planejamento anual e em suas revisões quadrimestrais, em MWmed. Nulo onde a fonte não traz previsão (em 2024, só o SIN traz)."
+
+[[coluna]]
+nome = "percentual_crescimento_carga_verificada"
+nome_na_fonte = ["val_taxacgverificada"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "%"
+descricao = "Taxa de crescimento da carga global verificada, em porcentagem. Nulo em parte dos meses (110 das 360 linhas do arquivo de 2026-12-24)."
+
+[[coluna]]
+nome = "percentual_crescimento_carga_ajustada"
+nome_na_fonte = ["val_taxacgajustada"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "%"
+descricao = "Taxa de crescimento da carga global ajustada, em porcentagem. Nulo em parte dos meses (110 das 360 linhas do arquivo de 2026-12-24)."

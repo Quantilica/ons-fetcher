@@ -36,6 +36,7 @@ ARROW = {
     "date": "date32[day]",
     "timestamp": "timestamp[us]",
     "decimal(18,2)": "decimal128(18, 2)",
+    "bool": "bool",
 }
 
 # Valor de amostra, em texto como o ONS publica, por tipo do contrato.
@@ -46,6 +47,7 @@ AMOSTRA = {
     "date": "2024-03-05",
     "timestamp": "2024-03-05 13:00:00",
     "decimal(18,2)": "12.34",
+    "bool": "true",
 }
 
 # Pasta do bruto de cada dataset.
@@ -65,8 +67,18 @@ GRUPO = {
     ),
     "precos": ("cmo-semanal", "cmo-semi-horario", "cvu-usitermica"),
 }
+# Os conjuntos do PMO e do NEWAVE têm a própria pasta: ``group`` == ``dataset_id``.
+GRUPO |= {d: (d,) for d in DATASETS if d.startswith(("newave-", "previsao-"))}
 PASTA = {d: g for g, ds in GRUPO.items() for d in ds}
-ESTATICOS = {"capacidade-geracao", "reservatorio", "usina_conjunto", "carga-mensal"}
+ESTATICOS = {
+    "capacidade-geracao",
+    "reservatorio",
+    "usina_conjunto",
+    "carga-mensal",
+    "previsao-carga-global-pmo",
+}
+# Colunas que o conversor acrescenta: não vêm do arquivo do ONS.
+ACRESCENTADAS = {"periodicidade", "sem_limite"}
 
 
 def _nome_bruto(dataset_id: str) -> str:
@@ -89,7 +101,7 @@ def _particao(dataset_id: str) -> Path:
 
 def _csv(dataset_id: str, *, linhas: int = 2, sep: str = ";") -> str:
     """CSV sintetico com o cabecalho cru de cada coluna da fonte do contrato."""
-    campos = [f for f in contrato(dataset_id).fields if f.name != "periodicidade"]
+    campos = [f for f in contrato(dataset_id).fields if f.name not in ACRESCENTADAS]
     cab = sep.join(f.nome_na_fonte[0] for f in campos)
     corpo = [sep.join(AMOSTRA[f.tipo] for f in campos) for _ in range(linhas)]
     return "\n".join([cab, *corpo]) + "\n"
@@ -111,7 +123,7 @@ def _parquets(lake: Path, dataset_id: str) -> list[Path]:
 
 
 def test_every_dataset_has_a_contract() -> None:
-    assert len(DATASETS) == 23
+    assert len(DATASETS) == 28
     assert set(converter.datasets()) == set(DATASETS)
 
 
@@ -218,7 +230,7 @@ def test_dataset_is_converted_with_names_and_types_of_the_contract(
     assert table.num_rows == 2
     # Nada ficou nulo no que a amostra preencheu.
     for f in contract.fields:
-        if f.name != "periodicidade":
+        if f.name not in ACRESCENTADAS:
             assert table.column(f.name).null_count == 0, f.name
 
 

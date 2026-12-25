@@ -37,7 +37,11 @@ logger = logging.getLogger(__name__)
 
 # Grupos só de catálogo (sem conjunto R1 para baixar): vazios por desenho. Os que
 # baixam ficam de fora: se esvaziarem, é falha da fonte.
-EXPECTED_EMPTY_GROUPS = ("programacao", "indicadores")
+EXPECTED_EMPTY_GROUPS = (
+    "programacao",
+    "indicadores",
+    "estudos-gt-novomodelo-ct-pmo-pld",
+)
 # Quantas causas a mensagem de erro de um grupo cita (o log traz todas).
 MAX_CAUSAS_NO_ERRO = 5
 

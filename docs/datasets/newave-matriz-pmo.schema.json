@@ -1,0 +1,100 @@
+{
+  "fonte": "ons",
+  "dataset": "newave-matriz-pmo",
+  "gerado_em": "2026-12-25T11:14:43+00:00",
+  "particoes": [
+    "ano",
+    "mes"
+  ],
+  "colunas": [
+    {
+      "nome": "codigo_pmo",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_subsistema",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_usina",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "codigo_unidade_geradora",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "potencia_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "data_cronograma",
+      "tipos": [
+        "date32[day]"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_combustivel",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_tipo_usina",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "codigo_ceg",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_uf",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_tipo_simulacao",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-12",
+      "periodo_fim": "2026-12"
+    }
+  ],
+  "arquivos": 13
+}

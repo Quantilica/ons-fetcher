@@ -122,7 +122,11 @@ def test_apelido_do_grupo_tambem_conta(tmp_path: Path, renomeados: set[str]) -> 
 
 
 def test_grupos_so_de_catalogo_sao_vazios_por_desenho(tmp_path: Path) -> None:
-    assert set(EXPECTED_EMPTY_GROUPS) == {"programacao", "indicadores"}
+    assert set(EXPECTED_EMPTY_GROUPS) == {
+        "programacao",
+        "indicadores",
+        "estudos-gt-novomodelo-ct-pmo-pld",
+    }
     sem_r1 = {
         g
         for g in catalog.GROUPS

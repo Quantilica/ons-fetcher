@@ -7,17 +7,21 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Adicionado
+
+- **Cinco conjuntos do PMO e do NEWAVE** (os pacotes novos que o `discover` achou em 2026-12-25), todos R1 (baixam e vão ao lake) e com ids já na gramática do identificador de dataset (cada conjunto é o próprio `group`, a própria pasta do bruto e o próprio dataset do lake): `newave-matriz-pmo` (11 colunas; 103.330 linhas em 13 edições do PMO), `newave-previsao-unsi-pmo` (9 colunas; 8,7 milhões de linhas), `newave-resultados-pmo` (resultado completo, 11 colunas; 505,9 milhões de linhas), `newave-resultados-media-pmo` (cenário médio, 10 colunas; 7,7 milhões de linhas) e `previsao-carga-global-pmo` (7 colunas, arquivo único). O pacote `newave-resultados-pmo` do CKAN publica duas séries de arquivos e vira dois conjuntos (os objetos da série irmã não são mais "sobra" na listagem do bucket). Um arquivo por edição do PMO (`AAAA_MM`), partição `ano`/`mes`. Contrato de colunas tipado, página em `docs/datasets/` com variáveis e esquema, e testes com recortes do dado real. Os apelidos `pmo` (os seis conjuntos) e `newave` (os quatro do NEWAVE) selecionam grupos de uma vez.
+- Conjunto só listado `estudos-gt-novomodelo-ct-pmo-pld` (pacote `dados-dos-estudos-do-gt-novomodelo-ct-pmo-pld`): dois ZIPs com os decks e as saídas dos estudos do GT Novo Modelo do CT PMO/PLD, 36,5 GB no total e não tabulares. Catalogado, sem download e sem página de dados (`expected_empty_groups` ganha o grupo); o ZIP `PMOjan26.zip` não tem diretório central visível na fonte.
+- `newave-resultados-pmo`: o infinito que o ONS publica nas faixas `_inf` e `_sup` dos patamares (35% das linhas, "sem limite") vira nulo em `valor_variavel` e a coluna `sem_limite` (lógica, acrescentada pelo conversor) o marca; o contrato tipado não guarda infinito.
+- `lake`: Parquet com mais de 5 milhões de linhas é lido em fluxo (`scan_parquet` e `sink_parquet`), sem carregar o arquivo na memória (um arquivo do resultado completo do NEWAVE tem 35 a 43 milhões de linhas; o ensaio converteu os 13 arquivos em 6 minutos, com 1,5 GB de memória). Os conjuntos já existentes, de até alguns milhões de linhas, continuam lidos de uma vez, com a mesma saída.
+
 ### Corrigido
 
 - `discover`: resposta vazia do CKAN deixa de ser lida como "todos os conjuntos do catálogo foram removidos" e vira erro (`RuntimeError`), e qualquer falha de leitura do CKAN sai com código 2 e a causa na saída, em vez de um traceback com código 1. Para o job semanal de descoberta, 2 é "não consegui ler", nunca "sem novidades".
+- `catalog_snapshot`: o instantâneo de períodos do CKAN (usado pelo `discover`) passa de 2026-11-03 (com ele, 18 conjuntos periódicos saíam como "períodos novos" a cada rodada) para 2026-12-23 e, depois, para 2026-12-25, e ganha os cinco pacotes novos (93 chaves). Um teste confere, com o nome do último arquivo de cada conjunto periódico, que nenhum sai como novo. Os cinco conjuntos diários listados (`balanco_dessem_*` e `programacao_*`) ganham um dia por dia e voltam a sair como "períodos novos" no dia seguinte: é o funcionamento normal do instantâneo, e o `sync` não os baixa (são listados, não R1). A fixture dos últimos arquivos por conjunto passa a ser a de 2026-12-25 e inclui os três conjuntos mensais do NEWAVE.
 
 ### Alterado
 
 - **A casca do fetcher passa a vir do `quantilica-core`.** `cli.py` usa `load_host_app`/`standalone_main`, o `convert` do plugin vem de `lazy_lake_convert`, `contrato()` e a mensagem de erro em uma linha usam `load_packaged_contract` e `one_line` do `quantilica-analytics`, e os quatro testes de molde (identidade, CLI autônoma, `convert` sem o extra e documentação) viram uma classe de `quantilica.core.testing`. Nenhum comportamento muda; a CLI autônoma deixa de alterar `sys.argv`. Os pisos sobem para `quantilica-core>=0.40.0` (dependência base e grupo `dev`) e `quantilica-analytics>=0.25.0` (extra `analysis`), as primeiras versões publicadas com o kit.
-
-### Corrigido
-
-- `catalog_snapshot`: o instantâneo de períodos do CKAN (usado pelo `discover`) passa de 2026-11-03 para 2026-12-23. Com o anterior, 18 conjuntos (os diários `balanco_dessem_*` e `programacao_*`, os mensais de restrição e disponibilidade, `usi_servicoancilar_sandbox`) saíam como "períodos novos" a cada rodada. Um teste confere, com o nome do último arquivo de cada conjunto periódico em 2026-12-23, que nenhum sai como novo.
 
 ## [0.6.0] - 2026-12-22
 

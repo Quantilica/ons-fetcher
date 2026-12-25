@@ -1,20 +1,26 @@
-"""Snapshot do CKAN do ONS (2026-12-23): arquivos de dados e período por conjunto.
+"""Snapshot do CKAN do ONS (2026-12-25): arquivos de dados e período por conjunto.
 
 Usado por :func:`ons_fetcher.discover.discover` para detectar períodos novos.
 Chave: slug CKAN → ``(n_arquivos, primeiro_periodo, ultimo_periodo)``; os
 períodos são ``AAAA``, ``AAAA-MM`` ou ``AAAA-MM-DD`` (vazio quando estático).
+
+Regerado com a mesma regra da versão anterior: um arquivo por período (formatos
+preferidos, sem dicionários); o primeiro e o último período são os da granularidade
+do último. Os conjuntos diários mudam a cada dia: o último período deles envelhece em
+24 horas, e um período a mais no CKAN é o funcionamento normal (o ``discover`` o
+relata até o snapshot ser regerado).
 """
 
 from __future__ import annotations
 
-SNAPSHOT_DATE = "2026-12-23"
+SNAPSHOT_DATE = "2026-12-25"
 
 SNAPSHOT: dict[str, tuple[int, str, str]] = {
     "ambiente-colaborativo": (0, "", ""),
     "bacia_contorno": (1, "", ""),
     "balanco-energia-subsistema": (27, "2000", "2026"),
-    "balanco_dessem_detalhe": (572, "2025-05-23", "2026-12-24"),
-    "balanco_dessem_geral": (573, "2025-05-23", "2026-12-24"),
+    "balanco_dessem_detalhe": (573, "2025-05-23", "2026-12-25"),
+    "balanco_dessem_geral": (574, "2025-05-23", "2026-12-25"),
     "capacidade-geracao": (1, "", ""),
     "capacidade-transformacao": (1, "", ""),
     "carga-energia": (27, "2000", "2026"),
@@ -29,6 +35,7 @@ SNAPSHOT: dict[str, tuple[int, str, str]] = {
     "coff_fotovoltaica_intrasemihora": (33, "2024-04", "2026-12"),
     "curva-carga": (27, "2000", "2026"),
     "cvu-usitermica": (22, "2005", "2026"),
+    "dados-dos-estudos-do-gt-novomodelo-ct-pmo-pld": (2, "", ""),
     "dados-hidrologicos-res": (96, "1990", "2026"),
     "dados_hidrologicos_ho": (204, "2010-01", "2026-12"),
     "demanda_maxima_di": (3, "2024", "2026"),
@@ -81,12 +88,16 @@ SNAPSHOT: dict[str, tuple[int, str, str]] = {
     "interrupcao_carga": (1, "", ""),
     "linha-transmissao": (1, "", ""),
     "modalidade-usina": (1, "", ""),
+    "newave-matriz-pmo": (13, "2025-12", "2026-12"),
+    "newave-previsao-unsi-pmo": (13, "2025-12", "2026-12"),
+    "newave-resultados-pmo": (13, "2025-12", "2026-12"),
     "oferta_respostademanda": (4, "2023", "2026"),
     "ofertapreco-importacao": (8, "2019", "2026"),
     "precipitacao-estacao": (2, "2020", "2021"),
-    "programacao_diaria": (801, "2024-10-01", "2026-12-24"),
-    "programacao_fluxo_controlado": (814, "2024-10-01", "2026-12-24"),
-    "programacao_x_previsao": (811, "2024-10-01", "2026-12-24"),
+    "previsaocargaglobalpmo": (1, "", ""),
+    "programacao_diaria": (802, "2024-10-01", "2026-12-25"),
+    "programacao_fluxo_controlado": (814, "2024-10-01", "2026-12-25"),
+    "programacao_x_previsao": (812, "2024-10-01", "2026-12-25"),
     "res_cotaareavolume": (1, "", ""),
     "res_volumeespera": (21, "2006", "2027"),
     "reservatorio": (1, "", ""),

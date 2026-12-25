@@ -1,0 +1,72 @@
+# Contrato de colunas do dataset ons/newave-previsao-unsi-pmo.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "newave-previsao-unsi-pmo"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_pmo"
+nome_na_fonte = ["cod_pmo"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o arquivo se refere, no formato `AAAA-MM`. É o mesmo mês do nome do arquivo."
+
+[[coluna]]
+nome = "nome_tipo_fonte"
+nome_na_fonte = ["tip_fonte"]
+tipo = "string"
+obrigatoria = true
+descricao = "Tipo da fonte das usinas não simuladas individualmente: `EOL`, `PCH`, `UFV`, `PCT` e as respectivas parcelas de micro e minigeração distribuída (`EOL MMGD`, `PCH MMGD`, `PCT MMGD`, `UFV MMGD`)."
+
+[[coluna]]
+nome = "sigla_subsistema"
+nome_na_fonte = ["sgl_subsistema"]
+tipo = "string"
+chave_cruzamento = true
+descricao = "Sigla do subsistema da usina no modelo NEWAVE: `N` (Norte), `NE` (Nordeste), `S` (Sul) e `SE/CO` (Sudeste/Centro-Oeste, que as demais séries do ONS chamam `SE`)."
+
+[[coluna]]
+nome = "nome_usina"
+nome_na_fonte = ["nom_usina"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome da usina (ou do bloco de usinas), como o ONS publica; a caixa varia entre registros."
+
+[[coluna]]
+nome = "codigo_ceg"
+nome_na_fonte = ["cod_ceg"]
+tipo = "string"
+descricao = "Código do Empreendimento de Geração (CEG) da ANEEL (`EOL.CV.MA.033686-6.01`). Os blocos de micro e minigeração distribuída trazem um código convencional (`MMGD.PCT.AL.999998-D.VV`) e uma usina eólica traz `99999`."
+
+[[coluna]]
+nome = "sigla_uf"
+nome_na_fonte = ["sgl_uf"]
+tipo = "string"
+descricao = "Sigla da unidade da federação da usina."
+
+[[coluna]]
+nome = "nome_patamar"
+nome_na_fonte = ["nom_patamar"]
+tipo = "string"
+obrigatoria = true
+descricao = "Patamar de carga do NEWAVE, com o número na frente: `0_Medio` (média do mês), `1_Pesado`, `2_Media` e `3_Leve`."
+
+[[coluna]]
+nome = "data_mes_referencia"
+nome_na_fonte = ["dat_referencia"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Mês de referência da previsão (primeiro dia do mês)."
+
+[[coluna]]
+nome = "geracao_mwmed"
+nome_na_fonte = ["val_geracaomwmed"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "MWmed"
+descricao = "Previsão mensal de geração da usina no patamar de carga, em MWmed. Nulo em parte das linhas, só de usinas eólicas (`EOL`) nos arquivos coletados."

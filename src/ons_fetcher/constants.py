@@ -13,6 +13,9 @@ S3_LIST_URL = "https://ons-aws-prod-opendata.s3.amazonaws.com/"
 R1_CKAN_SLUGS: dict[str, str] = {
     "ear-diario-por-ree": "ear-diario-por-ree-reservatorio-equivalente-de-energia",
     "ena-diario-por-ree": "ena-diario-por-ree-reservatorio-equivalente-de-energia",
+    # Os dois conjuntos de resultados do NEWAVE são séries de arquivos do mesmo pacote.
+    "newave-resultados-media-pmo": "newave-resultados-pmo",
+    "previsao-carga-global-pmo": "previsaocargaglobalpmo",
 }
 
 # S3 dataset descriptors for R1 datasets:
@@ -211,5 +214,47 @@ R1_DATASETS_META: dict[str, dict[str, Any]] = {
         "granularity": "static",
         "start_year": None,
         "name": "Cadastro de Usinas e Conjuntos",
+    },
+    # PMO e NEWAVE (Programa Mensal da Operação): ids na gramática do identificador,
+    # um por pasta do bruto (``group`` == ``dataset_id`` == pasta).
+    "newave-matriz-pmo": {
+        "s3_dir": "newave_matriz_pmo",
+        "prefix": "NEWAVE_MATRIZ_PMO",
+        "group": "newave-matriz-pmo",
+        "granularity": "monthly",
+        "start_year": 2025,
+        "name": "NEWAVE - Matriz de Energia Elétrica do PMO",
+    },
+    "newave-previsao-unsi-pmo": {
+        "s3_dir": "newave_previsao_unsi_pmo",
+        "prefix": "NEWAVE_PREVISAO_UNSI_PMO",
+        "group": "newave-previsao-unsi-pmo",
+        "granularity": "monthly",
+        "start_year": 2025,
+        "name": "NEWAVE - Previsão de Geração das Usinas Não Simuladas (UNSI) do PMO",
+    },
+    "newave-resultados-pmo": {
+        "s3_dir": "newave_resultados_pmo",
+        "prefix": "NEWAVE_RESULTADOS_PMO",
+        "group": "newave-resultados-pmo",
+        "granularity": "monthly",
+        "start_year": 2025,
+        "name": "NEWAVE - Resultados da Simulação Final do PMO (completo)",
+    },
+    "newave-resultados-media-pmo": {
+        "s3_dir": "newave_resultados_pmo",
+        "prefix": "NEWAVE_RESULTADOS_MEDIA_PMO",
+        "group": "newave-resultados-media-pmo",
+        "granularity": "monthly",
+        "start_year": 2025,
+        "name": "NEWAVE - Resultados da Simulação Final do PMO (cenário médio)",
+    },
+    "previsao-carga-global-pmo": {
+        "s3_dir": "previsaocargaglobalpmo",
+        "prefix": "PREVISAOCARGAGLOBALPMO",
+        "group": "previsao-carga-global-pmo",
+        "granularity": "static",
+        "start_year": None,
+        "name": "Previsão de Carga Global para o PMO",
     },
 }

@@ -1,0 +1,51 @@
+{
+  "fonte": "ons",
+  "dataset": "previsao-carga-global-pmo",
+  "gerado_em": "2026-12-25T11:14:43+00:00",
+  "particoes": [],
+  "colunas": [
+    {
+      "nome": "ano",
+      "tipos": [
+        "int32"
+      ]
+    },
+    {
+      "nome": "sigla_mes_referencia",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "sigla_subsistema",
+      "tipos": [
+        "string"
+      ]
+    },
+    {
+      "nome": "carga_verificada_mwmed",
+      "tipos": [
+        "double"
+      ]
+    },
+    {
+      "nome": "carga_prevista_mwmed",
+      "tipos": [
+        "double"
+      ]
+    },
+    {
+      "nome": "percentual_crescimento_carga_verificada",
+      "tipos": [
+        "double"
+      ]
+    },
+    {
+      "nome": "percentual_crescimento_carga_ajustada",
+      "tipos": [
+        "double"
+      ]
+    }
+  ],
+  "arquivos": 1
+}

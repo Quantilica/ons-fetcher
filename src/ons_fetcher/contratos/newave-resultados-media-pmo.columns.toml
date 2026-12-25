@@ -1,0 +1,81 @@
+# Contrato de colunas do dataset ons/newave-resultados-media-pmo.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "newave-resultados-media-pmo"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_pmo"
+nome_na_fonte = ["cod_pmo"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o arquivo se refere, no formato `AAAA-MM`. É o mesmo mês do nome do arquivo."
+
+[[coluna]]
+nome = "data_inicio_periodo"
+nome_na_fonte = ["dat_inicio"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data de início do período a que o resultado se refere (primeiro dia do mês, dentro do horizonte do estudo)."
+
+[[coluna]]
+nome = "nome_cenario"
+nome_na_fonte = ["nom_cenario"]
+tipo = "string"
+obrigatoria = true
+descricao = "Cenário dos resultados: no arquivo do cenário médio, sempre `mean`."
+
+[[coluna]]
+nome = "sigla_tipo_agregacao"
+nome_na_fonte = ["tip_agregacao"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nível de agregação do elemento: `UHE` (usina hidrelétrica), `UTE` (usina termelétrica), `REE` (reservatório equivalente de energia), `SBM` (subsistema) e `SBP` (par de subsistemas, para os intercâmbios)."
+
+[[coluna]]
+nome = "codigo_elemento"
+nome_na_fonte = ["cod_elemento"]
+tipo = "string"
+obrigatoria = true
+descricao = "Código do elemento: da usina, do REE, do subsistema ou do SIN; no `SBP`, o par de subsistemas (`1-2`). Texto, para não perder o par."
+
+[[coluna]]
+nome = "nome_elemento"
+nome_na_fonte = ["nom_elemento"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome do elemento, como o ONS publica (`STA CLARA MG`)."
+
+[[coluna]]
+nome = "codigo_variavel"
+nome_na_fonte = ["cod_variavel"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Identificador da variável do NEWAVE (`GHID`, geração hidráulica)."
+
+[[coluna]]
+nome = "nome_variavel"
+nome_na_fonte = ["nom_variavel"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome completo da variável, com a unidade entre colchetes (`Geração Hidráulica [MWmes]`)."
+
+[[coluna]]
+nome = "nome_patamar"
+nome_na_fonte = ["nom_patamar"]
+tipo = "string"
+obrigatoria = true
+descricao = "Patamar de carga do resultado, com o número na frente (`0_Média`, `1_Pesado`, `2_Médio`, `3_Leve`)."
+
+[[coluna]]
+nome = "valor_variavel"
+nome_na_fonte = ["val_variavel"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "conforme a variável (ver `nome_variavel`)"
+descricao = "Valor da variável, na unidade indicada em `nome_variavel`."

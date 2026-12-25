@@ -17,17 +17,22 @@ from ons_fetcher.catalog_snapshot import EXCLUDED, SNAPSHOT
 from ons_fetcher.constants import R1_DATASETS_META
 
 
-def test_catalogo_cobre_os_88_pacotes_do_ckan() -> None:
-    """87 catalogados + 1 excluído (link externo) = 88 pacotes do snapshot."""
-    assert len(CATALOG) == 87
+def test_catalogo_cobre_os_93_pacotes_do_ckan() -> None:
+    """92 pacotes catalogados + 1 excluído (link externo) = 93 pacotes do snapshot.
+
+    São 93 descritores: os resultados do NEWAVE são um pacote com dois conjuntos.
+    """
+    assert len(CATALOG) == 93
     assert len(EXCLUDED) == 1
-    assert len(SNAPSHOT) == 88
-    assert {d.ckan_slug for d in CATALOG.values()} | set(EXCLUDED) == set(SNAPSHOT)
+    assert len(SNAPSHOT) == 93
+    ckan = {d.ckan_slug for d in CATALOG.values()}
+    assert len(ckan) == 92
+    assert ckan | set(EXCLUDED) == set(SNAPSHOT)
 
 
 def test_todos_os_grupos_tem_conjuntos_catalogados() -> None:
-    """Nenhum dos 8 grupos fica vazio no catálogo (programação e indicadores incl.)."""
-    assert len(GROUPS) == 8
+    """Nenhum dos 14 grupos fica vazio no catálogo (os do PMO são um por conjunto)."""
+    assert len(GROUPS) == 14
     for group in GROUPS:
         assert catalog_rows(group), group
     assert len(catalog_rows("programacao")) == 7
@@ -35,7 +40,7 @@ def test_todos_os_grupos_tem_conjuntos_catalogados() -> None:
 
 
 def test_tiers_r1_e_listados() -> None:
-    """R1 são os 23 de R1_DATASETS_META; o resto fica listado."""
+    """R1 são os 28 de R1_DATASETS_META; o resto fica listado."""
     r1 = {r["slug"] for r in catalog_rows(tier="r1")}
     assert r1 == set(R1_DATASETS_META)
     assert len(catalog_rows(tier="listed")) == len(CATALOG) - len(R1_DATASETS_META)

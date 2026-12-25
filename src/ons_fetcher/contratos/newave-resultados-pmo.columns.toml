@@ -1,0 +1,89 @@
+# Contrato de colunas do dataset ons/newave-resultados-pmo.
+# Lido por ons_fetcher.lake.contrato(); descreve os arquivos do bucket público do ONS (Parquet ou CSV) e o Parquet tipado que o conversor grava.
+
+[dataset]
+id = "newave-resultados-pmo"
+contract_version = 2
+colunas_extras = "erro"
+
+[[coluna]]
+nome = "codigo_pmo"
+nome_na_fonte = ["cod_pmo"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Código da edição do Programa Mensal da Operação (PMO) a que o arquivo se refere, no formato `AAAA-MM`. É o mesmo mês do nome do arquivo."
+
+[[coluna]]
+nome = "data_inicio_periodo"
+nome_na_fonte = ["dat_inicio"]
+tipo = "date"
+formato = "ymd"
+obrigatoria = true
+descricao = "Data de início do período a que o resultado se refere (primeiro dia do mês, dentro do horizonte do estudo)."
+
+[[coluna]]
+nome = "nome_cenario"
+nome_na_fonte = ["nom_cenario"]
+tipo = "string"
+obrigatoria = true
+descricao = "Cenário estatístico dos resultados: `mean` (média), `median` (mediana), `min`, `max` e os percentis `p5` a `p95` (de 5 em 5)."
+
+[[coluna]]
+nome = "sigla_tipo_agregacao"
+nome_na_fonte = ["tip_agregacao"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nível de agregação do elemento: `UHE` (usina hidrelétrica), `UTE` (usina termelétrica), `REE` (reservatório equivalente de energia), `SBM` (subsistema) e `SBP` (par de subsistemas, para os intercâmbios)."
+
+[[coluna]]
+nome = "codigo_elemento"
+nome_na_fonte = ["cod_elemento"]
+tipo = "string"
+obrigatoria = true
+descricao = "Código do elemento: da usina, do REE, do subsistema ou do SIN; no `SBP`, o par de subsistemas (`1-2`). Texto, para não perder o par."
+
+[[coluna]]
+nome = "nome_elemento"
+nome_na_fonte = ["nom_elemento"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome do elemento, como o ONS publica (`STA CLARA MG`)."
+
+[[coluna]]
+nome = "codigo_variavel"
+nome_na_fonte = ["cod_variavel"]
+tipo = "string"
+obrigatoria = true
+chave_cruzamento = true
+descricao = "Identificador da variável do NEWAVE (`GHID`, geração hidráulica)."
+
+[[coluna]]
+nome = "nome_variavel"
+nome_na_fonte = ["nom_variavel"]
+tipo = "string"
+obrigatoria = true
+descricao = "Nome completo da variável, com a unidade entre colchetes (`Geração Hidráulica [MWmes]`)."
+
+[[coluna]]
+nome = "nome_patamar"
+nome_na_fonte = ["nom_patamar"]
+tipo = "string"
+obrigatoria = true
+descricao = "Patamar de carga com o número na frente: `0_Média`, `1_Pesado`, `2_Médio` e `3_Leve`; no arquivo completo, também as faixas inferior (`_inf`) e superior (`_sup`) de cada patamar (`0_inf`, `0_sup`...)."
+
+[[coluna]]
+nome = "valor_variavel"
+nome_na_fonte = ["val_variavel"]
+tipo = "float64"
+separador_decimal = "."
+unidade = "conforme a variável (ver `nome_variavel`)"
+descricao = "Valor da variável, na unidade indicada em `nome_variavel`. Nas faixas `_inf` e `_sup` o ONS publica infinito (\"sem limite\"); o lake grava nulo e marca `sem_limite`. Nulo sem `sem_limite` é valor ausente na fonte."
+
+[[coluna]]
+nome = "sem_limite"
+nome_na_fonte = ["sem_limite"]
+tipo = "bool"
+verdadeiro = ["true"]
+falso = ["false"]
+descricao = "Verdadeiro quando o ONS publicou infinito (`-inf` ou `inf`, \"sem limite\") no valor, que o lake grava como nulo em `valor_variavel`. Só ocorre nas faixas `_inf` (limite inferior, `-inf`) e `_sup` (limite superior, `inf`) do patamar. Coluna que o conversor acrescenta; não vem do ONS."

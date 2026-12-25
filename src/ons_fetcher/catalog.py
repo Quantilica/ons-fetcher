@@ -30,6 +30,7 @@ from . import (
     catalog_hidrologia,
     catalog_indicadores,
     catalog_intercambio,
+    catalog_pmo,
     catalog_precos,
     catalog_programacao,
 )
@@ -63,6 +64,7 @@ _MODULES = [
     catalog_cadastros,
     catalog_programacao,
     catalog_indicadores,
+    catalog_pmo,
 ]
 
 # slug -> descritor, de todos os conjuntos catalogados (R1 e listados).
@@ -70,7 +72,15 @@ CATALOG: dict[str, OnsDataset] = {
     slug: ds for mod in _MODULES for slug, ds in mod.DATASETS.items()
 }
 
-GROUP_NAMES: dict[str, str] = {mod.GROUP: mod.NAME for mod in _MODULES}
+# Um módulo declara um grupo (``GROUP``/``NAME``) ou vários (``GROUP_NAMES``: o PMO, em
+# que cada conjunto é o seu próprio grupo).
+GROUP_NAMES: dict[str, str] = {
+    group: name
+    for mod in _MODULES
+    for group, name in (
+        mod.GROUP_NAMES if hasattr(mod, "GROUP_NAMES") else {mod.GROUP: mod.NAME}
+    ).items()
+}
 
 logger = get_logger(__name__)
 
@@ -163,6 +173,23 @@ def _exemplos(objs: list[dict[str, Any]]) -> str:
     return f"{texto}, ... (+{resto})" if resto > 0 else texto
 
 
+def _prefixos_irmaos(slug: str, meta: dict[str, Any]) -> tuple[str, ...]:
+    """Prefixos (``PREFIXO_``) dos outros conjuntos R1 do mesmo diretório do bucket.
+
+    Um diretório pode ter duas séries de arquivos que são conjuntos distintos (o
+    NEWAVE publica o resultado completo e o do cenário médio no mesmo pacote); os
+    objetos da série irmã não são "sobra" nem "padrão que não casa" deste conjunto.
+    """
+    proprio = str(meta["prefix"]).upper()
+    return tuple(
+        f"{str(outro['prefix']).upper()}_"
+        for outro_slug, outro in R1_DATASETS_META.items()
+        if outro_slug != slug
+        and outro["s3_dir"] == meta["s3_dir"]
+        and not proprio.startswith(str(outro["prefix"]).upper())
+    )
+
+
 def _entries_for_dataset(
     slug: str,
     meta: dict[str, Any],
@@ -178,8 +205,12 @@ def _entries_for_dataset(
     prefix = str(meta["prefix"])
     granularity = meta["granularity"]
     todos = _keys(meta["s3_dir"])
+    irmaos = _prefixos_irmaos(slug, meta)
     objects = [
-        o for o in todos if not any(h in o["name"].lower() for h in _SKIP_NAME_HINTS)
+        o
+        for o in todos
+        if not any(h in o["name"].lower() for h in _SKIP_NAME_HINTS)
+        and not o["name"].upper().startswith(irmaos)
     ]
     casados: set[str] = set()
 
@@ -394,6 +425,8 @@ MACRO_ALIASES: dict[str, list[str]] = {
     "programacao-da-operacao": ["programacao", "precos"],
     "integracao-de-instalacoes": ["cadastros"],
     "energia": ["carga", "geracao", "precos", "intercambio"],
+    # Área "Planejamento da Operação" do CKAN: o PMO e o NEWAVE.
+    "planejamento-da-operacao": list(catalog_pmo.GROUP_NAMES),
 }
 
 GROUP_ALIASES: dict[str, list[str]] = {
@@ -408,6 +441,13 @@ GROUP_ALIASES: dict[str, list[str]] = {
     "usinas": ["geracao"],
     "troca": ["intercambio"],
     "cadastro": ["cadastros"],
+    "pmo": list(catalog_pmo.GROUP_NAMES),
+    "newave": [
+        "newave-matriz-pmo",
+        "newave-previsao-unsi-pmo",
+        "newave-resultados-pmo",
+        "newave-resultados-media-pmo",
+    ],
 }
 
 

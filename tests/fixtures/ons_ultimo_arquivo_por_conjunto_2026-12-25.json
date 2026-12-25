@@ -3,10 +3,10 @@
   "BALANCO_ENERGIA_SUBSISTEMA_2026.parquet"
  ],
  "balanco_dessem_detalhe": [
-  "BALANCO_DESSEM_DETALHE_2026_12_24.parquet"
+  "BALANCO_DESSEM_DETALHE_2026_12_25.parquet"
  ],
  "balanco_dessem_geral": [
-  "BALANCO_DESSEM_GERAL_2026_12_24.parquet"
+  "BALANCO_DESSEM_GERAL_2026_12_25.parquet"
  ],
  "carga-energia": [
   "CARGA_ENERGIA_2026.parquet"
@@ -122,6 +122,16 @@
  "intercambio_modalidade": [
   "INTERCAMBIO_ENERGIA_MODALIDADE_2026.parquet"
  ],
+ "newave-matriz-pmo": [
+  "NEWAVE_MATRIZ_PMO_2026_12.parquet"
+ ],
+ "newave-previsao-unsi-pmo": [
+  "NEWAVE_PREVISAO_UNSI_PMO_2026_12.parquet"
+ ],
+ "newave-resultados-pmo": [
+  "NEWAVE_RESULTADOS_MEDIA_PMO_2026_12.parquet",
+  "NEWAVE_RESULTADOS_PMO_2026_12.parquet"
+ ],
  "oferta_respostademanda": [
   "OFERTA_RESPOSTADEMANDA_2026.parquet"
  ],
@@ -132,13 +142,13 @@
   "Precipitacao_Diaria_Observada-2021.csv"
  ],
  "programacao_diaria": [
-  "PROGRAMACAO_DIARIA_2026_12_24.parquet"
+  "PROGRAMACAO_DIARIA_2026_12_25.parquet"
  ],
  "programacao_fluxo_controlado": [
-  "PROGRAMACAO_FLUXO_CONTROLADO_2026_12_24.parquet"
+  "PROGRAMACAO_FLUXO_CONTROLADO_2026_12_25.parquet"
  ],
  "programacao_x_previsao": [
-  "PROGRAMACAO_X_PREVISAO_2026_12_24.parquet"
+  "PROGRAMACAO_X_PREVISAO_2026_12_25.parquet"
  ],
  "res_volumeespera": [
   "RES_VOLUMEESPERA_2027.parquet"
