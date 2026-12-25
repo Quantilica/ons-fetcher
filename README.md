@@ -105,17 +105,17 @@ balanços) selecionam todos de uma vez.
 quantilica ons sync programacao-por-dia -o /data/ons
 ```
 
-- **Sem data fixa.** O catálogo não tem primeiro nem último dia: a cada rodada o fetcher
+- **Sem data fixa.** O catálogo não tem primeiro nem último dia: a cada execução o fetcher
   lista o bucket e monta uma entrada por dia (o melhor formato de cada um: Parquet, depois
   CSV, ZIP e XLSX). Dia que a fonte não publicou fica sem arquivo; nenhum é inventado.
-- **Incremental.** A primeira rodada baixa o histórico todo (3.590 arquivos Parquet,
+- **Incremental.** A primeira execução baixa o histórico todo (3.590 arquivos Parquet,
   cerca de 270 MB nos cinco). As seguintes baixam só os dias que faltam e os que o ONS
   regravou: o arquivo vai para o bruto como `<id>_AAAA-MM-DD@AAAAMMDD.parquet`, em que o
   carimbo é a data do `Last-Modified` do objeto, e a versão regravada fica ao lado da
   anterior. Limitação conhecida: o carimbo tem a resolução de um dia (data em UTC); uma
   regravação no mesmo dia (UTC) do `Last-Modified` já baixado não cria versão nova (com o
   mesmo tamanho, a nova não é baixada; com tamanho diferente, o arquivo de mesmo nome é
-  regravado no lugar). Cada rodada faz uma sonda HEAD por dia (3.590 no total), sem baixar o que já
+  regravado no lugar). Cada execução faz uma sonda HEAD por dia (3.590 no total), sem baixar o que já
   está em dia.
 - **Lake.** Partição `ano`/`mes` e um Parquet por dia, com contrato de colunas tipado
   (medidas em `double`, o dia em `date`, o patamar em `int32`). O patamar vai de 1 a 48 e
