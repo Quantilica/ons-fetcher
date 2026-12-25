@@ -340,3 +340,44 @@ def test_contrato_tem_chave_unica_declarada_e_unidades(dataset_id: str) -> None:
     for f in contract.fields:
         if f.tipo == "float64":
             assert f.unidade in {"MW", "MWmed"}, f.name
+
+
+def test_arquivo_republicado_com_outros_tipos_converte_igual(tmp_path: Path) -> None:
+    """O dia em ``dd/mm/aaaa``, as medidas como número e o patamar de 64 bits.
+
+    É a forma do arquivo de 2025-05-31 da programação diária, republicado pelo ONS.
+    """
+    base = _programacao(dt.datetime(2025, 5, 31))
+    medidas = [c for c in base.columns if c.startswith("val_")]
+    df = base.with_columns(
+        pl.lit("31/05/2025").alias("din_programacaodia"),
+        pl.col("num_patamar").cast(pl.Int64),
+        *[pl.col(c).replace("", None).cast(pl.Float64) for c in medidas],
+    )
+    _grava(tmp_path, PROGRAMACAO, df, "2025-05-31", "20250604")
+    result, lake = _converte(tmp_path, PROGRAMACAO)
+    assert (result.converted, result.errors) == (1, [])
+    eolica, termica = _linhas(lake, PROGRAMACAO)
+    assert eolica["data_programacao"] == dt.date(2025, 5, 31)
+    assert eolica["numero_patamar"] == 1
+    assert termica["geracao_programada_mwmed"] == -5.0
+    assert termica["ordem_merito_mwmed"] == 10.0
+    assert eolica["ordem_merito_mwmed"] is None
+    schema = pq.read_schema(_parquets(lake, PROGRAMACAO)[0])
+    assert str(schema.field("data_programacao").type) == "date32[day]"
+    assert str(schema.field("numero_patamar").type) == "int32"
+
+
+def test_previsao_com_dia_e_patamar_inteiros_converte_igual(tmp_path: Path) -> None:
+    df = _previsao("20250531").with_columns(
+        pl.col("dat_programacao").cast(pl.Int64),
+        pl.col("num_patamar").cast(pl.Int64),
+        pl.col("val_previsao").cast(pl.Float64),
+        pl.col("val_programado").cast(pl.Float64),
+    )
+    _grava(tmp_path, PREVISAO, df, "2025-05-31", "20250604")
+    result, lake = _converte(tmp_path, PREVISAO)
+    assert (result.converted, result.errors) == (1, [])
+    primeira, _ = _linhas(lake, PREVISAO)
+    assert primeira["data_programacao"] == dt.date(2025, 5, 31)
+    assert primeira["previsao_mw"] == 54.0
