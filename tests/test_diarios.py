@@ -9,7 +9,6 @@ from __future__ import annotations
 import datetime as dt
 import email.utils
 import hashlib
-import io
 import json
 import logging
 from collections.abc import Iterable
@@ -18,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 import httpx2
-import polars as pl
 import pytest
 from quantilica.core.http import HttpClient
 from quantilica.core.identifiers import check_dataset_id
@@ -55,9 +53,9 @@ S3_DIR, PREFIXO = CONJUNTOS[DIARIO]
 
 
 def _parquet(valor: int = 1) -> bytes:
-    buf = io.BytesIO()
-    pl.DataFrame({"a": [valor]}).write_parquet(buf)
-    return buf.getvalue()
+    """Bytes com a assinatura de um Parquet (``PAR1`` nas duas pontas); o conteúdo
+    muda com ``valor``. O teste de coleta não lê o arquivo: confere só o que baixou."""
+    return b"PAR1" + str(valor).encode() * 64 + b"PAR1"
 
 
 def _http_date(dia: dt.date, hora: int = 4) -> str:
