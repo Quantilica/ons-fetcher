@@ -1,0 +1,68 @@
+{
+  "fonte": "ons",
+  "dataset": "programacao-fluxo-controlado",
+  "gerado_em": "2026-12-25T14:22:43+00:00",
+  "particoes": [
+    "ano",
+    "mes"
+  ],
+  "colunas": [
+    {
+      "nome": "data_programacao",
+      "tipos": [
+        "date32[day]"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "numero_patamar",
+      "tipos": [
+        "int32"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_elemento_fluxo_controlado",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "descricao_elemento_fluxo_controlado",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "tipo_terminal",
+      "tipos": [
+        "int32"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_submercado",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "carga_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    }
+  ],
+  "arquivos": 814
+}

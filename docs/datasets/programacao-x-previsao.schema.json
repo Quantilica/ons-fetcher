@@ -1,0 +1,60 @@
+{
+  "fonte": "ons",
+  "dataset": "programacao-x-previsao",
+  "gerado_em": "2026-12-25T14:22:43+00:00",
+  "particoes": [
+    "ano",
+    "mes"
+  ],
+  "colunas": [
+    {
+      "nome": "data_programacao",
+      "tipos": [
+        "date32[day]"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "numero_patamar",
+      "tipos": [
+        "int32"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "codigo_usina_pdp",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_usina_pdp",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "previsao_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "programado_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    }
+  ],
+  "arquivos": 814
+}

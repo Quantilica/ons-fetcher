@@ -1,0 +1,76 @@
+{
+  "fonte": "ons",
+  "dataset": "balanco-dessem-geral",
+  "gerado_em": "2026-12-25T14:22:43+00:00",
+  "particoes": [
+    "ano",
+    "mes"
+  ],
+  "colunas": [
+    {
+      "nome": "data_programacao",
+      "tipos": [
+        "date32[day]"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "numero_patamar",
+      "tipos": [
+        "int32"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_subsistema",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "demanda_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "geracao_renovavel_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "geracao_hidraulica_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "geracao_termica_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "consumo_elevatoria_mw",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2025-05",
+      "periodo_fim": "2026-12"
+    }
+  ],
+  "arquivos": 573
+}

@@ -67,7 +67,7 @@ Cada dataset tem um contrato de colunas, um arquivo `contratos/<dataset_id>.colu
 
 O CKAN do ONS publica 93 pacotes (2026-12-25). O catálogo cobre os 93: 92 pacotes em
 93 conjuntos (os resultados do NEWAVE são um pacote com dois conjuntos), em 8 grupos
-temáticos e no PMO, mais 1 link externo excluído.
+temáticos, no PMO e na programação diária, mais 1 link externo excluído.
 
 | Grupo | Conjuntos | R1 (baixa) | Listado |
 |---|---:|---:|---:|
@@ -77,11 +77,12 @@ temáticos e no PMO, mais 1 link externo excluído.
 | precos | 4 | 3 | 1 |
 | intercambio | 6 | 3 | 3 |
 | cadastros | 9 | 3 | 6 |
-| programacao | 7 | 0 | 7 |
+| programacao | 2 | 0 | 2 |
 | indicadores | 23 | 0 | 23 |
 | PMO e NEWAVE (6 grupos, um por conjunto) | 6 | 5 | 1 |
+| Programação diária (5 grupos, um por conjunto) | 5 | 5 | 0 |
 
-`list` e `sync` operam só no tier R1; os demais ficam listados (`catalogo`) com
+`list` e `sync` operam só no tier R1 (33 conjuntos); os demais ficam listados (`catalogo`) com
 download previsto para releases futuras. Os conjuntos do PMO e do NEWAVE nascem na
 gramática do identificador: cada um é o seu grupo, a sua pasta no bruto e o seu dataset
 no lake (`newave-matriz-pmo`, `newave-previsao-unsi-pmo`, `newave-resultados-pmo`,
@@ -89,6 +90,34 @@ no lake (`newave-matriz-pmo`, `newave-previsao-unsi-pmo`, `newave-resultados-pmo
 todos e `newave` baixa os quatro do NEWAVE. O sexto,
 `estudos-gt-novomodelo-ct-pmo-pld`, são dois ZIPs de 36,5 GB com os decks e as saídas
 do modelo (não é tabela) e fica só listado: o `sync` não o baixa.
+
+## Conjuntos diários da programação
+
+Cinco conjuntos têm **um arquivo por dia** no bucket do ONS: `balanco-dessem-detalhe` e
+`balanco-dessem-geral` (balanço de energia do modelo DESSEM por subsistema),
+`programacao-diaria` (por usina), `programacao-fluxo-controlado` (elementos de fluxo
+controlado) e `programacao-x-previsao` (previsão e programado das eólicas e solares), de
+2024-10 ou 2025-05 em diante. Cada um é o próprio grupo, a própria pasta do bruto e o
+próprio dataset do lake; os apelidos `programacao-por-dia` (os cinco) e `dessem` (os dois
+balanços) selecionam todos de uma vez.
+
+```bash
+quantilica ons sync programacao-por-dia -o /data/ons
+```
+
+- **Sem data fixa.** O catálogo não tem primeiro nem último dia: a cada rodada o fetcher
+  lista o bucket e monta uma entrada por dia (o melhor formato de cada um: Parquet, depois
+  CSV, ZIP e XLSX). Dia que a fonte não publicou fica sem arquivo; nenhum é inventado.
+- **Incremental.** A primeira rodada baixa o histórico todo (3.590 arquivos Parquet,
+  cerca de 270 MB nos cinco). As seguintes baixam só os dias que faltam e os que o ONS
+  regravou: o arquivo vai para o bruto como `<id>_AAAA-MM-DD@AAAAMMDD.parquet`, em que o
+  carimbo é a data do `Last-Modified` do objeto, e a versão regravada fica ao lado da
+  anterior. Cada rodada faz uma sonda HEAD por dia (3.590 no total), sem baixar o que já
+  está em dia.
+- **Lake.** Partição `ano`/`mes` e um Parquet por dia, com contrato de colunas tipado
+  (medidas em `double`, o dia em `date`, o patamar em `int32`). O patamar vai de 1 a 48 e
+  é de meia hora (dedução, que o dicionário do ONS não confirma). O `discover` não compara
+  períodos desses conjuntos.
 
 ## Documentação dos dados
 

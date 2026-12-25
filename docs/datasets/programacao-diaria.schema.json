@@ -1,0 +1,180 @@
+{
+  "fonte": "ons",
+  "dataset": "programacao-diaria",
+  "gerado_em": "2026-12-25T14:22:43+00:00",
+  "particoes": [
+    "ano",
+    "mes"
+  ],
+  "colunas": [
+    {
+      "nome": "data_programacao",
+      "tipos": [
+        "date32[day]"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "numero_patamar",
+      "tipos": [
+        "int32"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "codigo_exibicao_usina",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_usina",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_tipo_geracao",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_modalidade_operacao",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_subsistema",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_subsistema",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "sigla_uf",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "nome_uf",
+      "tipos": [
+        "string"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "geracao_programada_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "disponibilidade_liquida_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "ordem_merito_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "inflexibilidade_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "unit_commitment_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "razao_eletrica_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "garantia_energetica_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "realocacao_energia_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "exportacao_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "reposicao_exportacao_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    },
+    {
+      "nome": "restricao_falta_combustivel_mwmed",
+      "tipos": [
+        "double"
+      ],
+      "periodo_inicio": "2024-10",
+      "periodo_fim": "2026-12"
+    }
+  ],
+  "arquivos": 815
+}

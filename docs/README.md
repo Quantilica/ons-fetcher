@@ -2,7 +2,7 @@
 
 O `ons-fetcher` coleta os dados abertos do Operador Nacional do Sistema Elétrico (ONS), o órgão que coordena e controla a operação das usinas e das linhas de transmissão do Sistema Interligado Nacional (SIN), e os converte para o lake em Parquet particionado por ano (e mês, nos conjuntos horários mais recentes). Os dados cobrem carga, hidrologia (energia armazenada e afluente, vazões), geração, preços (CMO e CVU), intercâmbios e cadastros de usinas e reservatórios.
 
-O fetcher declara **28 datasets**, os conjuntos que baixa hoje (o catálogo do fetcher lista outros conjuntos do ONS, ainda sem download). Os cinco do PMO e do NEWAVE, mais recentes, já nascem na gramática do identificador de dataset (cada um é a própria pasta no bruto); os 23 anteriores seguem com pastas temáticas até o lote de migração do ONS.
+O fetcher declara **33 datasets**, os conjuntos que baixa hoje (o catálogo do fetcher lista outros conjuntos do ONS, ainda sem download). Os cinco do PMO e do NEWAVE e os cinco diários da programação, mais recentes, já nascem na gramática do identificador de dataset (cada um é a própria pasta no bruto); os 23 anteriores seguem com pastas temáticas até o lote de migração do ONS.
 
 ## Carga
 
@@ -73,6 +73,20 @@ Conjuntos do Programa Mensal da Operação (PMO): cada arquivo é uma edição d
 
 O `newave-resultados-pmo` tem cerca de 0,5 bilhão de linhas (475 MB de Parquet); o infinito que o ONS publica nas faixas `_inf` e `_sup` vira nulo com a marca `sem_limite` (ver a página). O `newave-resultados-media-pmo` é o recorte do cenário médio do completo.
 
+## Programação diária e balanço do DESSEM
+
+Cinco conjuntos com **um arquivo por dia** (o dia de programação), de 2024-10 ou 2025-05 em diante, e 48 patamares de meia hora por dia (dedução: o dicionário do ONS diz só "Número do Patamar"; ver a página de cada um). O catálogo não tem primeiro nem último dia: a lista de dias vem da listagem do bucket a cada rodada, e a partição do lake é `ano`/`mes` com um Parquet por dia. A fonte tem lacunas de um a nove dias por conjunto, que o fetcher não preenche.
+
+| Dataset | O que é | Granularidade | Cobertura | Página |
+|---|---|---|---|---|
+| `balanco-dessem-detalhe` | Balanço do DESSEM por subsistema, com a geração por fonte (hidráulica, PCH, térmica, PCT, eólica, fotovoltaica, MMGD) | diária, 48 patamares | 2025-05 a 2026-12 | [balanco-dessem-detalhe](datasets/balanco-dessem-detalhe.md) |
+| `balanco-dessem-geral` | Balanço do DESSEM por subsistema, agregado (renovável, hidráulica, térmica) | diária, 48 patamares | 2025-05 a 2026-12 | [balanco-dessem-geral](datasets/balanco-dessem-geral.md) |
+| `programacao-diaria` | Programação por usina (geração programada, disponibilidade e parcelas das térmicas) | diária, 48 patamares | 2024-10 a 2026-12 | [programacao-diaria](datasets/programacao-diaria.md) |
+| `programacao-fluxo-controlado` | Carga programada dos elementos de fluxo controlado (elos, back-to-back, defasadores) | diária, 48 patamares | 2024-10 a 2026-12 | [programacao-fluxo-controlado](datasets/programacao-fluxo-controlado.md) |
+| `programacao-x-previsao` | Previsão e programado das usinas eólicas e solares | diária, 48 patamares | 2024-10 a 2026-12 | [programacao-x-previsao](datasets/programacao-x-previsao.md) |
+
+Os apelidos `programacao-por-dia` (os cinco) e `dessem` (os dois balanços) selecionam grupos de uma vez. O `programacao-diaria` e o `programacao-x-previsao` têm de 21 a 156 milhões de linhas (98 MB de Parquet cada): filtre por `ano` e `mes` antes de ler. O `balanco-dessem-detalhe` tem 34 dias com menos de 48 patamares; o `balanco-dessem-geral`, nenhum.
+
 ## Como o ONS publica
 
 - O ONS mantém um portal CKAN de dados abertos (https://dados.ons.org.br) e hospeda os arquivos em um bucket S3 público (programa de dados abertos da AWS). Cada conjunto tem arquivos por ano (ou por mês), nos formatos Parquet, CSV e XLSX, e um dicionário de dados em PDF e JSON.
@@ -80,6 +94,7 @@ O `newave-resultados-pmo` tem cerca de 0,5 bilhão de linhas (475 MB de Parquet)
 - Os arquivos do ano corrente são reenviados a cada atualização; os cadastros (capacidade, reservatórios, usinas e conjuntos) são retratos do dia, sem histórico.
 - O fetcher lista o bucket, escolhe o melhor formato de cada período (Parquet, depois CSV, ZIP, XLSX) e baixa só os arquivos novos ou alterados.
 - A licença do portal é Creative Commons Atribuição (CC BY).
+- Os cinco conjuntos da programação diária têm um arquivo por dia (o do dia D costuma sair no dia anterior). A cada rodada o fetcher lista o bucket, baixa só os dias que faltam e os que o ONS regravou (o `Last-Modified` do objeto vira o carimbo do nome no bruto) e deixa a versão antiga ao lado. A segunda rodada sem novidade não baixa nada.
 - Os conjuntos do PMO e do NEWAVE têm um arquivo por edição do PMO (mensal), publicados uma vez por mês; o `previsao-carga-global-pmo` é um arquivo único, reescrito a cada atualização.
 - Os conjuntos mais antigos trazem valores numéricos gravados como texto na origem (oito casas decimais, zero como `0E-8`) em parte dos anos, e os CSV usam ponto decimal. O lake grava o Parquet **tipado**, igual em todos os anos e com nomes descritivos em português: medidas como `double` (preços do CMO e do CVU como `decimal(18,2)`), datas como `date`, instantes como `timestamp` sem fuso (o ONS opera no horário de Brasília) e códigos como texto. O dicionário de cada coluna (nome no arquivo do ONS, tipo, descrição e unidade) está na tabela Variáveis de cada página e deriva do contrato de colunas do fetcher.
 
@@ -88,6 +103,7 @@ O `newave-resultados-pmo` tem cerca de 0,5 bilhão de linhas (475 MB de Parquet)
 - Os subsistemas (`N`, `NE`, `S`, `SE`) e o total `SIN` ligam carga, balanço, EAR, ENA, CMO e intercâmbios por `sigla_subsistema` (o código vem com espaços à direita em parte dos arquivos).
 - Os reservatórios ligam o cadastro (`reservatorio`), os dados hidrológicos, a EAR e a ENA por reservatório pelo nome e pelo código de planejamento (`codigo_reservatorio_planejamento`, texto), que se repete em alguns casos; confira a página de cada conjunto.
 - Os conjuntos do PMO e do NEWAVE ligam-se entre si por `codigo_pmo` (a edição). O `newave-matriz-pmo` e o `newave-previsao-unsi-pmo` descrevem as usinas que o NEWAVE recebe (`codigo_ceg`, `nome_usina`, `sigla_subsistema` com `SE/CO`); o `previsao-carga-global-pmo` usa `SECO` e as séries de carga e preços, `SE`.
+- Os cinco diários da programação ligam-se pelo dia e pelo patamar (`data_programacao`, `numero_patamar`). O `balanco-dessem-detalhe` e o `balanco-dessem-geral` pelo subsistema (`sigla_subsistema`, sem espaço no fim; no `programacao-diaria` e no `programacao-fluxo-controlado` a sigla vem com espaço à direita). O balanço é por subsistema e a programação é por usina, e as duas não fecham em soma: confira a página de cada um.
 - Usinas aparecem em `geracao-usina-2`, `fator-capacidade-2` e `capacidade-geracao`, ligáveis pelo `codigo_ceg` (código da ANEEL) e pelo identificador do ONS (`codigo_ons_usina`; `codigo_ons_usina_conjunto` no fator de capacidade).
 
 ## Quebras que valem para mais de um dataset
