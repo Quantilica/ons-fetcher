@@ -7,6 +7,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+
+- **BREAKING (conteúdo do lake): o texto é gravado sem espaços nas pontas em todos os 33 conjuntos.** Cada coluna de texto dos contratos declara `limpeza = "aparar"`, que tira espaços, tabulações, quebras de linha e o espaço sem quebra das duas pontas; o espaço de dentro do texto fica. O bruto não muda e preserva o original. Quem filtrava, agrupava ou juntava por um valor com espaço (`'N '`, `'SE '`, `'N  '`, `NORDESTE       `, `'RFMNR       '`) deixa de casar: o valor agora é `'N'`, `'SE'`, `'NORDESTE'`, `'RFMNR'`. O texto que fica vazio depois de aparar (só espaços) vira nulo, como o texto vazio já virava. O `contract_version` dos 33 contratos passa de 2 para 3 e o `sha256` do contrato muda, de modo que o próximo `convert` reconverte todos os arquivos já gravados, sem `--force`; uma segunda conversão não refaz nada. Conferido em dez conjuntos com dado real (os cinco diários da programação e os cinco do PMO e do NEWAVE): mesmo número de linhas, mesmo esquema, colunas que não são texto idênticas, nenhum valor distinto fundido e nenhuma chave nova repetida; mudam só as colunas que traziam espaço nas pontas. Piso do `quantilica-analytics` inalterado (`>=0.25.0`; a limpeza `aparar` existe desde a 0.22.0).
+- `programacao-diaria`: `sigla_subsistema` volta a ser chave de cruzamento (retirada na 0.7.0 por causa dos espaços): `'N '` e `'S '` da fonte saem `'N'` e `'S'` no lake, e as quatro siglas casam por igualdade com `balanco-dessem-detalhe` e `balanco-dessem-geral`. `programacao-fluxo-controlado.sigla_submercado` passa a `'SE'`, `'S'`, `'N'` e `'RR'` (`RR` só existe neste conjunto) e segue sem ser chave.
+- As páginas de `docs/datasets/`, o README e as descrições dos contratos dizem que o lake grava o texto sem espaços nas pontas e que o bruto preserva o original; saem os avisos de aplicar `trim` dos dois lados.
+
+### Adicionado
+
+- Teste que reprova coluna de texto sem `limpeza = "aparar"` em qualquer contrato (a lista de exceções, hoje vazia, está no teste), e testes da limpeza (espaços e tabulação nas duas pontas, texto só de espaços, coluna que não é texto, fusão de valores que só diferiam por espaço, reconversão única de um lake gravado sem a limpeza).
+
 ## [0.7.0] - 2026-12-25
 
 ### Adicionado
