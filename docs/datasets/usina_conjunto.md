@@ -16,8 +16,8 @@ dataset:
   unidades_de_medida:
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # Dados do Relacionamento Entre Conjuntos e Usinas
@@ -45,11 +45,11 @@ Relacionamento entre usinas Tipo II-C e os conjuntos de usinas de que fazem part
 | Partições | — |
 | Chave | `codigo_ons_usina`, `data_inicio_relacionamento` |
 | Colunas | 14 |
-| Unidades de medida | `codigo_conjunto_usina`: código (sem unidade) |
+| Unidades de medida | — |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

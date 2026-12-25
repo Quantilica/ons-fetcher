@@ -19,7 +19,7 @@ dataset:
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-25
-  versao_fetcher: 0.7.0
+  versao_fetcher: 0.8.0
 ---
 
 # Previsão Versus Programado - Eólicas e Solares
@@ -51,7 +51,7 @@ Previsão e programação de geração das usinas eólicas e solares por patamar
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-25 |
-| Versão do fetcher | 0.7.0 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

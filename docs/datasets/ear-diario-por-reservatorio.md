@@ -31,8 +31,8 @@ dataset:
     contribuicao_energia_armazenada_maxima_sin: "% (contribuição)"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # EAR Diário por Reservatório
@@ -60,11 +60,11 @@ Energia armazenada (EAR) diária por reservatório, separada entre o próprio su
 | Partições | `ano` |
 | Chave | `ano`, `codigo_reservatorio_planejamento`, `nome_reservatorio`, `data_medicao` |
 | Colunas | 25 |
-| Unidades de medida | `energia_armazenada_subsistema_proprio_mwmes`: MWmês; `energia_armazenada_subsistema_jusante_mwmes`: MWmês; `energia_armazenada_maxima_subsistema_proprio_mwmes`: MWmês; `energia_armazenada_maxima_subsistema_jusante_mwmes`: MWmês; `percentual_energia_armazenada`: % da EAR máxima; `energia_armazenada_total_mwmes`: MWmês; `energia_armazenada_maxima_total_mwmes`: MWmês; `codigo_reservatorio_planejamento`: código (sem unidade); `contribuicao_energia_armazenada_bacia`: % (contribuição); `contribuicao_energia_armazenada_maxima_bacia`: % (contribuição); `contribuicao_energia_armazenada_subsistema`: % (contribuição); `contribuicao_energia_armazenada_maxima_subsistema`: % (contribuição); `contribuicao_energia_armazenada_subsistema_jusante`: % (contribuição); `contribuicao_energia_armazenada_maxima_subsistema_jusante`: % (contribuição); `contribuicao_energia_armazenada_sin`: % (contribuição); `contribuicao_energia_armazenada_maxima_sin`: % (contribuição) |
+| Unidades de medida | `energia_armazenada_subsistema_proprio_mwmes`: MWmês; `energia_armazenada_subsistema_jusante_mwmes`: MWmês; `energia_armazenada_maxima_subsistema_proprio_mwmes`: MWmês; `energia_armazenada_maxima_subsistema_jusante_mwmes`: MWmês; `percentual_energia_armazenada`: % da EAR máxima; `energia_armazenada_total_mwmes`: MWmês; `energia_armazenada_maxima_total_mwmes`: MWmês; `contribuicao_energia_armazenada_bacia`: % (contribuição); `contribuicao_energia_armazenada_maxima_bacia`: % (contribuição); `contribuicao_energia_armazenada_subsistema`: % (contribuição); `contribuicao_energia_armazenada_maxima_subsistema`: % (contribuição); `contribuicao_energia_armazenada_subsistema_jusante`: % (contribuição); `contribuicao_energia_armazenada_maxima_subsistema_jusante`: % (contribuição); `contribuicao_energia_armazenada_sin`: % (contribuição); `contribuicao_energia_armazenada_maxima_sin`: % (contribuição) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

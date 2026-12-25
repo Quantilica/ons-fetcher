@@ -20,8 +20,8 @@ dataset:
     percentual_energia_natural_afluente_armazenavel_mlt: "% da MLT"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # ENA Diário por Subsistema
@@ -52,8 +52,8 @@ Energia natural afluente (ENA) diária por subsistema, bruta e armazenável, em 
 | Unidades de medida | `energia_natural_afluente_bruta_mwmed`: MWmed; `percentual_energia_natural_afluente_bruta_mlt`: % da MLT; `energia_natural_afluente_armazenavel_mwmed`: MWmed; `percentual_energia_natural_afluente_armazenavel_mlt`: % da MLT |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

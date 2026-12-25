@@ -26,8 +26,8 @@ dataset:
     longitude: "graus"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # Reservatórios
@@ -55,11 +55,11 @@ Cadastro dos reservatórios do sistema: tipo, usina, bacia, rio, REE, cotas e vo
 | Partições | — |
 | Chave | `nome_reservatorio`, `nome_usina`, `codigo_posto_vazao` |
 | Colunas | 24 |
-| Unidades de medida | `cota_maxima_m`: m; `cota_minima_m`: m; `volume_maximo_hm3`: hm3; `volume_minimo_hm3`: hm3; `volume_util_total_hm3`: hm3; `produtibilidade_especifica`: MW por altura de queda (unidade não detalhada pela fonte); `produtividade_65_volume_util`: % (descrição oficial); `perda_carga`: % ou m, conforme unidade_perda_carga; `latitude`: graus; `longitude`: graus; `codigo_reservatorio_planejamento`: código (sem unidade); `codigo_posto_vazao`: código (sem unidade) |
+| Unidades de medida | `cota_maxima_m`: m; `cota_minima_m`: m; `volume_maximo_hm3`: hm3; `volume_minimo_hm3`: hm3; `volume_util_total_hm3`: hm3; `produtibilidade_especifica`: MW por altura de queda (unidade não detalhada pela fonte); `produtividade_65_volume_util`: % (descrição oficial); `perda_carga`: % ou m, conforme unidade_perda_carga; `latitude`: graus; `longitude`: graus |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

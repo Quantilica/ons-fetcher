@@ -19,8 +19,8 @@ dataset:
   dados_pessoais: nenhum
   eras:
     - {desde: 2023, mudanca: "formato do arquivo: só CSV até 2022 e Parquet desde 2023; o lake grava `data_hora_inicio_periodo` como `timestamp` nos dois"}
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # Intercâmbios Entre Subsistemas
@@ -50,9 +50,9 @@ Intercâmbio de energia entre subsistemas em base horária, em MWmed: a soma do 
 | Colunas | 7 |
 | Unidades de medida | `intercambio_verificado_mwmed`: MWmed; `intercambio_programado_mwmed`: MWmed |
 | Dados pessoais | nenhum |
-| Eras | 2023: `data_hora_inicio_periodo`: texto até 2022, data e hora desde 2023 |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Eras | 2023: formato do arquivo: só CSV até 2022 e Parquet desde 2023; o lake grava `data_hora_inicio_periodo` como `timestamp` nos dois |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

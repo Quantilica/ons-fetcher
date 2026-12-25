@@ -17,8 +17,8 @@ dataset:
     carga_energia_mwmed: "MWmed"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # Carga de Energia Diária
@@ -49,8 +49,8 @@ Carga de energia por subsistema em base diária, em MWmed: quanto o Sistema Inte
 | Unidades de medida | `carga_energia_mwmed`: MWmed |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

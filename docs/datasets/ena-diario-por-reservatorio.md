@@ -22,8 +22,8 @@ dataset:
     energia_natural_afluente_media_longo_termo_mwmed: "MWmed"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # ENA Diário por Reservatório
@@ -51,11 +51,11 @@ Energia natural afluente (ENA) diária por reservatório, bruta, armazenável e 
 | Partições | `ano` |
 | Chave | `ano`, `codigo_reservatorio_planejamento`, `nome_reservatorio`, `data_medicao` |
 | Colunas | 14 |
-| Unidades de medida | `energia_natural_afluente_bruta_mwmed`: MWmed; `percentual_energia_natural_afluente_bruta_mlt`: % da MLT; `energia_natural_afluente_armazenavel_mwmed`: MWmed; `percentual_energia_natural_afluente_armazenavel_mlt`: % da MLT; `energia_natural_afluente_queda_bruta_mwmed`: MWmed; `energia_natural_afluente_media_longo_termo_mwmed`: MWmed; `codigo_reservatorio_planejamento`: código (sem unidade) |
+| Unidades de medida | `energia_natural_afluente_bruta_mwmed`: MWmed; `percentual_energia_natural_afluente_bruta_mlt`: % da MLT; `energia_natural_afluente_armazenavel_mwmed`: MWmed; `percentual_energia_natural_afluente_armazenavel_mlt`: % da MLT; `energia_natural_afluente_queda_bruta_mwmed`: MWmed; `energia_natural_afluente_media_longo_termo_mwmed`: MWmed |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

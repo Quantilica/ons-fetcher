@@ -17,8 +17,8 @@ dataset:
     valor_custo_marginal_operacao: "R$/MWh"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # CMO Semi-Horário
@@ -49,8 +49,8 @@ Custo Marginal de Operação (CMO) semi-horário por subsistema, estimado pelo m
 | Unidades de medida | `valor_custo_marginal_operacao`: R$/MWh |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

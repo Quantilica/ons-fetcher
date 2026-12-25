@@ -18,7 +18,7 @@ dataset:
   dados_pessoais: nenhum
   eras: []
   revisado_em: 2026-12-25
-  versao_fetcher: 0.7.0
+  versao_fetcher: 0.8.0
 ---
 
 # NEWAVE - Resultados da Simulação Final do PMO (completo)
@@ -50,7 +50,7 @@ Resultados consolidados da simulação final (NWLISTOP) do modelo NEWAVE usada n
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
 | Revisado em | 2026-12-25 |
-| Versão do fetcher | 0.7.0 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

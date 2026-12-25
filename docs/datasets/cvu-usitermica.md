@@ -20,8 +20,8 @@ dataset:
     numero_revisao_pmo: "número da revisão do PMO"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # CVU das Usina Térmicas
@@ -49,11 +49,11 @@ Custo Variável Unitário (CVU) das usinas térmicas considerado no Programa Men
 | Partições | `ano` |
 | Chave | `ano`, `data_inicio_semana_operativa`, `codigo_usina_planejamento`, `numero_revisao_pmo` |
 | Colunas | 11 |
-| Unidades de medida | `valor_custo_variavel_unitario`: R$/MWh; `ano_referencia_pmo`: ano; `mes_referencia_pmo`: mês (1 a 12); `numero_revisao_pmo`: número da revisão do PMO; `codigo_usina_planejamento`: código (sem unidade) |
+| Unidades de medida | `valor_custo_variavel_unitario`: R$/MWh; `ano_referencia_pmo`: ano; `mes_referencia_pmo`: mês (1 a 12); `numero_revisao_pmo`: número da revisão do PMO |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

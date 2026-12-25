@@ -17,8 +17,8 @@ dataset:
     carga_energia_horaria_mwmed: "MWmed"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # Curva de Carga Horária
@@ -49,8 +49,8 @@ Curva de carga horária: o perfil de consumo de energia elétrica por subsistema
 | Unidades de medida | `carga_energia_horaria_mwmed`: MWmed |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

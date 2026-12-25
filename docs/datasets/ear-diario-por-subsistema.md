@@ -19,8 +19,8 @@ dataset:
     percentual_energia_armazenada_verificada: "%"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # EAR Diário por Subsistema
@@ -51,8 +51,8 @@ Energia armazenada (EAR) diária por subsistema, em MWmês e percentual da EAR m
 | Unidades de medida | `energia_armazenada_maxima_mwmes`: MWmês; `energia_armazenada_verificada_mwmes`: MWmês; `percentual_energia_armazenada_verificada`: % |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

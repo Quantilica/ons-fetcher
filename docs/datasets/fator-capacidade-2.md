@@ -24,8 +24,8 @@ dataset:
     fator_capacidade: "razão geração/capacidade"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # Fator de Capacidade de Geração Eólica e Solar
@@ -56,8 +56,8 @@ Fator de capacidade de usinas e conjuntos eólicos e solares despachados pelo ON
 | Unidades de medida | `latitude_subestacao_coletora`: graus; `longitude_subestacao_coletora`: graus; `latitude_ponto_conexao`: graus; `longitude_ponto_conexao`: graus; `geracao_programada_mwmed`: MWmed; `geracao_verificada_mwmed`: MWmed; `capacidade_instalada_mw`: MW; `fator_capacidade`: razão geração/capacidade |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 

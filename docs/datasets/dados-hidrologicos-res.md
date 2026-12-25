@@ -32,8 +32,8 @@ dataset:
     numero_ordem_cascata: "código (sem unidade)"
   dados_pessoais: nenhum
   eras: []
-  revisado_em: 2026-11-15
-  versao_fetcher: 0.3.0
+  revisado_em: 2026-12-25
+  versao_fetcher: 0.8.0
 ---
 
 # Dados Hidráulicos por Reservatório – Base diária
@@ -61,11 +61,11 @@ Dados hidráulicos verificados dos reservatórios, em base diária: níveis a mo
 | Partições | `ano` |
 | Chave | `ano`, `codigo_reservatorio`, `data_medicao` |
 | Colunas | 25 |
-| Unidades de medida | `nivel_montante_m`: m; `nivel_jusante_m`: m; `percentual_volume_util_consistido`: % (volume útil); `vazao_afluente_m3s`: m3/s; `vazao_turbinada_m3s`: m3/s; `vazao_vertida_m3s`: m3/s; `vazao_outras_estruturas_m3s`: m3/s; `vazao_defluente_m3s`: m3/s; `vazao_transferida_m3s`: m3/s; `vazao_natural_m3s`: m3/s; `vazao_artificial_m3s`: m3/s; `vazao_incremental_m3s`: m3/s; `vazao_evaporacao_liquida_m3s`: m3/s; `vazao_uso_consuntivo_m3s`: m3/s; `vazao_incremental_bruta_m3s`: m3/s; `numero_ordem_cascata`: código (sem unidade); `codigo_usina_otimizacao`: código (sem unidade) |
+| Unidades de medida | `nivel_montante_m`: m; `nivel_jusante_m`: m; `percentual_volume_util_consistido`: % (volume útil); `vazao_afluente_m3s`: m3/s; `vazao_turbinada_m3s`: m3/s; `vazao_vertida_m3s`: m3/s; `vazao_outras_estruturas_m3s`: m3/s; `vazao_defluente_m3s`: m3/s; `vazao_transferida_m3s`: m3/s; `vazao_natural_m3s`: m3/s; `vazao_artificial_m3s`: m3/s; `vazao_incremental_m3s`: m3/s; `vazao_evaporacao_liquida_m3s`: m3/s; `vazao_uso_consuntivo_m3s`: m3/s; `vazao_incremental_bruta_m3s`: m3/s; `numero_ordem_cascata`: código (sem unidade) |
 | Dados pessoais | nenhum |
 | Eras | nenhuma |
-| Revisado em | 2026-11-15 |
-| Versão do fetcher | 0.3.0 |
+| Revisado em | 2026-12-25 |
+| Versão do fetcher | 0.8.0 |
 
 ## Origem e coleta
 
