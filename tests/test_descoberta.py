@@ -8,7 +8,8 @@ from typing import Any
 
 import conftest
 import pytest
-from quantilica.cli.sdk import FetcherApp
+from quantilica.cli import discovery
+from quantilica.cli.sdk import CheckPlanItem, FetcherApp
 from typer.testing import CliRunner
 
 from ons_fetcher import catalog
@@ -21,7 +22,7 @@ runner = CliRunner()
 @pytest.fixture(autouse=True)
 def estado_limpo() -> None:
     """O app é um singleton: ``list``/``check`` de outros testes anotam falhas."""
-    fetcher._falhas_descoberta.clear()
+    fetcher.discovery.pending.clear()
     catalog._FAILURES.clear()
 
 
@@ -39,6 +40,21 @@ def renomeados(monkeypatch: pytest.MonkeyPatch) -> set[str]:
 
     monkeypatch.setattr(catalog, "_keys", keys)
     return quebrados
+
+
+@pytest.fixture(autouse=True)
+def head_simulado(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sem rede: o ``check`` de cada entrada não faz ``HEAD`` no bucket."""
+
+    def head(entry: dict, output_dir: Path, policy: Any) -> CheckPlanItem:
+        return CheckPlanItem(
+            dataset=entry["group"], id=entry["id"], url=entry["url"], partition=None,
+            local_path=str(output_dir / entry["id"]), remote_etag=None,
+            remote_last_modified=None, remote_size=None, local_exists=False,
+            action="download", reason="not-present", entry=dict(entry),
+        )  # fmt: skip
+
+    monkeypatch.setattr(fetcher, "_check_entry_http", head)
 
 
 @pytest.fixture(autouse=True)
@@ -143,17 +159,18 @@ def test_falha_nao_vaza_para_o_download_seguinte(
     tmp_path: Path, renomeados: set[str]
 ) -> None:
     renomeados.add("carga_energia_di")
-    fetcher.listar_grupo("carga")
-    assert fetcher._falhas_descoberta
-    fetcher.download_datasets([], tmp_path)
-    assert fetcher._falhas_descoberta == {}
-    assert fetcher.download_datasets([], tmp_path) == (0, 0, [])
+    discovery.list_group(fetcher, "carga", tolerant=False)
+    assert fetcher.discovery.pending
+    assert discovery.take_errors(fetcher)
+    assert fetcher.discovery.pending == {}
+    assert discovery.take_errors(fetcher) == []
 
 
 def test_erro_cita_so_as_primeiras_causas(tmp_path: Path) -> None:
-    fetcher._falhas_descoberta["carga"] = [f"c{i}: erro" for i in range(8)]
-    _, total, erros = fetcher.download_datasets([], tmp_path)
-    assert total == 1
+    fetcher.discovery.pending["carga"] = [
+        discovery.DiscoveryFailure("carga", f"c{i}", "erro") for i in range(8)
+    ]
+    erros = discovery.take_errors(fetcher)
     ((eid, msg),) = erros
     assert eid == "descoberta:carga"
     assert "c4: erro" in msg and "c5: erro" not in msg
@@ -173,7 +190,7 @@ def _sync_do_plano(tmp_path: Path, plano: Path):
     """Segundo processo: estado limpo, sem listagem (só o plano)."""
     catalog._GROUP_CACHE.clear()
     catalog._FAILURES.clear()
-    fetcher._falhas_descoberta.clear()
+    fetcher.discovery.pending.clear()
     resumo = tmp_path / "resumo.json"
     res = runner.invoke(
         app,
@@ -206,7 +223,7 @@ def test_check_com_falha_de_descoberta_sai_0_e_grava_o_item_no_plano(
     assert erro["entry"]["error_class"] == "PadraoNaoCasa"
     assert "NOME_NOVO_2023.parquet" in erro["entry"]["error"]
     assert any(i["action"] != "skip-unavailable" for i in itens)  # plano dos demais
-    assert fetcher._falhas_descoberta == {}  # o check não deixa pendência
+    assert fetcher.discovery.pending == {}  # o check não deixa pendência
 
 
 def test_check_plano_e_sync_from_plan_saem_3_com_o_erro(
@@ -278,13 +295,11 @@ def test_sync_direto_continua_com_o_erro_descoberta_do_grupo(
 def test_tolerancia_so_vale_dentro_do_check(
     tmp_path: Path, renomeados: set[str]
 ) -> None:
-    from ons_fetcher import plugin
-
     renomeados.add("carga_energia_di")
-    assert plugin._TOLERANT_LISTING is False
+    assert catalog._TOLERANT_LISTING is False
     _check(tmp_path, "carga")
-    assert plugin._TOLERANT_LISTING is False  # restaurada
-    entradas = fetcher.listar_grupo("carga")
+    assert catalog._TOLERANT_LISTING is False  # restaurada
+    entradas = discovery.list_group(fetcher, "carga", tolerant=False)
     assert all(e.get("type") != "listing-error" for e in entradas)
 
 
@@ -303,3 +318,33 @@ def test_check_so_olha_os_grupos_pedidos(
     renomeados.add("carga_energia_di")
     res = runner.invoke(app, ["check", "hidrologia", "-o", str(tmp_path)])
     assert res.exit_code == 0
+
+
+@pytest.mark.parametrize("comando", ["sync", "pipeline"])
+@pytest.mark.parametrize("total", [False, True])
+def test_dry_run_com_falha_de_descoberta_sai_1(
+    tmp_path: Path,
+    renomeados: set[str],
+    download_simulado: list[str],
+    comando: str,
+    total: bool,
+) -> None:
+    renomeados.update(_dirs("precos") if total else {"carga_energia_di"})
+    grupo = "precos" if total else "carga"
+    resumo = tmp_path / "resumo.json"
+    res = runner.invoke(
+        app,
+        [
+            comando,
+            grupo,
+            "-o",
+            str(tmp_path / "bruto"),
+            "--dry-run",
+            "--summary-json",
+            str(resumo),
+        ],
+    )
+    assert res.exit_code == 1, res.output
+    erros = json.loads(resumo.read_text())["errors"]
+    assert [e["id"] for e in erros] == [f"descoberta:{grupo}"]
+    assert download_simulado == []

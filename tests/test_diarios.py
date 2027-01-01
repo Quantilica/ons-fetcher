@@ -18,6 +18,7 @@ from typing import Any
 
 import httpx2
 import pytest
+from quantilica.cli import discovery
 from quantilica.core.http import HttpClient
 from quantilica.core.identifiers import check_dataset_id
 
@@ -126,11 +127,16 @@ def bucket(monkeypatch: pytest.MonkeyPatch) -> Bucket:
 def _rodada(tmp_path: Path, bucket: Bucket) -> tuple[int, int, list[tuple[str, str]]]:
     """Uma rodada de coleta: lista o bucket do zero e baixa o que falta."""
     catalog._GROUP_CACHE.clear()  # um processo novo lista de novo
-    fetcher._falhas_descoberta.clear()
+    fetcher.discovery.pending.clear()
     bucket.gets.clear()
     bucket.heads.clear()
-    entries = fetcher.listar_grupo(DIARIO)
-    return fetcher.download_datasets(entries, tmp_path / "raw", workers=1)
+    entries = discovery.list_group(fetcher, DIARIO, tolerant=False)
+    baixados, total, erros = fetcher.download_datasets(
+        entries, tmp_path / "raw", workers=1
+    )
+    # como o ``sync`` do host: as falhas de descoberta somam-se aos erros
+    falhas = discovery.take_errors(fetcher)
+    return baixados, total + len(falhas), [*erros, *falhas]
 
 
 def _bruto(tmp_path: Path) -> list[str]:
@@ -385,7 +391,7 @@ def test_plano_do_check_so_manda_baixar_o_dia_novo(
     bucket.publica(D(2026, 12, 31))
 
     catalog._GROUP_CACHE.clear()
-    entries = fetcher.listar_grupo(DIARIO)
+    entries = discovery.list_group(fetcher, DIARIO, tolerant=False)
     plano = {e["id"]: fetcher.check_entry(e, tmp_path / "raw") for e in entries}
 
     em_dia = plano[f"{DIARIO}_2026_12_30"]
