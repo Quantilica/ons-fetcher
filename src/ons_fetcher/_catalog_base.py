@@ -5,46 +5,20 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
+from quantilica.core import catalog
+from quantilica.core.catalog import GroupInfo as GroupInfo
+
 from .constants import R1_CKAN_SLUGS, R1_DATASETS_META
 
 Tier = Literal["r1", "listed"]
 
 
 @dataclass(frozen=True)
-class DatasetEntry:
+class DatasetEntry(catalog.DatasetEntry):
     """Represents a single dataset entry to be downloaded."""
 
-    id: str
-    base_id: str
-    name: str
-    url: str
-    ext: str
-    group: str
     source: str = "ons"
-    year: int | None = None
-    quarter: int | None = None
-    month: int | None = None
-    slug: str | None = None
     day: int | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        """Convert entry to dict."""
-        return asdict(self)
-
-
-@dataclass(frozen=True)
-class GroupInfo:
-    """Represents a logical group of dataset entries."""
-
-    name: str
-    entries: list[DatasetEntry]
-
-    def to_dict(self) -> dict[str, Any]:
-        """Convert group to dict."""
-        return {
-            "name": self.name,
-            "entries": [e.to_dict() for e in self.entries],
-        }
 
 
 @dataclass(frozen=True)
