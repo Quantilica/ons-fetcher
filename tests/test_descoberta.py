@@ -9,7 +9,7 @@ from typing import Any
 import conftest
 import pytest
 from quantilica.cli import discovery
-from quantilica.cli.sdk import FetcherApp
+from quantilica.cli.sdk import CheckPlanItem, FetcherApp
 from typer.testing import CliRunner
 
 from ons_fetcher import catalog
@@ -40,6 +40,21 @@ def renomeados(monkeypatch: pytest.MonkeyPatch) -> set[str]:
 
     monkeypatch.setattr(catalog, "_keys", keys)
     return quebrados
+
+
+@pytest.fixture(autouse=True)
+def head_simulado(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sem rede: o ``check`` de cada entrada não faz ``HEAD`` no bucket."""
+
+    def head(entry: dict, output_dir: Path, policy: Any) -> CheckPlanItem:
+        return CheckPlanItem(
+            dataset=entry["group"], id=entry["id"], url=entry["url"], partition=None,
+            local_path=str(output_dir / entry["id"]), remote_etag=None,
+            remote_last_modified=None, remote_size=None, local_exists=False,
+            action="download", reason="not-present", entry=dict(entry),
+        )  # fmt: skip
+
+    monkeypatch.setattr(fetcher, "_check_entry_http", head)
 
 
 @pytest.fixture(autouse=True)
