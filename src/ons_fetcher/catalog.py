@@ -22,6 +22,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
+from quantilica.core import catalog
 from quantilica.core.logging import get_logger
 
 from . import (
@@ -509,12 +510,7 @@ def expand_group(key: str) -> list[str]:
     Raises:
         ValueError: Se ``key`` não for grupo nem alias.
     """
-    if key in GROUPS:
-        return [key]
-    targets = GROUP_ALIASES.get(key)
-    if targets is None:
-        raise ValueError(f"Grupo desconhecido: {key!r}")
-    return [t for t in targets if t in GROUPS]
+    return catalog.expand_group(key, GROUPS, GROUP_ALIASES)
 
 
 def list_datasets(group: str | None = None) -> list[dict[str, Any]]:
