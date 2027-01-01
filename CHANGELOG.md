@@ -9,7 +9,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
-- **`sync --dry-run` e `pipeline --dry-run` passam a sair com erro quando a listagem da fonte falha, no todo ou em parte.** O resumo (e o `--summary-json`) conta e lista as falhas, com `status` `failed`. Antes, a falha parcial terminava com código 0. O `sync`, o `check` e o `list` mantêm os códigos de saída, os itens baixados e os pedidos à fonte.
+- **`sync --dry-run` e `pipeline --dry-run` passam a sair com erro quando um conjunto do catálogo não é mais encontrado na listagem da fonte.** O resumo (e o `--summary-json`) conta e lista as falhas, com `status` `failed`. Antes, esse caso terminava com código 0; com a listagem fora do ar, o comando já saía com erro. O `sync`, o `check` e o `list` mantêm os códigos de saída, os itens baixados e os pedidos à fonte.
 - Cada falha de descoberta passa a gerar também uma linha de erro no log, escrita pela `quantilica-cli`.
 - A coleta de falhas de descoberta passa a usar o gancho do host; o plugin exige `quantilica-cli>=0.39.0` (com uma versão anterior à 0.38.1, que não tem o gancho, o host avisa da falha ao carregar o plugin e o comando deste coletor não aparece).
 
